@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 12. Контроль версій Git · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html" aria-current="page"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 12</span> Контроль версій Git</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson12" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/12_git.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>що таке система контролю версій і навіщо вона навіть одній людині;</li>
+<li>репозиторій, коміт, робоча папка, індекс: <code>init</code>, <code>status</code>, <code>add</code>, <code>commit</code>, <code>log</code>, <code>diff</code>;</li>
+<li>гілки і злиття: <code>branch</code>, <code>switch</code>, <code>merge</code>, розв'язання конфлікту;</li>
+<li><code>.gitignore</code> для C-проєкту: що не треба зберігати в репозиторії;</li>
+<li>GitHub: SSH-ключ або токен, <code>clone</code>, <code>push</code>, <code>pull</code>, pull request.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Уяви: прошивка вчора літала, сьогодні після "маленької правки" дрон смикається. Без Git ти
+гадаєш, що змінилося. З Git — одна команда <code>git diff</code> показує кожен змінений рядок, а
+<code>git switch</code> за секунду повертає робочу версію. У компаніях Git — обов'язковий: кожна зміна
+проходить через pull request і рецензію колеги. ArduPilot, PX4, FreeRTOS і ядро Linux
+розробляються в Git сотнями людей одночасно. На співбесіді тебе майже напевно попросять
+показати свій GitHub.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="що-таке-git">Що таке Git</h3>
+<p><strong>Git</strong> — програма, яка зберігає історію змін файлів проєкту. Кожен збережений стан
+називається <strong>коміт</strong> (commit) — як знімок усього проєкту з підписом "що і навіщо змінено".</p>
+<p>Аналогія — бортовий журнал: кожен запис має дату, автора і опис. Можна відкрити будь-який
+старий запис і подивитися, як усе було тоді.</p>
+<p>Без Git люди роблять так: <code>firmware_final.c</code>, <code>firmware_final2.c</code>, <code>firmware_final_REALLY.c</code>.
+З Git файл один, а вся історія — у репозиторії.</p>
+<p><strong>Репозиторій</strong> (repo) — папка проєкту, в якій Git веде історію (вона зберігається у
+прихованій підпапці <code>.git</code>).</p>
+<h3 id="перше-налаштування">Перше налаштування</h3>
+<p>Один раз на комп'ютері вкажи ім'я та пошту — вони підписуватимуть твої коміти:</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Oleh Petrenko"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span><span class="s2">"oleh@example.com"</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>init.defaultBranch<span class="w"> </span>main
+</code></pre></div>
+
+<p>Пошту бери ту саму, що на GitHub.</p>
+<h3 id="три-зони">Три зони</h3>
+<div class="hl"><pre><span></span><code> робоча папка  --git add--&gt;  індекс (staging)  --git commit--&gt;  історія (репозиторій)
+ (файли, які                 ("що піде в                       (збережені коміти)
+  ти редагуєш)                наступний коміт")
+</code></pre></div>
+
+<p>Навіщо проміжний <strong>індекс</strong>? Щоб складати коміт свідомо: змінив три файли, а в коміт
+кладеш тільки два, що стосуються однієї задачі.</p>
+<h3 id="основний-цикл-роботи">Основний цикл роботи</h3>
+<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>drone-config<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>drone-config
+git<span class="w"> </span>init<span class="w">                       </span><span class="c1"># створити репозиторій у поточній папці</span>
+nano<span class="w"> </span>config.h<span class="w">                  </span><span class="c1"># створити/змінити файл</span>
+git<span class="w"> </span>status<span class="w">                     </span><span class="c1"># що змінилось?</span>
+git<span class="w"> </span>add<span class="w"> </span>config.h<span class="w">               </span><span class="c1"># додати в індекс</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Додано ліміт висоти"</span><span class="w">   </span><span class="c1"># зберегти коміт</span>
+git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w">              </span><span class="c1"># історія</span>
+</code></pre></div>
+
+<p><code>git status</code> — твоя найчастіша команда. Ось що він показує для нового файлу:</p>
+<div class="hl"><pre><span></span><code>On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+    config.h
+
+nothing added to commit but untracked files present (use "git add" to track)
+</code></pre></div>
+
+<p>"Untracked" — файл існує, але Git за ним ще не стежить. Після <code>git add</code> і <code>git commit</code>:</p>
+<div class="hl"><pre><span></span><code>[main (root-commit) 82c91ff] Додано ліміт висоти
+ 1 file changed, 1 insertion(+)
+ create mode 100644 config.h
+</code></pre></div>
+
+<p><code>82c91ff</code> — скорочений <strong>хеш</strong> коміту, його унікальний ідентифікатор (у тебе буде інший).</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git init</code></td>
+<td>створити репозиторій</td>
+</tr>
+<tr>
+<td><code>git status</code></td>
+<td>стан файлів</td>
+</tr>
+<tr>
+<td><code>git add файл</code></td>
+<td>додати зміни файлу в індекс (<code>git add .</code> — усі зміни в папці)</td>
+</tr>
+<tr>
+<td><code>git commit -m "опис"</code></td>
+<td>зберегти коміт</td>
+</tr>
+<tr>
+<td><code>git log --oneline</code></td>
+<td>коротка історія</td>
+</tr>
+<tr>
+<td><code>git diff</code></td>
+<td>що змінено, але ще не додано в індекс</td>
+</tr>
+<tr>
+<td><code>git diff --staged</code></td>
+<td>що вже в індексі і піде в коміт</td>
+</tr>
+<tr>
+<td><code>git restore файл</code></td>
+<td>скасувати незбережені зміни у файлі (<strong>обережно</strong>: зміни зникнуть)</td>
+</tr>
+<tr>
+<td><code>git show хеш</code></td>
+<td>що змінив конкретний коміт</td>
+</tr>
+</tbody>
+</table>
+<h3 id="читаємо-git-diff">Читаємо git diff</h3>
+<div class="hl"><pre><span></span><code>diff --git a/config.h b/config.h
+index 7ba1e6e..42a7e0e 100644
+--- a/config.h
++++ b/config.h
+@@ -1 +1,2 @@
+ #define MAX_ALT_M 100
++#define MIN_BATTERY_PCT 20
+</code></pre></div>
+
+<p>Рядки з <code>+</code> додано, з <code>-</code> видалено, без знака — контекст (не змінились).</p>
+<h3 id="хороші-коміти">Хороші коміти</h3>
+<ul>
+<li><strong>один коміт — одна логічна зміна</strong> ("додано перевірку батареї", а не "різне");</li>
+<li>повідомлення — що і навіщо: <code>Виправлено ділення на 0 у average_volts</code>, а не <code>fix</code>;</li>
+<li>комить часто: маленькі коміти легко переглядати і відкочувати;</li>
+<li>не комить код, який не компілюється (або з попередженнями), у спільну гілку.</li>
+</ul>
+<h3 id="гілки">Гілки</h3><div class="widget" data-widget="git-graph"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Гілка</strong> (branch) — незалежна лінія розробки. Головна гілка зазвичай <code>main</code>. Для кожної
+задачі створюють окрему гілку, експериментують там, а коли все готово — зливають у <code>main</code>.</p>
+<p>Аналогія: ти пробуєш новий маршрут на копії польотного плану, а оригінал лежить недоторканий.</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>branch<span class="w">                       </span><span class="c1"># список гілок (* — поточна)</span>
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/low-alt<span class="w">    </span><span class="c1"># створити гілку і перейти на неї</span>
+<span class="c1"># ... змінюємо файли, комітимо ...</span>
+git<span class="w"> </span>switch<span class="w"> </span>main<span class="w">                  </span><span class="c1"># повернутися в main</span>
+git<span class="w"> </span>merge<span class="w"> </span>feature/low-alt<span class="w">        </span><span class="c1"># влити зміни з гілки в поточну</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code>        feature/low-alt:   o---o
+                          /     \
+main:   o---o---o--------o-------M    (M — коміт злиття)
+</code></pre></div>
+
+<p>Старіші інструкції використовують <code>git checkout</code> замість <code>git switch</code> — це те саме.</p>
+<h3 id="конфлікт-злиття">Конфлікт злиття</h3>
+<p>Якщо в обох гілках змінили <strong>той самий рядок</strong>, Git не знає, яку версію обрати, і питає тебе.
+Реальний приклад: у <code>main</code> ліміт змінили на 150, а в гілці — на 80.</p>
+<div class="hl"><pre><span></span><code>$ git merge feature/low-alt
+Auto-merging config.h
+CONFLICT (content): Merge conflict in config.h
+Automatic merge failed; fix conflicts and then commit the result.
+</code></pre></div>
+
+<p>Git вписав у файл обидві версії з маркерами:</p>
+<div class="hl"><pre><span></span><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+#define MAX_ALT_M 150
+=======
+#define MAX_ALT_M 80
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/low-alt
+#define MIN_BATTERY_PCT 20
+</code></pre></div>
+
+<ul>
+<li>між <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> і <code>=======</code> — версія з поточної гілки (<code>main</code>);</li>
+<li>між <code>=======</code> і <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> — версія з гілки, яку зливаємо;</li>
+<li>рядок <code>MIN_BATTERY_PCT</code> у конфлікті не брав участі — Git залишив його як є.</li>
+</ul>
+<p>Як розв'язати:
+1. Відкрий файл, залиш правильний варіант (або поєднай), <strong>видали всі три рядки-маркери</strong>.
+2. Збери проєкт і переконайся, що він компілюється.
+3. <code>git add config.h</code> — позначити конфлікт розв'язаним.
+4. <code>git commit -m "Злиття: ліміт 80 м"</code>.</p>
+<p>Передумав зливати — <code>git merge --abort</code> поверне все як було.</p>
+<p>Історія після злиття (<code>git log --oneline --graph</code>):</p>
+<div class="hl"><pre><span></span><code>*   6076545 Злиття: ліміт 80 м
+|\
+| * c78650d Знижено ліміт до 80 м
+* | d48f3b4 Ліміт 150 м
+|/
+* fac43f9 Мінімальний заряд
+* 82c91ff Додано ліміт висоти
+</code></pre></div>
+
+<p>Конфлікт — не помилка і не аварія, а звичайна робоча ситуація.</p>
+<h3 id="gitignore-для-c-проєкту">.gitignore для C-проєкту</h3>
+<p>Деякі файли <strong>не повинні</strong> потрапляти в репозиторій: зібрані програми і об'єктні файли (їх
+можна зібрати знову), папки збірки, налаштування редактора, паролі. Створи у корені файл
+<code>.gitignore</code>:</p>
+<div class="hl"><pre><span></span><code># об'єктні файли і результати збірки C
+*.o
+*.d
+*.a
+*.so
+*.out
+*.elf
+*.bin
+*.hex
+*.map
+
+# папки збірки (CMake, Make з уроку 13)
+build/
+build-*/
+
+# виконувані файли вправ (без розширення)
+example
+exercises
+example_asan
+
+# редактори та система
+.vscode/
+.DS_Store
+
+# секрети — НІКОЛИ не комить
+.env
+*.key
+</code></pre></div>
+
+<p><code>.elf</code>, <code>.bin</code>, <code>.hex</code>, <code>.map</code> — файли прошивки мікроконтролера, які з'являться в темі 3.</p>
+<p>Якщо випадково закомітив пароль чи токен — вважай його скомпрометованим і зміни: історія
+Git зберігає все, навіть після видалення файлу.</p>
+<h3 id="github-і-віддалені-репозиторії">GitHub і віддалені репозиторії</h3>
+<p><strong>GitHub</strong> — сайт, де зберігаються копії репозиторіїв (<strong>remote</strong>), щоб працювати в команді і
+не втратити код, якщо ноутбук зламається. Зареєструйся на github.com.</p>
+<p><strong>Автентифікація.</strong> Пароль від акаунта для <code>git push</code> не підходить. Два варіанти:</p>
+<p><strong>Варіант 1 — SSH-ключ (рекомендовано).</strong> Ключ — пара файлів: приватний (лишається тільки
+в тебе) і публічний (віддаєш GitHub).</p>
+<div class="hl"><pre><span></span><code>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"oleh@example.com"</span><span class="w">   </span><span class="c1"># Enter на всі питання</span>
+cat<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w">                       </span><span class="c1"># скопіюй цей рядок</span>
+</code></pre></div>
+
+<p>На GitHub: Settings -&gt; SSH and GPG keys -&gt; New SSH key -&gt; встав рядок. Перевір:</p>
+<div class="hl"><pre><span></span><code>ssh<span class="w"> </span>-T<span class="w"> </span>git@github.com
+<span class="c1"># Hi oleh! You've successfully authenticated...</span>
+</code></pre></div>
+
+<p><strong>Варіант 2 — токен (HTTPS).</strong> Settings -&gt; Developer settings -&gt; Personal access tokens -&gt;
+Generate new token. Під час <code>git push</code> по HTTPS на запит пароля встав токен. Токен — це
+теж секрет: не публікуй його.</p>
+<p><strong>Робота з remote:</strong></p>
+<div class="hl"><pre><span></span><code><span class="c1"># Створи на GitHub порожній репозиторій drone-config (без README), потім:</span>
+git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>git@github.com:oleh/drone-config.git
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>main<span class="w">         </span><span class="c1"># перше відправлення; далі просто git push</span>
+
+git<span class="w"> </span>clone<span class="w"> </span>git@github.com:oleh/drone-config.git<span class="w">   </span><span class="c1"># скачати чужий/свій репозиторій</span>
+git<span class="w"> </span>pull<span class="w">                        </span><span class="c1"># забрати нові коміти з GitHub</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git clone URL</code></td>
+<td>скопіювати репозиторій з GitHub на комп'ютер</td>
+</tr>
+<tr>
+<td><code>git remote -v</code></td>
+<td>які віддалені репозиторії підключені</td>
+</tr>
+<tr>
+<td><code>git push</code></td>
+<td>відправити свої коміти на GitHub</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>забрати чужі коміти з GitHub і злити з твоїми</td>
+</tr>
+</tbody>
+</table>
+<p>Правило: <strong>перед початком роботи — <code>git pull</code>, після закінчення — <code>git push</code></strong>.</p>
+<h3 id="pull-request">Pull request</h3>
+<p>У команді в <code>main</code> напряму не пушать. Процес:</p>
+<ol>
+<li><code>git switch -c fix/battery-check</code> — гілка для задачі.</li>
+<li>Зміни, коміти, <code>git push -u origin fix/battery-check</code>.</li>
+<li>На GitHub натисни <strong>Compare &amp; pull request</strong>: опиши, що і навіщо змінено.</li>
+<li>Колега переглядає код (code review), лишає коментарі; ти виправляєш і пушиш у ту саму гілку.</li>
+<li>Автоматичні перевірки (збірка з <code>-Wall -Wextra -Werror</code>, тести) мають бути зеленими (тема 5, CI/CD).</li>
+<li>Після схвалення — <strong>Merge</strong>. Гілку можна видалити.</li>
+</ol>
+<p><strong>Pull request</strong> (PR) — це "прохання влити мою гілку в <code>main</code>" разом з обговоренням. Так
+працюють ArduPilot, PX4 і практично кожна компанія.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Цей урок — практичний, коду C для нього немає. Виконай "Практичне завдання" нижче повністю:
+це і є приклад.</p>
+<p>Перевір, що Git встановлено:</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>--version
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> рядок на кшталт <code>git version 2.43.0</code> (номер у тебе може бути інший).</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Коміт без <code>user.name</code> / <code>user.email</code></td>
+<td><code>Please tell me who you are</code></td>
+<td><code>git config --global user.name ...</code></td>
+</tr>
+<tr>
+<td><code>git commit</code> без <code>-m</code></td>
+<td>відкривається редактор (vim)</td>
+<td>вийти: <code>Esc</code>, <code>:q!</code>, Enter; пиши <code>-m "..."</code></td>
+</tr>
+<tr>
+<td>Зміни не потрапили в коміт</td>
+<td>забув <code>git add</code></td>
+<td><code>git status</code> перед кожним комітом</td>
+</tr>
+<tr>
+<td>Закомітили <code>*.o</code>, бінарники або <code>build/</code></td>
+<td>репозиторій роздувається, конфлікти в бінарних файлах</td>
+<td><code>.gitignore</code> + <code>git rm -r --cached build</code></td>
+</tr>
+<tr>
+<td><code>git push</code> відхилено (<code>rejected</code>, <code>fetch first</code>)</td>
+<td>на GitHub є нові коміти</td>
+<td>спершу <code>git pull</code>, потім <code>git push</code></td>
+</tr>
+<tr>
+<td>Залишені маркери <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> після конфлікту</td>
+<td>код не компілюється</td>
+<td>видали всі маркери, збери проєкт перед <code>git add</code></td>
+</tr>
+<tr>
+<td>Пароль акаунта при <code>push</code></td>
+<td><code>Authentication failed</code></td>
+<td>SSH-ключ або токен</td>
+</tr>
+<tr>
+<td>Токен чи пароль у коміті</td>
+<td>витік секрету</td>
+<td>одразу зміни секрет, додай файл у <code>.gitignore</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<h3 id="практичне-завдання-репозиторій-вправ-курсу">Практичне завдання: репозиторій вправ курсу</h3>
+<p>Виконуй по кроках. Після кожного кроку — <code>git status</code> і <code>git log --oneline</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Налаштуй <code>user.name</code>, <code>user.email</code>, <code>init.defaultBranch main</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Створи папку <code>~/my-embedded</code>, ініціалізуй репозиторій, скопіюй туди свої розв'язані <code>exercises.c</code> з уроків 3–6 (кожен у свою папку <code>lesson03/</code> ...), зроби коміт на кожен урок (4 коміти)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Збери одну вправу (з'явиться бінарник <code>exercises</code>), а також <code>gcc -c exercises.c</code> (з'явиться <code>exercises.o</code>). Переконайся, що <code>git status</code> їх бачить. Створи <code>.gitignore</code> з розділу уроку, переконайся, що вони зникли зі <code>status</code>, закоміть <code>.gitignore</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Зміни одну функцію, подивись <code>git diff</code>, потім <code>git diff --staged</code> після <code>git add</code>, закоміть</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Створи гілку <code>feature/readme</code>, додай <code>README.md</code> з описом репозиторію і командою збірки, закоміть, злий у <code>main</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Створи конфлікт навмисно: у гілці <code>exp</code> і в <code>main</code> зміни <strong>той самий</strong> рядок <code>.c</code>-файлу по-різному, злий, розв'яжи конфлікт, переконайся, що файл компілюється, закоміть. Покажи <code>git log --oneline --graph</code></td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Створи SSH-ключ (або токен), репозиторій на GitHub, зроби <code>git push -u origin main</code>. Перевір, що файли видно на сайті, а бінарників там немає</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Створи гілку <code>fix/comments</code>, додай коментарі в код, запуш гілку, відкрий pull request у своєму ж репозиторії, злий його через GitHub, потім <code>git pull</code> у <code>main</code> локально</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Результат для викладача:</strong> посилання на GitHub-репозиторій, де видно: щонайменше 7 комітів,
+<code>.gitignore</code> (і жодного <code>.o</code> чи бінарника в репозиторії), коміт злиття з конфліктом і закритий
+pull request.</p>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Що робить <code>git add</code> і чим він відрізняється від <code>git commit</code>?
+ <br />
+<details><summary>Відповідь</summary><code>git add</code> додає зміни в індекс (готує до коміту). <code>git commit</code> зберігає все, що в індексі, як новий знімок в історії.</details></p>
+</li>
+<li>
+<p>Навіщо працювати в окремих гілках?
+ <br />
+<details><summary>Відповідь</summary>Щоб експериментувати і робити задачі незалежно, не ламаючи робочу версію в <code>main</code>. Готову гілку зливають після перевірки.</details></p>
+</li>
+<li>
+<p>Коли виникає конфлікт злиття і як його розв'язати?
+ <br />
+<details><summary>Відповідь</summary>Коли в обох гілках змінено ті самі рядки. Відкрити файл, обрати правильний варіант, видалити маркери <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, перевірити збірку, потім <code>git add</code> і <code>git commit</code>.</details></p>
+</li>
+<li>
+<p>Чому <code>*.o</code> і виконувані файли додають у <code>.gitignore</code>?
+ <br />
+<details><summary>Відповідь</summary>Вони генеруються з <code>.c</code>-файлів і залежать від комп'ютера та компілятора. Їх завжди можна зібрати заново, а в репозиторії вони лише роздувають історію і дають конфлікти.</details></p>
+</li>
+<li>
+<p>Що таке pull request?
+ <br />
+<details><summary>Відповідь</summary>Запит на злиття гілки в основну на GitHub з описом змін, обговоренням, рецензією коду та автоматичними перевірками.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Git зберігає історію: робоча папка -&gt; <code>git add</code> -&gt; індекс -&gt; <code>git commit</code> -&gt; історія.</li>
+<li><code>git status</code>, <code>git diff</code>, <code>git log --oneline</code> — дивись, що відбувається, постійно.</li>
+<li>Гілки: <code>git switch -c назва</code>, злиття — <code>git merge</code>; конфлікт розв'язують вручну, прибираючи маркери.</li>
+<li><code>.gitignore</code> для C: <code>*.o</code>, <code>build/</code>, бінарники, файли прошивки, секрети; секрет у коміті = скомпрометований секрет.</li>
+<li>GitHub: SSH-ключ або токен, <code>push</code> / <code>pull</code>; у команді зміни йдуть через pull request.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="11_pomylky_i_vidlagodzhennya.html">← Урок 11. Обробка помилок та відлагодження</a><a class="next" href="13_make_i_cmake.html">Урок 13. Make і CMake →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "12", "title": "Урок 12. Контроль версій Git", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/git-graph.js" defer></script>
+</body>
+</html>

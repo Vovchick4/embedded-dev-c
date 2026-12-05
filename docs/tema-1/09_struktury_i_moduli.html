@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 9. Структури і модулі · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html" aria-current="page"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 9</span> Структури і модулі</h1><p class="lesson-meta">Тема 1 · аудиторія 5 год · самостійно 7 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson09" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/09_struktury_i_moduli.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li><code>struct</code> — як зібрати кілька значень в один тип (пакет телеметрії, точка маршруту);</li>
+<li><code>typedef</code>, вкладені структури, масив структур, доступ через <code>.</code> і <code>-&gt;</code>;</li>
+<li><code>enum</code> — іменовані константи для режимів і кодів;</li>
+<li><code>union</code> — коротко: кілька поглядів на ті самі байти;</li>
+<li>"об'єкт" у стилі C: <code>struct</code> + функції <code>battery_init</code>, <code>battery_percent</code>;</li>
+<li>модуль = заголовок <code>.h</code> (з include guards) + реалізація <code>.c</code>; <code>static</code> для приватних функцій;</li>
+<li>чому в C немає класів і як великі проєкти обходяться без них.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Пакет телеметрії — це не одне число, а набір: час, координати, висота, заряд, режим. Передавати
+їх у функції восьмома окремими параметрами незручно і небезпечно (легко переплутати порядок).
+Структура збирає їх в одне ціле. Повідомлення протоколу MAVLink у бібліотеці на C — це структури
+(<code>mavlink_heartbeat_t</code>, <code>mavlink_gps_raw_int_t</code>), а драйвери STM32 HAL описують кожен пристрій
+структурою (<code>UART_HandleTypeDef</code>, <code>I2C_HandleTypeDef</code>) і набором функцій до неї. Модулі (<code>.h</code> +
+<code>.c</code>) — це спосіб розкласти прошивку на частини: драйвер барометра, фільтр, протокол.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="struct">struct</h3><div class="widget" data-widget="struct-layout"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">GeoPoint</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lat</span><span class="p">;</span><span class="w">   </span><span class="c1">// широта, градуси</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lon</span><span class="p">;</span><span class="w">   </span><span class="c1">// довгота, градуси</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">GeoPoint</span><span class="w"> </span><span class="n">home</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">50.4501</span><span class="p">,</span><span class="w"> </span><span class="mf">30.5234</span><span class="p">};</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"%.4f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">home</span><span class="p">.</span><span class="n">lat</span><span class="p">);</span><span class="w">   </span><span class="c1">// доступ до поля - через крапку</span>
+<span class="n">home</span><span class="p">.</span><span class="n">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.5300</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>Структура</strong> — новий тип, що складається з <strong>полів</strong> різних типів. Аналогія: бланк польотного
+журналу з графами "час", "координати", "висота" — кожен запис заповнює ті самі графи.</p>
+<h3 id="typedef">typedef</h3>
+<p>Писати щоразу <code>struct GeoPoint</code> довго. <code>typedef</code> дає типу коротке ім'я:</p>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lat</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lon</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">GeoPoint</span><span class="p">;</span>
+
+<span class="n">GeoPoint</span><span class="w"> </span><span class="n">home</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">50.4501</span><span class="p">,</span><span class="w"> </span><span class="mf">30.5234</span><span class="p">};</span>
+</code></pre></div>
+
+<p>Так у C зазвичай і пишуть. Імена типів — <code>ВеликоюЛітерою</code> (<code>GeoPoint</code>, <code>Battery</code>), щоб відрізняти
+від змінних.</p>
+<p>Ініціалізація з іменами полів (C99) — читається краще і не залежить від порядку полів:</p>
+<div class="hl"><pre><span></span><code><span class="n">GeoPoint</span><span class="w"> </span><span class="n">wp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">lat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">50.4520</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.5260</span><span class="p">};</span>
+</code></pre></div>
+
+<h3 id="вкладені-структури-і-масив-структур">Вкладені структури і масив структур</h3>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">time_ms</span><span class="p">;</span>
+<span class="w">    </span><span class="n">GeoPoint</span><span class="w"> </span><span class="n">position</span><span class="p">;</span><span class="w">     </span><span class="c1">// структура всередині структури</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">altitude</span><span class="p">;</span>
+<span class="w">    </span><span class="n">FlightMode</span><span class="w"> </span><span class="n">mode</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Telemetry</span><span class="p">;</span>
+
+<span class="n">Telemetry</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="mf">50.45010</span><span class="p">,</span><span class="w"> </span><span class="mf">30.52340</span><span class="p">},</span><span class="w"> </span><span class="mf">35.5f</span><span class="p">,</span><span class="w"> </span><span class="n">MODE_LOITER</span><span class="p">};</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"%.5f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">position</span><span class="p">.</span><span class="n">lat</span><span class="p">);</span><span class="w">    </span><span class="c1">// крапка за крапкою</span>
+
+<span class="n">GeoPoint</span><span class="w"> </span><span class="n">route</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{{</span><span class="mf">50.4501</span><span class="p">,</span><span class="w"> </span><span class="mf">30.5234</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mf">50.4520</span><span class="p">,</span><span class="w"> </span><span class="mf">30.5260</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mf">50.4535</span><span class="p">,</span><span class="w"> </span><span class="mf">30.5301</span><span class="p">}};</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"%.4f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">route</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">lon</span><span class="p">);</span><span class="w">      </span><span class="c1">// елемент масиву, потім поле</span>
+</code></pre></div>
+
+<p>Структури можна присвоювати цілком (<code>GeoPoint a = b;</code> — копіюються всі поля), але не можна
+порівнювати через <code>==</code> — тільки поле за полем.</p>
+<h3 id="структура-у-функції-значення-чи-вказівник">Структура у функції: значення чи вказівник</h3>
+<p>Структура, як і <code>int</code>, передається <strong>за значенням</strong> — копіюється вся. Для маленьких (дві
+координати) це нормально. Для великих — і щоб функція могла змінити структуру — передають
+вказівник:</p>
+<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">print_telemetry</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Telemetry</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="p">)</span><span class="w">    </span><span class="c1">// const: тільки читаємо</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"alt=%.1f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">altitude</span><span class="p">);</span><span class="w">      </span><span class="c1">// -&gt; для доступу через вказівник</span>
+<span class="p">}</span>
+
+<span class="n">print_telemetry</span><span class="p">(</span><span class="o">&amp;</span><span class="n">t</span><span class="p">);</span>
+</code></pre></div>
+
+<p><code>t-&gt;altitude</code> — скорочення для <code>(*t).altitude</code>: "поле <code>altitude</code> структури, на яку вказує <code>t</code>".
+Правило: змінна-структура — крапка <code>.</code>, вказівник на структуру — стрілка <code>-&gt;</code>.</p>
+<p><code>sizeof(Telemetry)</code> може бути більшим за суму розмірів полів: компілятор додає порожні байти
+(<strong>вирівнювання</strong>), щоб процесору було зручно читати поля. У нашому прикладі поля займають
+4 + 16 + 4 + 4 = 28 байтів, а <code>sizeof</code> дає 32.</p>
+<h3 id="enum">enum</h3>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">MODE_STABILIZE</span><span class="p">,</span><span class="w">   </span><span class="c1">// 0</span>
+<span class="w">    </span><span class="n">MODE_LOITER</span><span class="p">,</span><span class="w">      </span><span class="c1">// 1</span>
+<span class="w">    </span><span class="n">MODE_RTL</span><span class="p">,</span><span class="w">         </span><span class="c1">// 2</span>
+<span class="w">    </span><span class="n">MODE_LAND</span><span class="w">         </span><span class="c1">// 3</span>
+<span class="p">}</span><span class="w"> </span><span class="n">FlightMode</span><span class="p">;</span>
+
+<span class="n">FlightMode</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MODE_RTL</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>enum</code> — набір іменованих цілих констант. Можна задати значення явно: <code>MODE_RTL = 6</code> (саме такий
+номер RTL має в ArduCopter). Константи <code>enum</code> прийнято писати <code>ВЕЛИКИМИ</code> зі спільним префіксом.
+Ідеально працює зі <code>switch</code> (урок 5): компілятор попередить, якщо якийсь режим не оброблено.</p>
+<h3 id="union-коротко">union — коротко</h3>
+<p><code>union</code> схожий на <code>struct</code>, але всі поля лежать в <strong>одних і тих самих байтах</strong>. Розмір — як у
+найбільшого поля. У кожен момент "справжнє" лише одне поле.</p>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="p">}</span><span class="w"> </span><span class="n">FloatBytes</span><span class="p">;</span>
+
+<span class="n">FloatBytes</span><span class="w"> </span><span class="n">fb</span><span class="p">;</span>
+<span class="n">fb</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">15.4f</span><span class="p">;</span>
+<span class="c1">// fb.bytes[0..3] - ті самі 4 байти, з яких складається float</span>
+</code></pre></div>
+
+<p>В embedded <code>union</code> використовують, щоб подивитися на число як на байти (для передачі по
+UART) або щоб зберегти "або те, або інше" повідомлення в одному буфері. Новачкам він потрібен
+рідко — достатньо знати, що це таке.</p>
+<h3 id="обєкт-у-c-struct-функції">"Об'єкт" у C: struct + функції</h3>
+<p>У C++, Java, Python є <strong>класи</strong>: дані і функції, що з ними працюють, записані разом. У C класів
+немає. Натомість використовують простий і дуже поширений прийом:</p>
+<ol>
+<li>дані — у <code>struct</code>;</li>
+<li>функції, що працюють з цими даними, приймають <strong>вказівник на структуру першим параметром</strong>
+   і мають спільний префікс у назві.</li>
+</ol>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity_mah</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">used_mah</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Battery</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">battery_init</span><span class="p">(</span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity_mah</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">battery_consume</span><span class="p">(</span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">mah</span><span class="p">);</span>
+<span class="kt">int</span><span class="w">  </span><span class="nf">battery_percent</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">);</span><span class="w">    </span><span class="c1">// const: функція лише читає</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">battery_is_low</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Використання:</p>
+<div class="hl"><pre><span></span><code><span class="n">Battery</span><span class="w"> </span><span class="n">pack</span><span class="p">;</span>
+<span class="n">battery_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5000</span><span class="p">);</span><span class="w">       </span><span class="c1">// "конструктор": привести в початковий стан</span>
+<span class="n">battery_consume</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"%d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">battery_percent</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">));</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Ідея з ООП</th>
+<th>Як у C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>клас <code>Battery</code></td>
+<td><code>typedef struct { ... } Battery;</code></td>
+</tr>
+<tr>
+<td>метод <code>pack.percent()</code></td>
+<td>функція <code>battery_percent(&amp;pack)</code></td>
+</tr>
+<tr>
+<td>конструктор</td>
+<td>функція <code>battery_init(&amp;pack, ...)</code></td>
+</tr>
+<tr>
+<td>приватні методи</td>
+<td><code>static</code>-функції в <code>.c</code> (див. нижче)</td>
+</tr>
+<tr>
+<td><code>this</code></td>
+<td>перший параметр <code>Battery *b</code></td>
+</tr>
+</tbody>
+</table>
+<p>Саме так написані STM32 HAL (<code>HAL_UART_Transmit(&amp;huart2, ...)</code>), FreeRTOS, ядро Linux. Правило:
+не чіпай поля структури напряму з інших частин програми — користуйся функціями модуля. Тоді,
+змінивши устрій структури, ти зміниш лише один файл.</p>
+<h3 id="модуль-h-c">Модуль: .h + .c</h3>
+<p>Коли функцій багато, їх виносять в окремий <strong>модуль</strong> — пару файлів:</p>
+<table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Що містить</th>
+<th>Аналогія</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>battery.h</code> (заголовок)</td>
+<td>тип <code>Battery</code> і <strong>прототипи</strong> функцій — публічний інтерфейс</td>
+<td>зміст книги</td>
+</tr>
+<tr>
+<td><code>battery.c</code> (реалізація)</td>
+<td><strong>тіла</strong> функцій і приватні допоміжні функції</td>
+<td>самі розділи</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code><span class="cm">/* battery.h */</span>
+<span class="cp">#ifndef BATTERY_H          </span><span class="c1">// include guard: якщо BATTERY_H ще не визначено...</span>
+<span class="cp">#define BATTERY_H          </span><span class="c1">// ...визначити і включити вміст</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity_mah</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">used_mah</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Battery</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">battery_init</span><span class="p">(</span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity_mah</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">battery_percent</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">);</span>
+
+<span class="cp">#endif </span><span class="cm">/* BATTERY_H */</span><span class="cp">     </span><span class="c1">// при повторному #include вміст буде пропущено</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="cm">/* battery.c */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"battery.h"</span><span class="w">       </span><span class="c1">// свій заголовок - у лапках</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">clamp</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w">   </span><span class="c1">// static: видно ЛИШЕ в battery.c</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">battery_percent</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Battery</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">clamp</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="o">-&gt;</span><span class="n">capacity_mah</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="cm">/* example.c */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span><span class="w">         </span><span class="c1">// стандартний - у кутових дужках</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"battery.h"</span><span class="w">       </span><span class="c1">// тепер example.c знає тип Battery і функції battery_...</span>
+</code></pre></div>
+
+<ul>
+<li><strong>Include guards</strong> (<code>#ifndef / #define / #endif</code>) захищають від повторного включення: якщо два
+  заголовки підключають <code>battery.h</code>, без них компілятор побачить тип <code>Battery</code> двічі і видасть
+  помилку <code>redefinition</code>. Альтернатива — <code>#pragma once</code> (не стандарт, але підтримується всіма
+  компіляторами); у курсі використовуємо стандартні guards.</li>
+<li><code>static</code> перед <strong>функцією</strong> або глобальною змінною у <code>.c</code> означає "приватна, видно лише в цьому
+  файлі". Це аналог приватних методів класу: інші файли не можуть викликати <code>clamp</code>, а в різних
+  модулях можуть бути свої <code>clamp</code> без конфлікту імен.</li>
+<li>У <code>.h</code> — тільки оголошення, типи, <code>#define</code>. Тіла функцій — у <code>.c</code>, інакше при підключенні
+  заголовка у два <code>.c</code> лінкер скаже <code>multiple definition</code>.</li>
+</ul>
+<p>Збирати потрібно <strong>всі</strong> <code>.c</code> файли разом:</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>battery.c<span class="w"> </span>-o<span class="w"> </span>example
+</code></pre></div>
+
+<p>Кожен <code>.c</code> компілюється окремо, а лінкер з'єднує результати (урок 1). Якщо забути <code>battery.c</code>,
+буде помилка лінкування <code>undefined reference to 'battery_init'</code>. Коли файлів десятки,
+збирати їх руками незручно — для цього Make і CMake (<a href="13_make_i_cmake.html">урок 13</a>).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson09
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>battery.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>=== struct ===
+t=1000 мс  50.45010, 30.52340  alt=35.5 м  LOITER
+t=1000 мс  50.45010, 30.52340  alt=42.0 м  RTL
+sizeof(Telemetry) = 32 байт
+=== масив структур: маршрут ===
+WP1: 50.4501, 30.5234
+WP2: 50.4520, 30.5260
+WP3: 50.4535, 30.5301
+=== модуль battery ===
+старт: 100%
+хв 1: 80%
+хв 2: 60%
+хв 3: 40%
+хв 4: 20% - LOW, повертаємося
+=== union ===
+15.4f у байтах: 66 66 76 41
+</code></pre></div>
+
+<p>Останній рядок: <code>float</code> 15.4 зберігається як 4 байти <code>0x41766666</code>; процесор ПК (і STM32) кладе
+молодший байт першим, тому в пам'яті вони йдуть у зворотному порядку (little-endian, тема 2).</p>
+<p>Спробуй: у <code>example.c</code> викликати <code>clamp(5, 0, 3)</code> — і побачиш, що <code>static</code>-функцію з іншого файлу
+не видно.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p.altitude</code> для вказівника <code>p</code></td>
+<td><code>request for member ... in something not a structure</code></td>
+<td><code>p-&gt;altitude</code></td>
+</tr>
+<tr>
+<td><code>s-&gt;altitude</code> для змінної-структури</td>
+<td><code>invalid type argument of '-&gt;'</code></td>
+<td><code>s.altitude</code></td>
+</tr>
+<tr>
+<td>Забута <code>;</code> після <code>}</code> структури</td>
+<td>дивні помилки в наступному рядку</td>
+<td><code>typedef struct { ... } Name;</code></td>
+</tr>
+<tr>
+<td><code>if (a == b)</code> для структур</td>
+<td>помилка компіляції</td>
+<td>порівнюй поля</td>
+</tr>
+<tr>
+<td>Велика структура за значенням</td>
+<td>зайве копіювання, повільно на МК</td>
+<td><code>const Type *</code></td>
+</tr>
+<tr>
+<td>Немає include guards</td>
+<td><code>redefinition of 'Battery'</code></td>
+<td><code>#ifndef X_H / #define X_H / #endif</code></td>
+</tr>
+<tr>
+<td>Тіло функції в <code>.h</code></td>
+<td><code>multiple definition of ...</code></td>
+<td>у <code>.h</code> прототип, тіло в <code>.c</code></td>
+</tr>
+<tr>
+<td>Забули <code>.c</code> у команді збірки</td>
+<td><code>undefined reference to ...</code></td>
+<td><code>gcc example.c battery.c ...</code></td>
+</tr>
+<tr>
+<td>Структуру не ініціалізовано</td>
+<td>сміття в полях</td>
+<td><code>battery_init(&amp;b, ...)</code> або <code>= {0}</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson09/exercises.c</code>.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>point_distance</code> — відстань між двома <code>Point2D</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>packet_is_valid</code> — перевірка меж полів пакета телеметрії (через <code>-&gt;</code>)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>flight_mode_name</code> — назва режиму з <code>enum</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"Об'єкт" <code>FlightStats</code>: <code>stats_init</code>, <code>stats_add</code>, <code>stats_average</code>, <code>stats_max</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Route</code> — масив точок у структурі: <code>route_add</code> (з перевіркою місця), <code>route_length</code></td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<p>Додатково (без перевірки): винеси <code>Point2D</code> і <code>point_distance</code> в модуль <code>geo.h</code> / <code>geo.c</code> з include
+guards і збери <code>exercises.c</code> разом з <code>geo.c</code>.</p>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Чим <code>.</code> відрізняється від <code>-&gt;</code>?
+ <br />
+<details><summary>Відповідь</summary><code>.</code> — доступ до поля змінної-структури. <code>-&gt;</code> — доступ до поля через вказівник на структуру (<code>p-&gt;x</code> = <code>(*p).x</code>).</details></p>
+</li>
+<li>
+<p>Як у C зробити "клас" <code>Motor</code> з "методами"?
+ <br />
+<details><summary>Відповідь</summary><code>typedef struct { ... } Motor;</code> і функції з префіксом, що приймають вказівник першим параметром: <code>motor_init(Motor *m, ...)</code>, <code>motor_set_throttle(Motor *m, float t)</code>, <code>motor_rpm(const Motor *m)</code>.</details></p>
+</li>
+<li>
+<p>Навіщо include guards?
+ <br />
+<details><summary>Відповідь</summary>Щоб вміст заголовка потрапив у файл лише один раз, навіть якщо його підключено кілька разів (напряму і через інші заголовки). Інакше — помилки повторного визначення типів.</details></p>
+</li>
+<li>
+<p>Що означає <code>static</code> перед функцією в <code>.c</code>-файлі?
+ <br />
+<details><summary>Відповідь</summary>Функція приватна для цього файлу: її не видно і не можна викликати з інших <code>.c</code>. Це захищає внутрішні деталі модуля і уникає конфліктів імен.</details></p>
+</li>
+<li>
+<p>Що кладуть у <code>.h</code>, а що в <code>.c</code>?
+ <br />
+<details><summary>Відповідь</summary>У <code>.h</code> — типи (<code>struct</code>, <code>enum</code>), прототипи публічних функцій, <code>#define</code>-константи. У <code>.c</code> — тіла функцій і приватні (<code>static</code>) функції та змінні.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li><code>typedef struct { ... } Name;</code> — свій тип з полів; доступ <code>.</code> (змінна) і <code>-&gt;</code> (вказівник).</li>
+<li>Великі структури передавай як <code>const Name *</code>; змінювати — через <code>Name *</code>.</li>
+<li><code>enum</code> — іменовані константи для режимів і кодів; <code>union</code> — кілька поглядів на ті самі байти.</li>
+<li>Класів у C немає: "об'єкт" = <code>struct</code> + функції <code>module_action(Module *m, ...)</code>.</li>
+<li>Модуль = <code>.h</code> (типи, прототипи, include guards) + <code>.c</code> (тіла, <code>static</code>-приватні функції); збирай усі <code>.c</code> разом.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="08_masyvy_i_ryadky.html">← Урок 8. Масиви і рядки</a><a class="next" href="10_vkazivnyky_i_pamyat.html">Урок 10. Вказівники та пам&#x27;ять: стек і купа →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "09", "title": "Урок 9. Структури і модулі", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/struct-layout.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 11. Обробка помилок та відлагодження · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html" aria-current="page"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 11</span> Обробка помилок та відлагодження</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson11" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/11_pomylky_i_vidlagodzhennya.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>як функція в C повідомляє про помилку: коди повернення, <code>enum</code> кодів помилок, вихідні параметри;</li>
+<li><code>errno</code>, <code>strerror</code> і <code>perror</code> — як про помилки повідомляє стандартна бібліотека;</li>
+<li><code>assert</code> — перевірка "цього не може бути";</li>
+<li>відлагодження друком у консоль;</li>
+<li>відлагоджувач <code>gdb</code> (і <code>lldb</code> на macOS): <code>break</code>, <code>run</code>, <code>next</code>, <code>step</code>, <code>print</code>, <code>bt</code>, <code>watch</code>;</li>
+<li>санітайзери <code>-fsanitize=address,undefined</code> і коротко <code>valgrind</code>.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Датчик може повернути дурницю, радіопакет — прийти пошкодженим, GPS — зникнути. Програма
+дрона мусить це <strong>пережити</strong>: помітити помилку і перейти в безпечний стан, а не впасти.
+А коли баг уже є — треба вміти швидко його знайти. Розробник проводить у відлагодженні
+більше часу, ніж у написанні нового коду. На мікроконтролері використовують той самий <code>gdb</code>,
+тільки підключений через ST-LINK до плати (тема 3) — навички з цього уроку перенесуться
+напряму. Debugging / Troubleshooting — обов'язкова вимога партнера курсу для всіх ролей.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="два-види-проблем">Два види проблем</h3>
+<ol>
+<li><strong>Очікувані помилки</strong> — те, що може статися в реальному світі: пошкоджений пакет,
+   неправильне введення, відсутній файл. Їх <strong>обробляють</strong> у коді.</li>
+<li><strong>Баги</strong> — помилки програміста: вихід за межі масиву, ділення на нуль через забуту
+   перевірку. Їх <strong>знаходять і виправляють</strong> (assert, gdb, санітайзери).</li>
+</ol>
+<h3 id="коди-повернення">Коди повернення</h3>
+<p>У C немає винятків (exceptions), як у C++, Java чи Python. Стандартний спосіб — функція
+<strong>повертає код</strong>, а результат передає через вказівник (урок 7):</p>
+<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ERR_OK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ERR_EMPTY</span><span class="p">,</span><span class="w">        </span><span class="c1">// порожній рядок</span>
+<span class="w">    </span><span class="n">ERR_NOT_NUMBER</span><span class="p">,</span><span class="w">   </span><span class="c1">// не число</span>
+<span class="w">    </span><span class="n">ERR_RANGE</span><span class="w">         </span><span class="c1">// поза межами</span>
+<span class="p">}</span><span class="w"> </span><span class="n">ErrorCode</span><span class="p">;</span>
+
+<span class="n">ErrorCode</span><span class="w"> </span><span class="nf">parse_altitude</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">);</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">alt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">ErrorCode</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_altitude</span><span class="p">(</span><span class="s">"120"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">alt</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">ERR_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"помилка: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">error_text</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+<span class="w">    </span><span class="c1">// ігноруємо пакет, рахуємо помилки зв'язку, переходимо в безпечний режим...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Варіанти, які зустрінеш у реальному коді:</p>
+<table>
+<thead>
+<tr>
+<th>Стиль</th>
+<th>Приклад</th>
+<th>Де</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td><code>bool read_gps(GpsFix *out)</code></td>
+<td>прості функції</td>
+</tr>
+<tr>
+<td><code>enum</code> кодів</td>
+<td><code>HAL_StatusTypeDef</code>: <code>HAL_OK</code>, <code>HAL_ERROR</code>, <code>HAL_BUSY</code>, <code>HAL_TIMEOUT</code></td>
+<td>STM32 HAL</td>
+</tr>
+<tr>
+<td><code>int</code>: 0 — успіх, -1 — помилка + <code>errno</code></td>
+<td><code>int fclose(FILE *f)</code></td>
+<td>POSIX, Linux</td>
+</tr>
+<tr>
+<td>спецзначення</td>
+<td><code>fopen</code> повертає <code>NULL</code>, <code>strchr</code> — <code>NULL</code></td>
+<td>стандартна бібліотека</td>
+</tr>
+</tbody>
+</table>
+<p>Головне правило — <strong>завжди перевіряй результат</strong>. Код повернення, який ніхто не перевірив,
+гірший за його відсутність.</p>
+<p><code>main</code> теж повертає код: <code>return 0;</code> — успіх, інше число — помилка. Його бачать скрипти
+(<code>echo $?</code>, <a href="02_linux_i_terminal.html">урок 2</a>), <code>make</code> і <code>ctest</code>.</p>
+<h3 id="errno-strerror-perror">errno, strerror, perror</h3>
+<p>Функції стандартної бібліотеки і Linux повідомляють <strong>причину</strong> помилки через глобальну змінну
+<code>errno</code> (з <code>&lt;errno.h&gt;</code>):</p>
+<div class="hl"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;errno.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="kt">FILE</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fopen</span><span class="p">(</span><span class="s">"no_such_log.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">"r"</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">perror</span><span class="p">(</span><span class="s">"no_such_log.csv"</span><span class="p">);</span><span class="w">          </span><span class="c1">// друкує: no_such_log.csv: No such file or directory</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"errno=%d: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">errno</span><span class="p">,</span><span class="w"> </span><span class="n">strerror</span><span class="p">(</span><span class="n">errno</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><code>errno</code> — число: <code>ENOENT</code> (немає файлу), <code>EACCES</code> (немає доступу), <code>ERANGE</code> (число поза діапазоном)...</li>
+<li><code>strerror(errno)</code> — текст помилки;</li>
+<li><code>perror("префікс")</code> — друкує "префікс: текст помилки" у потік помилок <code>stderr</code>.</li>
+</ul>
+<p>Важливо: <code>errno</code> встановлюється лише при помилці і <strong>не скидається</strong> при успіху. Тому для
+<code>strtol</code> спершу пишуть <code>errno = 0;</code>, потім викликають функцію і перевіряють <code>errno == ERANGE</code>.</p>
+<h3 id="assert-цього-не-може-бути">assert — "цього не може бути"</h3>
+<div class="hl"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;assert.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="s">"ємність має бути додатною"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">remaining</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Якщо умова хибна, програма <strong>негайно зупиняється</strong> з повідомленням:</p>
+<div class="hl"><pre><span></span><code>example: example.c:56: percent_from_mah: Assertion `capacity &gt; 0 &amp;&amp; "ємність має бути додатною"' failed.
+Aborted
+</code></pre></div>
+
+<p>(<code>Aborted</code> друкує оболонка; іноді з приміткою <code>(core dumped)</code>. Код повернення — 134.)</p>
+<p><code>assert</code> — для <strong>багів</strong>, а не для очікуваних помилок. "Ємність батареї 0" — це помилка
+в коді, а не в даних з датчика. З ключем <code>-DNDEBUG</code> (так часто збирають фінальні версії)
+усі <code>assert</code> зникають. Тому в <code>assert</code> не можна писати код, який має виконатися завжди
+(<code>assert(init_gps() == 0)</code> — у релізі GPS не ініціалізується!).</p>
+<h3 id="відлагодження-друком">Відлагодження друком</h3>
+<p>Найпростіший інструмент — надрукувати проміжні значення:</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"i=%d sum=%f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">);</span><span class="w">   </span><span class="c1">// тимчасовий друк</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">cells</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>stderr</code> — потік помилок: він не буферизується (виводиться одразу, навіть якщо програма впаде
+через рядок) і не змішується з основним виводом (<code>./prog &gt; out.txt</code> збереже лише <code>stdout</code>). Не
+забувай прибирати тимчасовий друк.</p>
+<p>На мікроконтролері аналог — друк через UART у термінал на ПК (тема 3).</p>
+<h3 id="відлагоджувач-gdb">Відлагоджувач gdb</h3><div class="widget" data-widget="gdb-sim"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Відлагоджувач</strong> дозволяє зупинити програму в будь-якому місці, виконувати її по рядку і
+дивитися значення змінних — як сповільнена відеозйомка.</p>
+<p>Спершу збери з ключем <code>-g</code> (додає в програму інформацію про рядки коду) і без оптимізацій:</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-O0<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
+gdb<span class="w"> </span>./example
+</code></pre></div>
+
+<p>Основні команди:</p>
+<table>
+<thead>
+<tr>
+<th>gdb</th>
+<th>Скорочення</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break average_cells_buggy</code></td>
+<td><code>b</code></td>
+<td>точка зупину на функції (або <code>b example.c:66</code> — на рядку)</td>
+</tr>
+<tr>
+<td><code>run --bug</code></td>
+<td><code>r</code></td>
+<td>запустити програму (з аргументами)</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td><code>n</code></td>
+<td>виконати рядок, не заходячи у функції</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td><code>s</code></td>
+<td>виконати рядок, заходячи у функцію</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td><code>c</code></td>
+<td>продовжити до наступної точки зупину</td>
+</tr>
+<tr>
+<td><code>print sum</code></td>
+<td><code>p</code></td>
+<td>показати значення змінної або виразу (<code>p cells[1] * 2</code>)</td>
+</tr>
+<tr>
+<td><code>watch sum</code></td>
+<td></td>
+<td>зупинятись щоразу, коли <code>sum</code> змінюється</td>
+</tr>
+<tr>
+<td><code>bt</code> (backtrace)</td>
+<td></td>
+<td>ланцюжок викликів: хто кого викликав</td>
+</tr>
+<tr>
+<td><code>info locals</code></td>
+<td></td>
+<td>усі локальні змінні</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>l</code></td>
+<td>показати код навколо поточного рядка</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td><code>q</code></td>
+<td>вийти</td>
+</tr>
+</tbody>
+</table>
+<p>Реальний сеанс на прикладі цього уроку (функція <code>average_cells_buggy</code> з навмисним багом):</p>
+<div class="hl"><pre><span></span><code>$ gdb -q ./example
+(gdb) break average_cells_buggy
+Breakpoint 1 at 0x142d: file example.c, line 62.
+(gdb) run --bug
+Breakpoint 1, average_cells_buggy () at example.c:62
+62  {
+(gdb) next
+63      double cells[4] = {4.10, 4.05, 3.98, 4.02};
+(gdb) next
+64      double sum = 0.0;
+(gdb) next
+65      for (int i = 0; i &lt;= 4; i++) {   /* БАГ: має бути i &lt; 4 */
+(gdb) print cells
+$1 = {4.0999999999999996, 4.0499999999999998, 3.98, 4.0199999999999996}
+(gdb) print i
+$2 = -1
+(gdb) next
+66          sum += cells[i];
+(gdb) next
+65      for (int i = 0; i &lt;= 4; i++) {   /* БАГ: має бути i &lt; 4 */
+(gdb) print sum
+$3 = 4.0999999999999996
+(gdb) watch sum
+Hardware watchpoint 2: sum
+(gdb) continue
+Hardware watchpoint 2: sum
+
+Old value = 4.0999999999999996
+New value = 8.1499999999999986
+(gdb) continue
+Hardware watchpoint 2: sum
+
+Old value = 8.1499999999999986
+New value = 12.129999999999999
+(gdb) bt
+#0  average_cells_buggy () at example.c:65
+#1  0x000055555555551b in main (argc=2, argv=0x7fffffff9d78) at example.c:74
+(gdb) info locals
+i = 2
+cells = {4.0999999999999996, 4.0499999999999998, 3.98, 4.0199999999999996}
+sum = 12.129999999999999
+</code></pre></div>
+
+<p>Що ми дізналися:
+- <code>print cells</code> — масив з 4 елементів, а цикл іде до <code>i &lt;= 4</code>, тобто 5 ітерацій. Баг знайдено.
+- <code>print i</code> до початку циклу показав <code>-1</code> — змінна ще не отримала значення, там сміття. Не лякайся
+  таких чисел: дивись на змінні <strong>після</strong> рядка, де їм присвоюють значення.
+- <code>4.10</code> зберігається як <code>4.0999999999999996</code> — неточність дробів з <a href="04_zminni_i_typy.html">уроку 4</a>.
+- <code>watch sum</code> зупиняє програму на кожній зміні <code>sum</code> і показує старе і нове значення — зручно,
+  коли незрозуміло, хто псує змінну.
+- <code>bt</code> показує, що функцію викликано з <code>main</code> у рядку 74 — корисно, коли функцію викликають з
+  багатьох місць.</p>
+<p><strong>macOS.</strong> <code>gdb</code> на macOS працює погано (потрібен підпис сертифікатом, на Apple Silicon не
+підтримується). Використовуй <code>lldb</code>, який вже є після <code>xcode-select --install</code>, або працюй у Linux / WSL:</p>
+<table>
+<thead>
+<tr>
+<th>gdb</th>
+<th>lldb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gdb ./example</code></td>
+<td><code>lldb ./example</code></td>
+</tr>
+<tr>
+<td><code>break average_cells_buggy</code></td>
+<td><code>b average_cells_buggy</code></td>
+</tr>
+<tr>
+<td><code>run --bug</code></td>
+<td><code>run --bug</code></td>
+</tr>
+<tr>
+<td><code>next</code> / <code>step</code> / <code>continue</code></td>
+<td><code>n</code> / <code>s</code> / <code>c</code> (так само)</td>
+</tr>
+<tr>
+<td><code>print sum</code></td>
+<td><code>p sum</code></td>
+</tr>
+<tr>
+<td><code>watch sum</code></td>
+<td><code>watchpoint set variable sum</code></td>
+</tr>
+<tr>
+<td><code>bt</code></td>
+<td><code>bt</code></td>
+</tr>
+<tr>
+<td><code>info locals</code></td>
+<td><code>frame variable</code> (або <code>v</code>)</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td><code>quit</code></td>
+</tr>
+</tbody>
+</table>
+<p>У VS Code те саме можна робити мишкою: клік зліва від номера рядка ставить точку зупину,
+F5 запускає відлагодження (розширення C/C++ використовує gdb або lldb).</p>
+<h3 id="санітайзери">Санітайзери</h3>
+<p>Деякі баги не видно ні в друку, ні в gdb: вихід за межі масиву на 1 елемент часто "працює" —
+програма читає сусідню пам'ять і видає трохи неправильне число. <strong>Санітайзери</strong> — це режим
+компілятора, який додає в програму перевірки кожного звертання до пам'яті.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example_asan
+</code></pre></div>
+
+<ul>
+<li><strong>AddressSanitizer (ASan)</strong> — вихід за межі масивів (стек, купа, глобальні), використання
+  пам'яті після <code>free</code>, подвійний <code>free</code>, витоки пам'яті;</li>
+<li><strong>UndefinedBehaviorSanitizer (UBSan)</strong> — переповнення знакових чисел, вихід індексу за
+  межі масиву відомого розміру, ділення на нуль, розіменування <code>NULL</code>, зсув на забагато біт.</li>
+</ul>
+<p>Програма працює в 2–3 рази повільніше, тому санітайзери вмикають при розробці і тестах.</p>
+<p>Запустимо приклад з навмисною помилкою (<code>i &lt;= 4</code>):</p>
+<div class="hl"><pre><span></span><code>./example_asan<span class="w"> </span>--bug
+</code></pre></div>
+
+<p>Реальний вивід (довгі шляхи скорочено до <code>...</code>, адреси у тебе будуть інші):</p>
+<div class="hl"><pre><span></span><code>example.c:66:21: runtime error: index 4 out of bounds for type 'double [4]'
+example.c:66:21: runtime error: load of address 0x7f199d0000c0 with insufficient space for an object of type 'double'
+0x7f199d0000c0: note: pointer points here
+ 7a 14 10 40  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00
+              ^
+=================================================================
+==8468==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f199d0000c0 at pc 0x5625c2db3c41 bp 0x7ffc1451a330 sp 0x7ffc1451a320
+READ of size 8 at 0x7f199d0000c0 thread T0
+    #0 0x5625c2db3c40 in average_cells_buggy .../example.c:66
+    #1 0x5625c2db3e96 in main .../example.c:74
+    #2 0x7f199f42a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    ...
+
+Address 0x7f199d0000c0 is located in stack of thread T0 at offset 64 in frame
+    #0 0x5625c2db3a00 in average_cells_buggy .../example.c:62
+
+  This frame has 1 object(s):
+    [32, 64) 'cells' (line 63) &lt;== Memory access at offset 64 overflows this variable
+...
+SUMMARY: AddressSanitizer: stack-buffer-overflow .../example.c:66 in average_cells_buggy
+...
+==8468==ABORTING
+</code></pre></div>
+
+<p>Як читати:
+1. Перші рядки — від <strong>UBSan</strong>: "індекс 4 за межами типу <code>double [4]</code>" у рядку 66, колонка 21.
+2. Далі <strong>ASan</strong>: <code>stack-buffer-overflow</code> — вихід за межі масиву на стеку; <code>READ of size 8</code> —
+   читання 8 байтів (один <code>double</code>).
+3. Стек викликів <code>#0</code>, <code>#1</code> — де саме: функція <code>average_cells_buggy</code>, рядок 66, викликана з <code>main</code>
+   (рядок 74).
+4. <code>'cells' (line 63) &lt;== ... overflows this variable</code> — яка саме змінна переповнена.
+5. Далі йде таблиця "Shadow bytes" — службова інформація ASan, її можна не читати.</p>
+<p>А тепер найцікавіше: запусти звичайну збірку <code>./example --bug</code>. У нас вона спокійно надрукувала
+<code>Середня напруга: 4.0375</code> — навіть "правдоподібне" число, бо за масивом у пам'яті випадково
+лежав нуль. (Цікаво, що з оптимізацією <code>-O2</code> <code>gcc</code> сам помічає цей баг:
+<code>warning: iteration 4 invokes undefined behavior</code>. Але покладатися на це не можна.) Баг є, але його не видно — доки інша версія компілятора чи сусідня змінна не
+покладе туди щось інше. На дроні це вилізе в польоті. Саме тому <strong>збирай свої вправи з
+санітайзерами</strong> хоча б раз перед здачею.</p>
+<p>Інші типові звіти:
+- <code>heap-use-after-free</code> — використання після <code>free</code> (<a href="10_vkazivnyky_i_pamyat.html">урок 10</a>);
+- <code>LeakSanitizer: detected memory leaks</code> — витік (друкується при завершенні програми);
+- <code>runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'</code> — UBSan.</p>
+<p>На macOS санітайзери теж працюють (<code>clang</code> з тими самими ключами), але пошук витоків
+(LeakSanitizer) там вимкнений.</p>
+<h3 id="valgrind-коротко">valgrind — коротко</h3>
+<p><code>valgrind</code> — окрема програма, яка запускає твою програму у "віртуальному процесорі" і стежить
+за кожним звертанням до пам'яті. Перезбирати не треба (лише <code>-g</code> для номерів рядків), але
+працює в 10–50 разів повільніше. Тільки Linux / WSL.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-g<span class="w"> </span>leak.c<span class="w"> </span>-o<span class="w"> </span>leak
+valgrind<span class="w"> </span>--leak-check<span class="o">=</span>full<span class="w"> </span>./leak
+</code></pre></div>
+
+<p>Фрагмент реального звіту для програми з уроку 10, яка тричі забула <code>free</code>:</p>
+<div class="hl"><pre><span></span><code>==13169== HEAP SUMMARY:
+==13169==     in use at exit: 1,200 bytes in 3 blocks
+==13169==   total heap usage: 3 allocs, 0 frees, 1,200 bytes allocated
+==13169==
+==13169== 1,200 bytes in 3 blocks are definitely lost in loss record 1 of 1
+==13169==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==13169==    by 0x109167: main (leak.c:6)
+</code></pre></div>
+
+<p>"3 allocs, 0 frees" і "definitely lost ... main (leak.c:6)" — три виділення без жодного звільнення,
+у рядку 6. У курсі основний інструмент — санітайзери; <code>valgrind</code> корисний, коли перезібрати
+програму неможливо.</p>
+<h3 id="стратегія-пошуку-бага">Стратегія пошуку бага</h3>
+<ol>
+<li><strong>Відтвори</strong>: знайди вхідні дані, на яких помилка повторюється.</li>
+<li><strong>Зменш</strong>: прибери все зайве, поки баг не зникне — він у тому, що прибрав останнім.</li>
+<li><strong>Збери з <code>-Wall -Wextra</code> і санітайзерами</strong> — часто цього досить.</li>
+<li><strong>Подивись</strong> на значення: друк або gdb.</li>
+<li><strong>Виправ і перевір</strong>: додай тест, який ловить саме цей баг (щоб він не повернувся).</li>
+</ol>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson11
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>=== Коди повернення ===
+"120" -&gt; 120 м
+"12a" -&gt; помилка 2: не число
+"" -&gt; помилка 1: порожній рядок
+"99999" -&gt; помилка 3: поза межами
+"99999999999999999999" -&gt; помилка 3: поза межами
+=== errno і perror ===
+strtol: 9223372036854775807, errno=34 (Numerical result out of range)
+no_such_log.csv: No such file or directory
+=== assert ===
+1100 з 2200 мА·год = 50%
+Готово
+</code></pre></div>
+
+<p>Число <code>9223372036854775807</code> — найбільше значення <code>long</code>: <code>strtol</code> не зміг вмістити 20 дев'яток,
+повернув максимум і встановив <code>errno = ERANGE</code> (34). Рядок <code>no_such_log.csv: ...</code> надрукував
+<code>perror</code> (у <code>stderr</code>). На macOS тексти помилок і номер <code>ERANGE</code> можуть трохи відрізнятися.</p>
+<p>Потім збери з санітайзерами і запусти з <code>--bug</code> (команди вище) — побачиш звіт ASan. Пройди
+той самий баг у <code>gdb</code> (або <code>lldb</code> на macOS) командами з таблиці. Насамкінець зміни виклик на
+<code>percent_from_mah(1100, 0)</code> і подивись, як спрацює <code>assert</code>.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Результат функції з кодом помилки не перевірено</td>
+<td>програма працює з "поганими" даними</td>
+<td>завжди <code>if (f(...) != ERR_OK) { ... }</code></td>
+</tr>
+<tr>
+<td><code>errno</code> перевірено без <code>errno = 0</code> перед викликом</td>
+<td>"стара" помилка від попередньої функції</td>
+<td><code>errno = 0;</code> перед <code>strtol</code></td>
+</tr>
+<tr>
+<td><code>perror</code> після іншого виклику</td>
+<td><code>errno</code> вже змінився, текст не той</td>
+<td><code>perror</code> одразу після невдалого виклику</td>
+</tr>
+<tr>
+<td>Код з побічним ефектом в <code>assert(...)</code></td>
+<td>у релізі (<code>-DNDEBUG</code>) код зникне</td>
+<td>в <code>assert</code> — тільки перевірка</td>
+</tr>
+<tr>
+<td><code>assert</code> для помилок з датчика</td>
+<td>дрон "зупиниться" в польоті</td>
+<td>для очікуваних помилок — коди повернення</td>
+</tr>
+<tr>
+<td>gdb не показує рядки і змінні</td>
+<td>зібрано без <code>-g</code></td>
+<td><code>-g -O0</code></td>
+</tr>
+<tr>
+<td>gdb на macOS не запускається</td>
+<td>обмеження системи</td>
+<td><code>lldb</code> або WSL/Linux</td>
+</tr>
+<tr>
+<td>Санітайзер "мовчить"</td>
+<td>баг у коді, який не виконувався</td>
+<td>запусти всі сценарії (тести)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson11/exercises.c</code>. Вправи 6 і 7 — <strong>пошук багів</strong>: код уже написаний, але
+працює неправильно. Знайди помилку друком або в <code>gdb</code>, виправ мінімальною зміною.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>parse_battery_percent</code> — розбір рядка з кодом помилки <code>-1</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>checked_divide</code> — ділення з <code>enum</code>-кодом помилки і вихідним параметром</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>find_waypoint</code> — пошук індексу точки за назвою</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>error_name</code> — назва коду помилки</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>file_status</code> — відкрити файл і повернути <code>errno</code> при невдачі</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>average_volts</code> — знайди і виправ два баги</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>count_weak_cells</code> — знайди і виправ баг</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Коли використовувати <code>assert</code>, а коли код повернення?
+ <br />
+<details><summary>Відповідь</summary><code>assert</code> — для умов, які при правильному коді неможливі (баг програміста). Код повернення — для очікуваних проблем реального світу (поганий пакет, неправильне введення, відсутній файл).</details></p>
+</li>
+<li>
+<p>Навіщо ключ <code>-g</code>?
+ <br />
+<details><summary>Відповідь</summary>Він додає інформацію про відповідність машинного коду рядкам і змінним вихідного тексту. Без неї gdb і санітайзери не покажуть рядки і імена.</details></p>
+</li>
+<li>
+<p>Чим <code>next</code> відрізняється від <code>step</code> у gdb? А що робить <code>watch</code>?
+ <br />
+<details><summary>Відповідь</summary><code>next</code> виконує рядок повністю, не заходячи всередину викликаних функцій. <code>step</code> заходить у функцію, викликану в цьому рядку. <code>watch x</code> зупиняє програму щоразу, коли змінюється <code>x</code>.</details></p>
+</li>
+<li>
+<p>Що означає <code>stack-buffer-overflow</code> у звіті ASan?
+ <br />
+<details><summary>Відповідь</summary>Звертання за межі масиву, розміщеного на стеку (локальної змінної). ASan показує рядок, функцію і яку змінну переповнено.</details></p>
+</li>
+<li>
+<p>Як дізнатися, чому <code>fopen</code> повернув <code>NULL</code>?
+ <br />
+<details><summary>Відповідь</summary>Подивитись <code>errno</code> одразу після виклику: <code>perror("ім'я файлу")</code> або <code>strerror(errno)</code>. Наприклад, <code>ENOENT</code> — файлу немає, <code>EACCES</code> — немає прав.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>У C немає винятків: функції повертають коди (<code>bool</code>, <code>enum</code>, <code>0/-1</code>), результат — через вказівник; завжди перевіряй.</li>
+<li>Стандартна бібліотека повідомляє причину через <code>errno</code>; <code>perror</code> / <code>strerror</code> — текст помилки.</li>
+<li><code>assert</code> — для багів ("цього не може бути"), зникає з <code>-DNDEBUG</code>.</li>
+<li>gdb: <code>break</code>, <code>run</code>, <code>next</code>, <code>step</code>, <code>print</code>, <code>watch</code>, <code>bt</code>; збирай з <code>-g -O0</code>; на macOS — <code>lldb</code>.</li>
+<li><code>-fsanitize=address,undefined</code> ловить вихід за межі, use-after-free, витоки, переповнення; <code>valgrind</code> — без перезбирання.</li>
+<li>Стратегія: відтвори -&gt; зменш -&gt; санітайзер -&gt; подивись значення -&gt; виправ і додай тест.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="10_vkazivnyky_i_pamyat.html">← Урок 10. Вказівники та пам&#x27;ять: стек і купа</a><a class="next" href="12_git.html">Урок 12. Контроль версій Git →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "11", "title": "Урок 11. Обробка помилок та відлагодження", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/gdb-sim.js" defer></script>
+</body>
+</html>

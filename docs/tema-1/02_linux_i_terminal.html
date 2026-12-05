@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 2. Linux і термінал · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 2</span> Linux і термінал</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson02" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/02_linux_i_terminal.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>що таке термінал і навіщо він розробнику;</li>
+<li>як встановити робоче середовище на Windows (WSL Ubuntu), macOS і Linux:
+  <code>gcc</code>, <code>clang</code>, <code>make</code>, <code>cmake</code>, <code>gdb</code>, <code>git</code>;</li>
+<li>базові команди: <code>pwd</code>, <code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>cat</code>, <code>nano</code>, <code>grep</code>, <code>man</code>;</li>
+<li>як влаштовані шляхи до файлів і де в WSL лежить диск <code>C:</code>;</li>
+<li>як програма на C отримує аргументи командного рядка (<code>argc</code>, <code>argv</code>).</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Майже всі інструменти embedded-розробника — компілятор, прошивальник, симулятор ArduPilot SITL,
+Git — працюють з терміналу. Бортовий комп'ютер дрона (у нашому курсі — Raspberry Pi 5) зазвичай
+не має монітора: до нього підключаються по мережі і працюють тільки командами. Логи польоту —
+це текстові файли на мегабайти, і знайти в них рядок з помилкою за секунду допомагає <code>grep</code>.
+Партнер курсу вимагає знання Linux для всіх трьох ролей — це база.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="що-таке-термінал">Що таке термінал</h3>
+<p><strong>Термінал</strong> — програма, у якій ти керуєш комп'ютером текстовими командами замість мишки.
+Програма, що читає і виконує ці команди, називається <strong>оболонка</strong> (shell), найпоширеніша — <code>bash</code>
+(у macOS за замовчуванням <code>zsh</code>, команди ті самі).</p>
+<p>Аналогія: графічний інтерфейс — як меню в кафе з картинками, термінал — як розмова з
+кухарем напряму. Довше вчитися, але можна замовити що завгодно і набагато швидше.</p>
+<p>Команда складається з імені, ключів (опцій) і аргументів:</p>
+<div class="hl"><pre><span></span><code>ls   -l   /home
+ |    |     |
+ |    |     +-- аргумент: з чим працювати
+ |    +-------- ключ: як саме (тут: детально)
+ +------------- команда: що робити
+</code></pre></div>
+
+<h3 id="встановлення-середовища">Встановлення середовища</h3>
+<p>Нам потрібні: компілятори C (<code>gcc</code> і <code>clang</code>), <code>make</code> і <code>cmake</code> (системи збірки,
+<a href="13_make_i_cmake.html">урок 13</a>), відлагоджувач <code>gdb</code> (<a href="11_pomylky_i_vidlagodzhennya.html">урок 11</a>),
+<code>git</code> (<a href="12_git.html">урок 12</a>) і редактор коду VS Code.</p>
+<p><strong>Windows (через WSL).</strong> WSL (Windows Subsystem for Linux) — справжній Linux усередині Windows.
+Відкрий PowerShell <strong>від імені адміністратора</strong> і виконай:</p>
+<div class="hl"><pre><span></span><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span>
+</code></pre></div>
+
+<p>Перезавантаж комп'ютер. Після перезавантаження відкриється вікно Ubuntu: придумай ім'я
+користувача (латиницею, малими літерами) і пароль. Пароль під час введення не відображається
+— це нормально. Далі в терміналі Ubuntu:</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>build-essential<span class="w"> </span>clang<span class="w"> </span>gdb<span class="w"> </span>cmake<span class="w"> </span>git<span class="w"> </span>valgrind
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Пакет</th>
+<th>Що в ньому</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build-essential</code></td>
+<td><code>gcc</code>, <code>make</code>, стандартна бібліотека C і заголовки (<code>stdio.h</code> тощо)</td>
+</tr>
+<tr>
+<td><code>clang</code></td>
+<td>другий компілятор C — інші, часто зрозуміліші повідомлення про помилки</td>
+</tr>
+<tr>
+<td><code>gdb</code></td>
+<td>відлагоджувач</td>
+</tr>
+<tr>
+<td><code>cmake</code></td>
+<td>генератор систем збірки</td>
+</tr>
+<tr>
+<td><code>git</code></td>
+<td>контроль версій</td>
+</tr>
+<tr>
+<td><code>valgrind</code></td>
+<td>пошук витоків пам'яті (урок 11)</td>
+</tr>
+</tbody>
+</table>
+<p><code>sudo</code> означає "виконати від імені адміністратора" — система попросить твій пароль Ubuntu.</p>
+<p><strong>Linux (Ubuntu / Debian).</strong> Ті самі дві команди <code>apt</code>, що й для WSL.</p>
+<p><strong>macOS.</strong> Відкрий програму "Термінал" і встанови інструменти розробника Apple (там є
+компілятор <code>clang</code>, який також відгукується на ім'я <code>gcc</code>, <code>make</code> і відлагоджувач <code>lldb</code>):</p>
+<div class="hl"><pre><span></span><code>xcode-select<span class="w"> </span>--install
+</code></pre></div>
+
+<p>Потім встанови менеджер пакетів Homebrew (команда з сайту brew.sh) і через нього решту:</p>
+<div class="hl"><pre><span></span><code>/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="k">)</span><span class="s2">"</span>
+brew<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>git
+</code></pre></div>
+
+<p>На macOS замість <code>gdb</code> використовуємо <code>lldb</code> (таблиця відповідностей — в уроці 11), а <code>valgrind</code>
+не працює — його заміняють санітайзери.</p>
+<p><strong>Перевір, що все встановилось</strong> (на будь-якій системі):</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>--version
+clang<span class="w"> </span>--version
+make<span class="w"> </span>--version
+cmake<span class="w"> </span>--version
+git<span class="w"> </span>--version
+</code></pre></div>
+
+<p>Кожна команда має надрукувати номер версії, наприклад <code>gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0</code>.
+Якщо бачиш <code>command not found</code> — пакет не встановився.</p>
+<p><strong>VS Code.</strong> Завантаж з code.visualstudio.com і встанови розширення:</p>
+<table>
+<thead>
+<tr>
+<th>Розширення</th>
+<th>Для чого</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C/C++ (Microsoft)</td>
+<td>підсвітка, підказки, відлагодження</td>
+</tr>
+<tr>
+<td>CMake Tools</td>
+<td>робота з CMake (<a href="13_make_i_cmake.html">урок 13</a>)</td>
+</tr>
+<tr>
+<td>WSL (тільки Windows)</td>
+<td>VS Code відкриває файли всередині WSL</td>
+</tr>
+</tbody>
+</table>
+<p>У WSL зручно відкривати VS Code прямо з терміналу: перейди в папку проєкту і набери <code>code .</code>
+(крапка = "поточна папка").</p>
+<h3 id="файлова-система-і-шляхи">Файлова система і шляхи</h3>
+<p>У Linux усі файли лежать в одному дереві, що починається з кореня <code>/</code> (у Windows є окремі
+диски <code>C:</code>, <code>D:</code>, у Linux — ні).</p>
+<div class="hl"><pre><span></span><code>/                      корінь
+├── home/
+│   └── oleh/          твоя домашня папка, скорочено ~
+│       ├── embedded-dev-c/
+│       └── notes.txt
+├── usr/bin/           програми (gcc, git...)
+├── usr/include/       заголовки C: stdio.h, stdint.h...
+├── etc/               налаштування системи
+└── mnt/
+    └── c/             у WSL: диск C: Windows
+</code></pre></div>
+
+<ul>
+<li><strong>Абсолютний шлях</strong> починається з <code>/</code>: <code>/home/oleh/notes.txt</code> — працює з будь-якої папки.</li>
+<li><strong>Відносний шлях</strong> — від поточної папки: <code>embedded-dev-c/README.md</code>.</li>
+<li><code>~</code> — твоя домашня папка, <code>.</code> — поточна папка, <code>..</code> — батьківська (на рівень вище).</li>
+</ul>
+<p><strong>WSL і диск C:.</strong> Файли Windows видно з WSL за шляхом <code>/mnt/c/...</code>. Наприклад, робочий стіл:
+<code>/mnt/c/Users/Oleh/Desktop</code>. Але <strong>тримай проєкти в домашній папці Linux</strong> (<code>~</code>), а не в <code>/mnt/c</code>:
+там компіляція і Git працюють у рази швидше. А з Windows папку WSL видно в Провіднику як
+<code>\\wsl$\Ubuntu\home\...</code>.</p>
+<p>Великі й малі літери в Linux різні: <code>Flight.log</code> і <code>flight.log</code> — два різні файли.
+Пробіли в іменах файлів — головний біль, краще використовуй <code>_</code> або <code>-</code>.</p>
+<h3 id="базові-команди">Базові команди</h3><div class="widget" data-widget="terminal-sim"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Що робить</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pwd</code></td>
+<td>показати поточну папку (print working directory)</td>
+<td><code>pwd</code></td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>список файлів</td>
+<td><code>ls</code>, <code>ls -l</code> (детально), <code>ls -la</code> (і приховані)</td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>перейти в папку (change directory)</td>
+<td><code>cd logs</code>, <code>cd ..</code>, <code>cd ~</code>, <code>cd /mnt/c</code></td>
+</tr>
+<tr>
+<td><code>mkdir</code></td>
+<td>створити папку</td>
+<td><code>mkdir logs</code>, <code>mkdir -p logs/2026/may</code> (з вкладеними)</td>
+</tr>
+<tr>
+<td><code>cp</code></td>
+<td>копіювати</td>
+<td><code>cp a.txt b.txt</code>, <code>cp -r src/ backup/</code> (папку)</td>
+</tr>
+<tr>
+<td><code>mv</code></td>
+<td>перемістити або перейменувати</td>
+<td><code>mv old.txt new.txt</code>, <code>mv a.txt logs/</code></td>
+</tr>
+<tr>
+<td><code>rm</code></td>
+<td>видалити (<strong>назавжди, без кошика!</strong>)</td>
+<td><code>rm a.txt</code>, <code>rm -r old_dir/</code></td>
+</tr>
+<tr>
+<td><code>cat</code></td>
+<td>показати вміст файлу</td>
+<td><code>cat flight.log</code></td>
+</tr>
+<tr>
+<td><code>less</code></td>
+<td>гортати довгий файл (вихід — <code>q</code>)</td>
+<td><code>less flight.log</code></td>
+</tr>
+<tr>
+<td><code>nano</code></td>
+<td>простий текстовий редактор у терміналі</td>
+<td><code>nano notes.txt</code></td>
+</tr>
+<tr>
+<td><code>grep</code></td>
+<td>знайти рядки з текстом</td>
+<td><code>grep ERROR flight.log</code>, <code>grep -rn "main" *.c</code></td>
+</tr>
+<tr>
+<td><code>man</code></td>
+<td>довідка по команді (вихід — <code>q</code>)</td>
+<td><code>man ls</code>, <code>man 3 printf</code></td>
+</tr>
+</tbody>
+</table>
+<p>У <code>nano</code>: зберегти — <code>Ctrl+O</code>, потім <code>Enter</code>; вийти — <code>Ctrl+X</code>.</p>
+<p><code>man 3 printf</code> — довідка по <strong>функції C</strong> <code>printf</code> (розділ 3 — бібліотека C). Так само можна
+подивитись <code>man 3 strlen</code>, <code>man 3 malloc</code> — знадобиться в наступних уроках.</p>
+<h3 id="корисні-прийоми">Корисні прийоми</h3>
+<ul>
+<li><strong>Tab</strong> — автодоповнення: набери <code>cd emb</code> і натисни Tab, термінал допише назву.</li>
+<li><strong>Стрілка вгору</strong> — попередня команда. Не треба набирати двічі.</li>
+<li><strong>Ctrl+C</strong> — перервати програму, що зависла (наприклад, нескінченний цикл).</li>
+<li><code>clear</code> або <strong>Ctrl+L</strong> — очистити екран.</li>
+<li><code>history</code> — список останніх команд.</li>
+<li><code>*</code> — "будь-що": <code>ls *.c</code> покаже всі файли з розширенням <code>.c</code>.</li>
+<li><code>&gt;</code> — записати вивід у файл: <code>./example &gt; out.txt</code>.</li>
+<li><code>|</code> (конвеєр) — передати вивід однієї команди іншій: <code>cat flight.log | grep GPS</code>.</li>
+<li><code>echo $?</code> — код повернення останньої команди (0 = успіх).</li>
+</ul>
+<h3 id="аргументи-командного-рядка-в-c">Аргументи командного рядка в C</h3>
+<p>Коли ти пишеш <code>grep ERROR flight.log</code>, програма <code>grep</code> (до речі, написана на C) отримує два
+аргументи: <code>ERROR</code> і <code>flight.log</code>. Твої програми теж можуть їх отримувати — через параметри
+функції <code>main</code>:</p>
+<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span>
+</code></pre></div>
+
+<ul>
+<li><code>argc</code> (argument count) — кількість слів у команді <strong>разом з іменем програми</strong>;</li>
+<li><code>argv</code> (argument values) — самі слова: <code>argv[0]</code> — ім'я програми, <code>argv[1]</code> — перший аргумент.
+  Запис <code>char *argv[]</code> означає "масив рядків"; що таке <code>*</code> і масиви, розберемо в уроках 7–8.</li>
+</ul>
+<p>Для команди <code>./example telemetry.csv --verbose</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>значення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argc</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>argv[0]</code></td>
+<td><code>"./example"</code></td>
+</tr>
+<tr>
+<td><code>argv[1]</code></td>
+<td><code>"telemetry.csv"</code></td>
+</tr>
+<tr>
+<td><code>argv[2]</code></td>
+<td><code>"--verbose"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Рядок друкується через <code>printf("%s", argv[1])</code>, а порівнюється функцією <code>strcmp</code>: вона повертає 0,
+якщо рядки однакові. Порівнювати рядки через <code>==</code> у C <strong>не можна</strong> — чому, дізнаєшся в уроці 8.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Спершу отримай файли курсу (якщо ще ні — викладач дасть посилання; про <code>git clone</code> детально в
+<a href="12_git.html">уроці 12</a>):</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~
+git<span class="w"> </span>clone<span class="w"> </span>&lt;посилання-на-репозиторій-курсу&gt;<span class="w"> </span>embedded-dev-c
+<span class="nb">cd</span><span class="w"> </span>embedded-dev-c/tema-1-c/code/lesson02
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
+./example<span class="w"> </span>telemetry.csv<span class="w"> </span>--verbose
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>Програма запущена як: ./example
+Кількість аргументів: 2
+  аргумент 1: telemetry.csv
+  аргумент 2: --verbose
+Буду читати файл телеметрії: telemetry.csv
+Режим докладного виводу увімкнено
+</code></pre></div>
+
+<p>Тепер запусти без аргументів і подивись код повернення (<code>$?</code> — код останньої команди):</p>
+<div class="hl"><pre><span></span><code>./example
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>Програма запущена як: ./example
+Кількість аргументів: 0
+Підказка: спробуй ./example telemetry.csv --verbose
+1
+</code></pre></div>
+
+<p>Код <code>1</code> означає "щось пішло не так" — так програми повідомляють про помилку скриптам і
+іншим програмам. Саме так <code>make</code> розуміє, що компіляція провалилась, і зупиняється.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Команда з великої літери: <code>Ls</code>, <code>CD</code></td>
+<td><code>command not found</code></td>
+<td>у Linux регістр важливий: <code>ls</code>, <code>cd</code></td>
+</tr>
+<tr>
+<td><code>cd my folder</code> (з пробілом)</td>
+<td><code>too many arguments</code></td>
+<td>бери в лапки: <code>cd "my folder"</code>, а краще не став пробіли в іменах</td>
+</tr>
+<tr>
+<td><code>rm -r</code> не тієї папки</td>
+<td>файли зникли назавжди</td>
+<td>перед <code>rm</code> перевір <code>pwd</code> і <code>ls</code>; кошика немає</td>
+</tr>
+<tr>
+<td>Проєкт у <code>/mnt/c/...</code> у WSL</td>
+<td>все працює дуже повільно</td>
+<td>тримай код у <code>~</code> (домашній папці Linux)</td>
+</tr>
+<tr>
+<td>Застряг у <code>man</code> або <code>less</code></td>
+<td>"нічого не реагує"</td>
+<td>натисни <code>q</code></td>
+</tr>
+<tr>
+<td>Забув <code>sudo</code> для <code>apt install</code></td>
+<td><code>Permission denied</code></td>
+<td><code>sudo apt install ...</code></td>
+</tr>
+<tr>
+<td><code>mkdir logs/2026/may</code> без <code>-p</code></td>
+<td><code>No such file or directory</code></td>
+<td><code>mkdir -p</code> створює всі проміжні папки</td>
+</tr>
+<tr>
+<td><code>fatal error: stdio.h: No such file or directory</code></td>
+<td>не встановлено заголовки C</td>
+<td><code>sudo apt install build-essential</code></td>
+</tr>
+<tr>
+<td>Звертання до <code>argv[1]</code>, коли аргументів немає</td>
+<td>програма падає</td>
+<td>спершу перевір <code>argc</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<h3 id="практика-в-терміналі">Практика в терміналі</h3>
+<p>Виконай кожен крок і перевір результат командою <code>ls</code> або <code>cat</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Перейди в домашню папку, покажи шлях (<code>pwd</code>), створи папку <code>practice</code> і зайди в неї</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Створи в <code>nano</code> файл <code>flight.log</code> з 5 рядками, з них 2 містять слово <code>ERROR</code>, наприклад <code>12:01 ERROR GPS lost</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Знайди рядки з <code>ERROR</code> (<code>grep</code>), потім порахуй їх: <code>grep -c ERROR flight.log</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Створи <code>logs/2026/flight1</code> однією командою, скопіюй туди <code>flight.log</code>, перейменуй копію на <code>day1.log</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>(WSL) Подивись вміст робочого столу Windows через <code>/mnt/c/Users/&lt;ім'я&gt;/Desktop</code>. (macOS/Linux) — домашньої папки з прихованими файлами</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Збережи вивід <code>./example a b c</code> у файл <code>args.txt</code> через <code>&gt;</code> і покажи його <code>cat</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Знайди, в якому файлі системи оголошено <code>printf</code>: <code>grep -n "printf" /usr/include/stdio.h \| head</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Відкрий <code>man grep</code>, знайди, що робить ключ <code>-n</code>, і застосуй до <code>flight.log</code>. Потім відкрий <code>man 3 strcmp</code> і прочитай розділ RETURN VALUE</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<h3 id="тест-exercisesc">Тест (exercises.c)</h3>
+<p>Файл: <code>code/lesson02/exercises.c</code>. Впиши в лапки правильні команди — програма перевірить.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Команда "де я?"</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Детальний список усіх файлів, включно з прихованими</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Шлях до диска <code>C:</code> у WSL</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Створити вкладені папки <code>logs/2026/flight1</code> однією командою</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Знайти рядки з <code>ERROR</code> у <code>flight.log</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Встановити <code>build-essential</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Перейти на рівень вище</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>argc</code> і <code>argv[2]</code> для заданої команди</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Чим відрізняється абсолютний шлях від відносного?
+ <br />
+<details><summary>Відповідь</summary>Абсолютний починається з кореня <code>/</code> і працює з будь-якої папки. Відносний відраховується від поточної папки.</details></p>
+</li>
+<li>
+<p>Що означають <code>.</code>, <code>..</code> і <code>~</code>?
+ <br />
+<details><summary>Відповідь</summary>Поточна папка, батьківська папка (на рівень вище) і домашня папка користувача.</details></p>
+</li>
+<li>
+<p>Чому в WSL проєкти краще тримати в <code>~</code>, а не в <code>/mnt/c</code>?
+ <br />
+<details><summary>Відповідь</summary>Доступ до файлів Windows з WSL повільний — компіляція і Git працюватимуть у рази довше.</details></p>
+</li>
+<li>
+<p>Для команди <code>./prog a b</code> чому дорівнюють <code>argc</code> і <code>argv[1]</code>?
+ <br />
+<details><summary>Відповідь</summary><code>argc</code> = 3 (ім'я програми + 2 аргументи), <code>argv[1]</code> = <code>"a"</code>.</details></p>
+</li>
+<li>
+<p>Що встановлює пакет <code>build-essential</code>?
+ <br />
+<details><summary>Відповідь</summary>Компілятор <code>gcc</code>, <code>make</code>, стандартну бібліотеку C і її заголовки — мінімум, щоб збирати програми на C.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Термінал — основний інструмент розробника: компілятори, Git і прошивальники працюють з нього.</li>
+<li>Windows: <code>wsl --install -d Ubuntu</code>, потім <code>sudo apt install -y build-essential clang gdb cmake git valgrind</code>;
+  macOS: <code>xcode-select --install</code> + Homebrew (<code>brew install cmake git</code>).</li>
+<li>Основні команди: <code>pwd</code>, <code>ls</code>, <code>cd</code>, <code>mkdir -p</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>cat</code>, <code>nano</code>, <code>grep</code>, <code>man</code>.</li>
+<li>Шляхи: <code>/</code> — корінь, <code>~</code> — дім, <code>..</code> — вище; диск <code>C:</code> у WSL — <code>/mnt/c</code>.</li>
+<li>Програма на C отримує аргументи через <code>main(int argc, char *argv[])</code>; <code>argv[0]</code> — ім'я програми.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="01_yak_pracyuye_kompyuter.html">← Урок 1. Як працює комп&#x27;ютер і програма</a><a class="next" href="03_persha_programa.html">Урок 3. Перша програма на C, компілятор gcc, читання помилок →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "02", "title": "Урок 2. Linux і термінал", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/terminal-sim.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 1. Як працює комп&#x27;ютер і програма · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 1</span> Як працює комп&#x27;ютер і програма</h1><p class="lesson-meta">Тема 1 · аудиторія 2 год · самостійно 3 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson01" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/01_yak_pracyuye_kompyuter.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>з чого складається будь-який комп'ютер: процесор, пам'ять, введення-виведення;</li>
+<li>що таке програма і чому процесор не розуміє мову C напряму;</li>
+<li>як текст програми перетворюється на виконуваний файл: препроцесор, компілятор, лінкер;</li>
+<li>чим ноутбук відрізняється від мікроконтролера STM32 у польотному контролері дрона;</li>
+<li>чому прошивки для мікроконтролерів пишуть саме на C;</li>
+<li>як перший раз зібрати і запустити готову програму.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Польотний контролер дрона — це теж комп'ютер, тільки дуже маленький: процесор на 180 МГц і 128 КБ
+оперативної пам'яті. Це в сотні тисяч разів менше, ніж у твоєму ноутбуці. Embedded-розробник
+(розробник вбудованих систем) мусить постійно пам'ятати про ці обмеження: скільки байтів займає
+кожен запис телеметрії, скільки тактів процесора йде на обробку даних з гіроскопа. Без розуміння,
+як працює "залізо", хорошого коду для дрона не напишеш.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="три-частини-будь-якого-компютера">Три частини будь-якого комп'ютера</h3>
+<p>Будь-який комп'ютер — від сервера до мікроконтролера в датчику — має три основні частини:</p>
+<div class="hl"><pre><span></span><code>          +-------------------+
+          |     ПРОЦЕСОР      |   виконує команди одна за одною
+          |   (CPU, "мозок")  |
+          +---------+---------+
+                    |  шина (провідники, якими бігають дані)
+     +--------------+---------------+
+     |                              |
++----+-----------+       +----------+---------+
+|    ПАМ'ЯТЬ     |       | ВВЕДЕННЯ-ВИВЕДЕННЯ |
+| RAM  - робоча  |       | клавіатура, екран, |
+| диск - сховище |       | датчики, мотори,   |
++----------------+       | радіомодуль        |
+                         +--------------------+
+</code></pre></div>
+
+<ul>
+<li><strong>Процесор (CPU)</strong> — виконує команди: "додай два числа", "порівняй", "перейди на іншу команду".
+  Він дуже швидкий, але дуже "тупий": робить тільки те, що написано.</li>
+<li><strong>Оперативна пам'ять (RAM)</strong> — робочий стіл. Тут лежать дані, з якими програма працює зараз.
+  Швидка, але при вимкненні живлення все стирається.</li>
+<li><strong>Постійна пам'ять</strong> (диск у ПК, флеш у мікроконтролері) — шафа з документами. Повільніша,
+  зате дані зберігаються без живлення. Тут лежить сама програма.</li>
+<li><strong>Введення-виведення</strong> — все, через що комп'ютер спілкується зі світом. У ПК це клавіатура
+  та екран, у дрона — гіроскоп, GPS, барометр, регулятори моторів, радіоканал.</li>
+</ul>
+<h3 id="біти-і-байти">Біти і байти</h3>
+<p>Комп'ютер усе зберігає числами, а числа — у двійковому вигляді: тільки нулі й одиниці.</p>
+<table>
+<thead>
+<tr>
+<th>Одиниця</th>
+<th>Скільки</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>біт</td>
+<td>0 або 1</td>
+<td>"увімкнено / вимкнено"</td>
+</tr>
+<tr>
+<td>байт</td>
+<td>8 біт, число від 0 до 255</td>
+<td>один символ англійського тексту</td>
+</tr>
+<tr>
+<td>кілобайт (КБ)</td>
+<td>1024 байти</td>
+<td>коротке текстове повідомлення</td>
+</tr>
+<tr>
+<td>мегабайт (МБ)</td>
+<td>1024 КБ</td>
+<td>фото з телефона ~ 3 МБ</td>
+</tr>
+<tr>
+<td>гігабайт (ГБ)</td>
+<td>1024 МБ</td>
+<td>фільм ~ 2 ГБ</td>
+</tr>
+</tbody>
+</table>
+<p>Чому 1024, а не 1000? Бо 1024 = 2^10 — "кругле" число у двійковій системі.</p>
+<h3 id="тактова-частота">Тактова частота</h3>
+<p>Процесор працює "кроками" — тактами. Їх задає генератор частоти, як метроном у музиці.</p>
+<ul>
+<li><strong>1 МГц</strong> (мегагерц) = 1 мільйон тактів за секунду;</li>
+<li><strong>1 ГГц</strong> (гігагерц) = 1000 МГц = 1 мільярд тактів за секунду.</li>
+</ul>
+<p>Проста команда (наприклад, додавання) зазвичай займає 1 такт. Отже, процесор на 180 МГц
+виконує приблизно 180 простих команд за одну мікросекунду (мільйонну частку секунди).</p>
+<h3 id="пк-проти-мікроконтролера">ПК проти мікроконтролера</h3><div class="widget" data-widget="pc-vs-mcu"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Мікроконтролер</strong> (МК) — це цілий комп'ютер на одній мікросхемі: процесор, RAM, флеш і
+виводи для датчиків в одному корпусі розміром з ніготь. У курсі ми працюємо з платою
+STM32 Nucleo-F446RE, а польотний контролер навчального дрона побудований на схожому STM32.</p>
+<table>
+<thead>
+<tr>
+<th>Характеристика</th>
+<th>Ноутбук</th>
+<th>STM32F446RE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Частота</td>
+<td>~3000 МГц (3 ГГц), 4–16 ядер</td>
+<td>180 МГц, 1 ядро</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>8–32 ГБ</td>
+<td>128 КБ</td>
+</tr>
+<tr>
+<td>Постійна пам'ять</td>
+<td>SSD 256–1024 ГБ</td>
+<td>512 КБ флешу</td>
+</tr>
+<tr>
+<td>Операційна система</td>
+<td>Windows / macOS / Linux</td>
+<td>немає (або маленька RTOS)</td>
+</tr>
+<tr>
+<td>Споживання</td>
+<td>15–60 Вт</td>
+<td>~0.1 Вт</td>
+</tr>
+<tr>
+<td>Ціна</td>
+<td>сотні доларів</td>
+<td>кілька доларів</td>
+</tr>
+<tr>
+<td>Реакція на подію</td>
+<td>"коли ОС дозволить"</td>
+<td>за мікросекунди, гарантовано</td>
+</tr>
+</tbody>
+</table>
+<p>Мікроконтролер слабший, але він дешевий, економний і <strong>передбачуваний</strong>: він робить одне
+завдання і реагує вчасно. Для стабілізації дрона це важливіше за "силу".</p>
+<h3 id="що-таке-програма">Що таке програма</h3>
+<p><strong>Програма</strong> — це послідовність команд для процесора. Але процесор розуміє тільки
+<strong>машинний код</strong> — числа, на кшталт <code>10110000 01100001</code>. Писати так людині майже неможливо.</p>
+<p>Тому люди пишуть програми мовою програмування (C, Python та ін.), а потім спеціальна
+програма перекладає текст у машинний код. Аналогія: ти пишеш наказ українською, а
+перекладач перекладає його мовою, яку розуміє виконавець.</p>
+<h3 id="компіляція-три-кроки">Компіляція: три кроки</h3><div class="widget" data-widget="compile-pipeline"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Компілятор</strong> — програма-перекладач, яка читає твій текст на C і створює виконуваний файл
+з машинним кодом. Найпоширеніші компілятори C: <code>gcc</code> (GNU) і <code>clang</code> (LLVM). Слово "компілятор"
+зазвичай означає весь ланцюжок, хоча всередині він складається з трьох кроків:</p>
+<div class="hl"><pre><span></span><code> example.c       1. ПРЕПРОЦЕСОР      example.i        2. КОМПІЛЯТОР     example.o
+ (твій текст) --&gt; вставляє #include, --&gt; (повний текст --&gt; перекладає  --&gt; (машинний код
+                  підставляє #define     на C)            у машинний код   лише твого файлу)
+                                                                                |
+                                         example  &lt;--  3. ЛІНКЕР  &lt;-------------+
+                                         (готова       додає код бібліотек
+                                          програма)    (наприклад, printf)
+</code></pre></div>
+
+<ol>
+<li><strong>Препроцесор</strong> — працює з текстом: рядок <code>#include &lt;stdio.h&gt;</code> замінює на вміст файлу
+   <code>stdio.h</code>, а <code>#define</code> — підставляє значення. Про мову C він нічого не знає, це "пошук і заміна".</li>
+<li><strong>Компілятор</strong> (у вузькому сенсі) — перевіряє правила мови і перекладає текст C у машинний код.
+   Тут ловляться помилки в написанні. Результат — <strong>об'єктний файл</strong> <code>.o</code>.</li>
+<li><strong>Лінкер</strong> (компонувальник) — склеює твої <code>.o</code> з готовими бібліотеками (наприклад, з кодом
+   функції <code>printf</code>, яка друкує текст) в один виконуваний файл.</li>
+</ol>
+<p>Ці кроки можна побачити окремо — спробуй, коли встановиш інструменти в уроці 2:</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-E<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.i<span class="w">   </span><span class="c1"># тільки препроцесор</span>
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-S<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.s<span class="w">   </span><span class="c1"># до асемблера (текстовий вигляд машинних команд)</span>
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-c<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.o<span class="w">   </span><span class="c1"># компіляція в об'єктний файл</span>
+gcc<span class="w"> </span>example.o<span class="w"> </span>-o<span class="w"> </span>example<span class="w">                 </span><span class="c1"># лінкування</span>
+wc<span class="w"> </span>-l<span class="w"> </span>example.c<span class="w"> </span>example.i
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (останньої команди):</p>
+<div class="hl"><pre><span></span><code>   41 example.c
+  582 example.i
+  623 total
+</code></pre></div>
+
+<p>Твої 41 рядок після препроцесора перетворились на 582: це вміст <code>stdio.h</code>, у якому, серед
+іншого, є рядок <code>extern int printf (const char *__restrict __format, ...);</code> — оголошення функції
+<code>printf</code>. А у файлі <code>example.s</code> видно, як число з програми стало командою процесора:</p>
+<div class="hl"><pre><span></span><code>main:
+    ...
+    movq    $3000, -64(%rbp)     &lt;- "поклади 3000 у пам'ять" (частота ПК із програми)
+    movq    $180, -56(%rbp)
+</code></pre></div>
+
+<p>Важливо: компілятор перекладає <strong>під конкретний процесор</strong>. Програма, зібрана для ноутбука
+(процесор x86-64), не запуститься на STM32 (процесор ARM Cortex-M4), і навпаки. Для МК
+використовують <strong>крос-компілятор</strong> <code>arm-none-eabi-gcc</code> — він працює на ПК, але створює код для
+іншого процесора. Це ми зробимо в темі 3.</p>
+<h3 id="як-програма-запускається">Як програма запускається</h3>
+<ol>
+<li>Ти пишеш команду <code>./example</code> у терміналі.</li>
+<li>Операційна система копіює машинний код з диска в RAM.</li>
+<li>Процесор починає виконувати команди з функції <code>main</code> — "точки входу" програми.</li>
+<li>Програма завершується і повертає системі число — <strong>код повернення</strong> (0 = "все добре").</li>
+</ol>
+<p>На мікроконтролері операційної системи немає: після ввімкнення живлення процесор одразу
+починає виконувати програму з флешу і зазвичай ніколи не завершує її (нескінченний цикл
+"прочитай датчики — порахуй — керуй моторами").</p>
+<h3 id="чому-embedded-пишуть-на-c">Чому embedded пишуть на C</h3>
+<p>Мові C понад 50 років, і вона досі — головна мова прошивок. Причини:</p>
+<ul>
+<li><strong>контроль</strong> — ти точно знаєш, скільки байтів займає кожна змінна і де вона лежить у пам'яті;</li>
+<li><strong>швидкість і малий розмір</strong> — код на C перекладається майже "один в один" у команди процесора,
+  без прихованої роботи;</li>
+<li><strong>працює без операційної системи</strong> — для старту програмі на C потрібно лише кілька десятків
+  команд підготовки;</li>
+<li><strong>є для кожного процесора</strong> — компілятор C існує для будь-якого мікроконтролера, а виробники
+  (ST, Espressif, Nordic) дають бібліотеки саме на C. STM32 HAL, з яким ми працюватимемо в темі 3, —
+  це C;</li>
+<li><strong>стандарт індустрії</strong> — ядро Linux, FreeRTOS, бібліотека протоколу MAVLink (мова спілкування
+  дрона і наземної станції) написані на C.</li>
+</ul>
+<p>Ми використовуємо стандарт <strong>C11</strong> — сучасну версію мови, яку підтримують усі компілятори.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Поки що в тебе може не бути встановлено інструментів — це нормально, встановимо їх в
+<a href="02_linux_i_terminal.html">уроці 2</a>. Якщо вже все встановлено (або тобі допомагає викладач):</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson01
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div>
+
+<p>Що означає ця команда:</p>
+<table>
+<thead>
+<tr>
+<th>Частина</th>
+<th>Значення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gcc</code></td>
+<td>запустити компілятор</td>
+</tr>
+<tr>
+<td><code>-std=c11</code></td>
+<td>використовувати стандарт мови C11</td>
+</tr>
+<tr>
+<td><code>-Wall -Wextra</code></td>
+<td>показувати попередження про підозрілий код</td>
+</tr>
+<tr>
+<td><code>example.c</code></td>
+<td>що компілювати</td>
+</tr>
+<tr>
+<td><code>-o example</code></td>
+<td>як назвати готовий файл (output)</td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>якщо компіляція вдалась — виконати наступну команду</td>
+</tr>
+<tr>
+<td><code>./example</code></td>
+<td>запустити програму з поточної папки</td>
+</tr>
+</tbody>
+</table>
+<p>На macOS команда <code>gcc</code> насправді запускає <code>clang</code> — усе працює так само.</p>
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>=== ПК проти STM32F446RE ===
+Частота ПК:      3000 МГц
+Частота STM32:   180 МГц
+ПК швидший у ~16 разів (за частотою)
+
+RAM ПК:          16777216 КБ
+RAM STM32:       128 КБ
+У ПК пам'яті більше в 131072 разів
+
+Диск ПК:         536870912 КБ
+Флеш STM32:      512 КБ
+
+Записів телеметрії по 32 байти в RAM STM32: 4096
+Тактів STM32 за 1 мікросекунду: 180
+</code></pre></div>
+
+<p>Зверни увагу: увесь RAM мікроконтролера вміщує лише 4096 записів телеметрії по 32 байти.
+І це якщо більше нічого в пам'яті не тримати.</p>
+<p>Спробуй змінити в <code>example.c</code> число <code>mcu_ram_kb</code> на 192, збери і запусти знову.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gcc: command not found</code></td>
+<td>компілятор не встановлений</td>
+<td>встанови інструменти за <a href="02_linux_i_terminal.html">уроком 2</a></td>
+</tr>
+<tr>
+<td><code>example.c: No such file or directory</code></td>
+<td>ти не в тій папці</td>
+<td>перейди в папку командою <code>cd</code>, перевір <code>ls</code></td>
+</tr>
+<tr>
+<td>Запуск <code>example</code> без <code>./</code></td>
+<td><code>command not found</code></td>
+<td>у Linux/macOS програму з поточної папки запускають як <code>./example</code></td>
+</tr>
+<tr>
+<td>Змінив код, але запустив старий файл</td>
+<td>вивід не змінився</td>
+<td>після кожної зміни заново компілюй (<code>gcc ...</code>)</td>
+</tr>
+<tr>
+<td>Плутати RAM і флеш</td>
+<td>неправильні розрахунки</td>
+<td>RAM — робочі дані (стираються), флеш — програма і збережені дані</td>
+</tr>
+<tr>
+<td>Скопіювати <code>example</code> з ноутбука на плату</td>
+<td>не працює</td>
+<td>для МК потрібен крос-компілятор (тема 3)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson01/exercises.c</code>. Відкрий його, заміни <code>return 0;</code> на правильні формули,
+збери і запусти. Незроблені вправи показують <code>[FAIL]</code>, зроблені — <code>[OK]</code>.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>kb_to_bytes</code> — перевести кілобайти в байти</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ghz_to_mhz</code> — перевести ГГц у МГц</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>records_that_fit</code> — скільки записів влізе в пам'ять (з захистом від ділення на 0)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>cycles_to_microseconds</code> — скільки мікросекунд займуть N тактів</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>logging_seconds</code> — на скільки секунд вистачить флешу для логу</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<p>Підказка: рядки <code>(void)kb;</code> потрібні тільки щоб компілятор не скаржився на невикористаний
+параметр. Коли напишеш формулу — їх можна видалити.</p>
+<p>Додатково (без перевірки): виконай чотири команди з розділу "Компіляція: три кроки" і подивись
+у файли <code>example.i</code> та <code>example.s</code> командою <code>less</code> (вихід — <code>q</code>).</p>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Що стирається при вимкненні живлення: RAM чи флеш?
+ <br />
+<details><summary>Відповідь</summary>RAM. Флеш (і диск) зберігає дані без живлення — тому програма мікроконтролера лежить у флеші.</details></p>
+</li>
+<li>
+<p>Скільки тактів за секунду робить процесор на 180 МГц?
+ <br />
+<details><summary>Відповідь</summary>180 мільйонів (180 000 000). Тобто 180 тактів за мікросекунду.</details></p>
+</li>
+<li>
+<p>Що робить кожен із трьох кроків збірки?
+ <br />
+<details><summary>Відповідь</summary>Препроцесор вставляє вміст <code>#include</code> і підставляє <code>#define</code>. Компілятор перевіряє правила мови і перекладає текст у машинний код (<code>.o</code>). Лінкер склеює <code>.o</code> з бібліотеками в готову програму.</details></p>
+</li>
+<li>
+<p>Чи можна програму, зібрану на ноутбуці, просто скопіювати на STM32?
+ <br />
+<details><summary>Відповідь</summary>Ні. У них різні процесори (x86-64 і ARM Cortex-M4) з різним машинним кодом. Для МК потрібен крос-компілятор.</details></p>
+</li>
+<li>
+<p>Назви дві причини, чому прошивки пишуть на C.
+ <br />
+<details><summary>Відповідь</summary>Повний контроль над пам'яттю і швидкістю, робота без операційної системи, компілятор є для будь-якого МК, бібліотеки виробників (STM32 HAL) і більшість embedded-проєктів (FreeRTOS, MAVLink) написані на C.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Комп'ютер = процесор + пам'ять (RAM і постійна) + введення-виведення.</li>
+<li>Процесор розуміє лише машинний код; компілятор перекладає C у машинний код.</li>
+<li>Збірка: препроцесор (<code>#include</code>) -&gt; компілятор (<code>.o</code>) -&gt; лінкер -&gt; виконуваний файл.</li>
+<li>STM32F446RE: 180 МГц, 128 КБ RAM, 512 КБ флешу — у тисячі разів менше, ніж у ПК, тому в
+  embedded рахують кожен байт.</li>
+<li>C — головна мова прошивок: контроль, швидкість, працює без ОС; ми пишемо на C11.</li>
+<li>Програма починається з <code>main</code>, повертає 0, якщо все добре.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><span></span><a class="next" href="02_linux_i_terminal.html">Урок 2. Linux і термінал →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "01", "title": "Урок 1. Як працює комп'ютер і програма", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/compile-pipeline.js" defer></script><script src="../assets/widgets/pc-vs-mcu.js" defer></script>
+</body>
+</html>

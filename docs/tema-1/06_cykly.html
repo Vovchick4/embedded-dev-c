@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 6. Цикли (for, while), вкладені цикли · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html" aria-current="page"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 6</span> Цикли (for, while), вкладені цикли</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson06" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/06_cykly.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>як повторювати дії: цикли <code>for</code>, <code>while</code>, <code>do-while</code>;</li>
+<li>коли який цикл обирати;</li>
+<li><code>break</code> (вийти з циклу) і <code>continue</code> (перейти до наступного кроку);</li>
+<li>вкладені цикли для сіток і таблиць;</li>
+<li>нескінченні цикли: як їх уникати на ПК і чому на мікроконтролері без них не обійтись.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Прошивка польотного контролера — це один великий цикл, який крутиться сотні разів за секунду:
+прочитати гіроскоп, порахувати корекцію, видати сигнал на мотори, повторити. Усередині — менші
+цикли: перебрати 4 мотори, обійти точки маршруту, порахувати контрольну суму пакета байт за
+байтом, повторити спробу з'єднання з GPS. Цикл, який не закінчується через помилку в умові,
+"підвішує" програму — і дрон перестає реагувати.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="цикл-for">Цикл for</h3><div class="widget" data-widget="loop-stepper"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Коли відомо, скільки разів повторювати:</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"мотор %d: OK</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code>for ( початок ; умова ; крок )
+       |          |       |
+       |          |       +-- виконується ПІСЛЯ кожного проходу (i++ - збільшити на 1)
+       |          +---------- перевіряється ПЕРЕД кожним проходом; хиба -&gt; вихід
+       +--------------------- виконується один раз на самому початку
+</code></pre></div>
+
+<p>Порядок: <code>int i = 0</code> -&gt; перевірка <code>i &lt; 4</code> -&gt; тіло -&gt; <code>i++</code> -&gt; перевірка -&gt; тіло -&gt; ... -&gt; перевірка
+хибна -&gt; вихід. Тіло виконається для <code>i</code> = 0, 1, 2, 3 — чотири рази.</p>
+<p>Типові варіанти:</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">--</span><span class="p">)</span><span class="w">      </span><span class="c1">// 3, 2, 1 - зворотний відлік</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="c1">// 0, 10, 20, ..., 100</span>
+</code></pre></div>
+
+<p>Змінна <code>i</code>, оголошена в <code>for</code>, існує тільки всередині циклу.</p>
+<p><strong>Помилка на одиницю</strong> (off-by-one) — найчастіша помилка з циклами. <code>for (i = 0; i &lt;= 4; i++)</code>
+дає 5 проходів, а не 4. Для масиву з N елементів правильно <code>i &lt; N</code> (урок 8).</p>
+<h3 id="цикл-while">Цикл while</h3>
+<p>Коли кількість повторень заздалегідь невідома — повторюємо, <strong>поки</strong> умова істинна:</p>
+<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">minute</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">battery</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">battery</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">    </span><span class="n">minute</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"Повернення після %d хв</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">minute</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Умова перевіряється <strong>перед</strong> кожним проходом. Якщо вона хибна одразу — тіло не виконається
+жодного разу.</p>
+<p>Обов'язково переконайся, що всередині циклу щось змінює умову. Якщо забути <code>battery -= 15</code> —
+цикл ніколи не закінчиться. Перервати таку програму в терміналі — <strong>Ctrl+C</strong>.</p>
+<h3 id="цикл-do-while">Цикл do-while</h3>
+<p>Те саме, що <code>while</code>, але умова перевіряється <strong>після</strong> проходу — тіло виконається хоча б раз:</p>
+<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">connected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="k">do</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">attempt</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">connected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">try_connect</span><span class="p">();</span><span class="w">     </span><span class="c1">// спробувати з'єднатися</span>
+<span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">connected</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Зручно для "спробуй, а потім перевір": з'єднання, читання датчика, введення користувача.
+Не забудь <code>;</code> після <code>while (...)</code>.</p>
+<h3 id="як-обрати-цикл">Як обрати цикл</h3>
+<table>
+<thead>
+<tr>
+<th>Ситуація</th>
+<th>Цикл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Відома кількість повторень (4 мотори, 10 точок)</td>
+<td><code>for</code></td>
+</tr>
+<tr>
+<td>Повторювати, поки щось не станеться (розряд, очікування GPS)</td>
+<td><code>while</code></td>
+</tr>
+<tr>
+<td>Хоча б одна спроба, далі — за умовою</td>
+<td><code>do-while</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="break-і-continue">break і continue</h3>
+<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">readings</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">999</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">};</span><span class="w">   </span><span class="c1">// -1 = збій, 999 = кінець даних</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">readings</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">continue</span><span class="p">;</span><span class="w">     </span><span class="c1">// пропустити цей елемент, перейти до i++</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">readings</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">999</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w">        </span><span class="c1">// негайно вийти з циклу</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">readings</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><code>continue</code> — закінчити поточний прохід і перейти до наступного (у <code>for</code> — до кроку <code>i++</code>);</li>
+<li><code>break</code> — вийти з циклу повністю.</li>
+</ul>
+<p>Обидва діють лише на <strong>найближчий</strong> цикл (або <code>switch</code> для <code>break</code>).</p>
+<h3 id="вкладені-цикли">Вкладені цикли</h3><div class="widget" data-widget="nested-grid"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Цикл усередині циклу — для двовимірних даних: сітка карти, таблиця, матриця.</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">y</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">         </span><span class="c1">// рядки</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">x</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// стовпці</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"(%d,%d) "</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Внутрішній цикл проходить повністю на кожному кроці зовнішнього: 3 × 4 = 12 проходів тіла.
+Для сітки 1000 × 1000 — вже мільйон, а для трьох вкладених — мільярд. На мікроконтролері з
+180 МГц мільярд операцій — це кілька секунд, за які дрон упаде. Про оцінку швидкості
+алгоритмів — у темі 2.</p>
+<h3 id="нескінченний-цикл">Нескінченний цикл</h3>
+<p>На ПК нескінченний цикл зазвичай — помилка. А на мікроконтролері — норма: прошивка ніколи не
+завершується.</p>
+<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">init_hardware</span><span class="p">();</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="c1">// або for (;;) - "назавжди"</span>
+<span class="w">        </span><span class="n">read_sensors</span><span class="p">();</span>
+<span class="w">        </span><span class="n">update_motors</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>while (1)</code> — умова завжди істинна. Вийти з такого циклу можна тільки через <code>break</code> або
+вимкнувши живлення. Такий цикл ти побачиш у кожній прошивці в темі 3.</p>
+<h3 id="типові-шаблони">Типові шаблони</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// сума</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// лічильник за умовою</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// пошук першого: break, щойно знайшли</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson06
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code>=== for: зворотний відлік ===
+3 2 1 СТАРТ
+=== while: розряд батареї ===
+хв 1: заряд 85%
+хв 2: заряд 70%
+хв 3: заряд 55%
+хв 4: заряд 40%
+хв 5: заряд 25%
+хв 6: заряд 10%
+Повернення на базу після 6 хв
+=== do-while: спроби зв'язку ===
+спроба 1: немає
+спроба 2: немає
+спроба 3: є зв'язок
+=== break і continue ===
+врахованих показань: 2, сума: 27
+=== вкладені цикли: сітка 3x4 ===
+(0,0) (1,0) (2,0) (3,0) 
+(0,1) (1,1) (2,1) (3,1) 
+(0,2) (1,2) (2,2) (3,2) 
+</code></pre></div>
+
+<p>Зверни увагу на розряд: умова <code>battery &gt; 20</code> перевіряється <strong>перед</strong> проходом, тому останній
+прохід почався при 25% і закінчився на 10%. Якщо треба було повернутися <strong>до</strong> 20% — перевіряти
+слід прогноз: <code>while (battery - 15 &gt; 20)</code>. У break/continue враховано лише 12 і 15: -1 пропущено,
+а на 999 цикл закінчився, тому 14 і 13 не дійшли до суми.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i &lt;= n</code> замість <code>i &lt; n</code></td>
+<td>на один прохід більше, вихід за межі масиву</td>
+<td>для N елементів: <code>i = 0; i &lt; N</code></td>
+</tr>
+<tr>
+<td>Змінна умови не змінюється в <code>while</code></td>
+<td>програма "зависла"</td>
+<td>змінюй змінну в тілі; Ctrl+C у терміналі</td>
+</tr>
+<tr>
+<td><code>while (x &gt; 0);</code> з <code>;</code></td>
+<td>порожній нескінченний цикл</td>
+<td>без <code>;</code> після <code>while (...)</code> (крім <code>do-while</code>)</td>
+</tr>
+<tr>
+<td>Забута <code>;</code> після <code>do { } while (...)</code></td>
+<td>помилка компіляції</td>
+<td><code>} while (умова);</code></td>
+</tr>
+<tr>
+<td>Ділення на крок, який може бути 0 або від'ємним</td>
+<td>нескінченний цикл</td>
+<td>перевір крок до циклу</td>
+</tr>
+<tr>
+<td>Лічильник/сума не обнулені перед циклом</td>
+<td>"сміття" в результаті</td>
+<td><code>int sum = 0;</code> перед циклом</td>
+</tr>
+<tr>
+<td><code>break</code> у вкладеному циклі</td>
+<td>виходить лише з внутрішнього</td>
+<td>прапорець <code>bool done</code> або винеси в функцію з <code>return</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson06/exercises.c</code>.</p>
+<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>sum_to</code> — сума від 1 до n</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>first_divisible</code> — перше число в діапазоні, що ділиться на k (<code>break</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>seconds_to_empty</code> — за скільки секунд батарея розрядиться (захист від нескінченного циклу)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>digit_count</code> — кількість цифр у числі (<code>do-while</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>next_pow2</code> — найменший степінь двійки ≥ n (розмір буфера)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>count_not_div_3_5</code> — скільки чисел не діляться ні на 3, ні на 5 (<code>continue</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>cells_in_radius</code> — скільки клітинок сітки в колі радіуса r (вкладені цикли)</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<p>Якщо програма "зависла" — у тебе нескінченний цикл: натисни Ctrl+C і перевір умову.</p>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Скільки разів виконається тіло <code>for (int i = 2; i &lt; 10; i += 3)</code> і з якими <code>i</code>?
+ <br />
+<details><summary>Відповідь</summary>Тричі: <code>i</code> = 2, 5, 8. Далі 11 — умова хибна.</details></p>
+</li>
+<li>
+<p>Чим <code>while</code> відрізняється від <code>do-while</code>?
+ <br />
+<details><summary>Відповідь</summary><code>while</code> перевіряє умову перед проходом (тіло може не виконатися жодного разу), <code>do-while</code> — після (тіло виконається хоча б раз).</details></p>
+</li>
+<li>
+<p>Чим <code>break</code> відрізняється від <code>continue</code>?
+ <br />
+<details><summary>Відповідь</summary><code>break</code> виходить з циклу повністю, <code>continue</code> пропускає решту поточного проходу і переходить до наступного.</details></p>
+</li>
+<li>
+<p>Скільки разів виконається тіло внутрішнього циклу у двох вкладених циклах по 100 проходів?
+ <br />
+<details><summary>Відповідь</summary>100 × 100 = 10 000 разів.</details></p>
+</li>
+<li>
+<p>Чому в прошивці мікроконтролера <code>main</code> містить <code>while (1)</code>?
+ <br />
+<details><summary>Відповідь</summary>Прошивка ніколи не завершується: їй нікуди "повернутись", немає операційної системи. Вона безперервно читає датчики і керує виходами.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li><code>for</code> — відома кількість повторень; <code>while</code> — поки умова істинна; <code>do-while</code> — хоча б раз.</li>
+<li>Для N елементів: <code>for (int i = 0; i &lt; N; i++)</code> — пильнуй помилку на одиницю.</li>
+<li><code>break</code> — вийти з циклу, <code>continue</code> — до наступного проходу; діють на найближчий цикл.</li>
+<li>Вкладені цикли множать кількість проходів.</li>
+<li>На ПК нескінченний цикл — баг (Ctrl+C), на мікроконтролері <code>while (1)</code> — основа прошивки.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="05_umovy.html">← Урок 5. Керування потоком виконання (if, switch)</a><a class="next" href="07_funkciyi.html">Урок 7. Функції, параметри, передача через вказівник, область видимості →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-1", "id": "06", "title": "Урок 6. Цикли (for, while), вкладені цикли", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/widgets/loop-stepper.js" defer></script><script src="../assets/widgets/nested-grid.js" defer></script>
+</body>
+</html>

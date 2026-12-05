@@ -1,0 +1,221 @@
+/* Embedded Dev C — стилі сайту курсу */
+:root {
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #f0f0eb;
+  --text: #1d1f1e;
+  --muted: #5d625f;
+  --line: #dcddd6;
+  --accent: #0f6e5a;
+  --accent-soft: #e2f1ec;
+  --accent-text: #0b5747;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --bad: #a3322a;
+  --bad-soft: #f9e4e1;
+  --good: #1f7a3a;
+  --good-soft: #e3f3e7;
+  --code-bg: #f3f3ee;
+  --term-bg: #16191a;
+  --term-text: #d8e3dc;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121514; --surface: #1a1e1d; --surface-2: #222826; --text: #e6e9e7; --muted: #9aa39f;
+    --line: #2f3633; --accent: #4cc3a3; --accent-soft: #173a31; --accent-text: #7fdcc2;
+    --warn: #e0a64a; --warn-soft: #3a2c14; --bad: #ef8a80; --bad-soft: #3d1f1c;
+    --good: #6fd08a; --good-soft: #17331f; --code-bg: #1f2422; --term-bg: #0b0d0d; --term-text: #cfe0d6;
+    --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121514; --surface: #1a1e1d; --surface-2: #222826; --text: #e6e9e7; --muted: #9aa39f;
+  --line: #2f3633; --accent: #4cc3a3; --accent-soft: #173a31; --accent-text: #7fdcc2;
+  --warn: #e0a64a; --warn-soft: #3a2c14; --bad: #ef8a80; --bad-soft: #3d1f1c;
+  --good: #6fd08a; --good-soft: #17331f; --code-bg: #1f2422; --term-bg: #0b0d0d; --term-text: #cfe0d6;
+  --shadow: none; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); -webkit-text-size-adjust: 100%; }
+a { color: var(--accent-text); }
+a:hover { color: var(--accent); }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 8px; top: 8px; z-index: 100; background: var(--surface); padding: 6px 10px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Верхня панель */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 56px;
+  padding: 0 16px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: .2px; }
+.progress-mini { margin-left: auto; font-size: 14px; color: var(--muted); }
+.theme-toggle, .nav-toggle { border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; }
+.nav-toggle { display: none; }
+
+/* Сітка */
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr) 220px; max-width: 1400px; margin: 0 auto; }
+.sidebar { position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; padding: 20px 12px 40px 16px;
+  border-right: 1px solid var(--line); font-size: 14px; }
+.content { min-width: 0; padding: 28px 40px 80px; max-width: 860px; }
+.toc { position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; padding: 28px 16px; font-size: 13px; }
+.toc-title { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-size: 11px; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li a { display: block; padding: 4px 8px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.toc li a.active { color: var(--accent-text); border-left-color: var(--accent); }
+
+/* Навігація */
+.nav-topic { font-weight: 700; margin: 0 0 8px; }
+.nav-topic a { color: var(--text); text-decoration: none; }
+.nav-lessons { list-style: none; padding: 0; margin: 0 0 20px; }
+.nav-lessons a { display: grid; grid-template-columns: 26px 1fr 16px; gap: 6px; align-items: start; padding: 6px 8px;
+  border-radius: 8px; color: var(--text); text-decoration: none; }
+.nav-lessons a:hover { background: var(--surface-2); }
+.nav-lessons a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.nav-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav-done::after { content: ""; }
+li.done .nav-done::after, li.done .card-done::after { content: "✓"; color: var(--good); font-weight: 700; }
+.nav-other { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; margin: 16px 0 6px; }
+.nav-topics { list-style: none; padding: 0; margin: 0; }
+.nav-topics a { display: block; padding: 5px 8px; color: var(--muted); text-decoration: none; border-radius: 8px; }
+.nav-topics a:hover { background: var(--surface-2); color: var(--text); }
+
+/* Контент */
+.crumbs { margin: 0 0 6px; font-size: 14px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.3px; }
+.lesson-num { display: block; font-size: 14px; color: var(--accent-text); font-weight: 600; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 4px; }
+.lesson-meta { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+h2 { font-size: 23px; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+blockquote { margin: 16px 0; padding: 10px 16px; background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; }
+blockquote p:last-child { margin-bottom: 0; }
+code { font-family: var(--mono); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 15px; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+.lead { font-size: 19px; color: var(--muted); max-width: 640px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+/* Код */
+.hl { position: relative; margin: 12px 0 18px; border-radius: var(--radius); background: var(--code-bg); border: 1px solid var(--line); }
+.hl pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 14px/1.55 var(--mono); background: transparent !important; }
+.hl pre code { background: none; padding: 0; font-size: inherit; }
+.hl.output { background: var(--term-bg); border-color: var(--term-bg); }
+.hl.output pre, .hl.output pre span { color: var(--term-text) !important; }
+.hl.output::before { content: "вивід програми"; position: absolute; top: -9px; left: 12px; font: 11px var(--font);
+  background: var(--term-bg); color: var(--term-text); padding: 0 6px; border-radius: 4px; letter-spacing: .4px; }
+.copy-btn { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); border-radius: 6px; font: 12px var(--font); padding: 3px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.hl:hover .copy-btn, .copy-btn:focus { opacity: 1; }
+@media (hover: none) { .copy-btn { opacity: 1; } }
+
+/* Розділи */
+.sec-goals ul { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 18px 14px 36px; }
+.sec-summary ul { background: var(--surface-2); border-radius: var(--radius); padding: 14px 18px 14px 36px; }
+.sec-exercises td.ex-check { width: 36px; text-align: center; }
+.sec-exercises input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.sec-exercises tr.ex-done td { color: var(--muted); }
+.ex-progress { font-size: 14px; color: var(--muted); }
+
+/* Самоперевірка */
+.quiz-item { list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; margin: 10px 0; box-shadow: var(--shadow); }
+.sec-quiz ol { padding-left: 0; counter-reset: q; }
+.quiz-item::before { counter-increment: q; content: "Питання " counter(q); display: block; font-size: 12px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.quiz-answer { margin-top: 10px; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; padding: 7px 14px;
+  font: 14px var(--font); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #0b1512; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #0b1512; } }
+.btn.good { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.btn.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.btn[aria-pressed="true"] { font-weight: 700; }
+.quiz-score { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); font-weight: 600; }
+
+/* Кнопка «пройдено» і пагінація */
+.lesson-done-wrap { margin: 48px 0 16px; text-align: center; }
+.lesson-done { border: 2px solid var(--accent); background: transparent; color: var(--accent-text); padding: 12px 22px;
+  border-radius: 999px; font: 600 15px var(--font); cursor: pointer; }
+.lesson-done.on { background: var(--accent); color: #fff; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.pager a { flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none;
+  background: var(--surface); font-size: 14px; }
+.pager .next { text-align: right; }
+
+/* Сторінка теми і головна */
+.lesson-cards, .topic-cards { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.lesson-cards a, .topic-cards a { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 14px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--text);
+  box-shadow: var(--shadow); height: 100%; }
+.lesson-cards a:hover, .topic-cards a:hover { border-color: var(--accent); }
+.card-num { grid-row: span 2; font-size: 22px; font-weight: 700; color: var(--accent-text); min-width: 28px; }
+.card-hours { grid-column: 2; font-size: 12px; color: var(--muted); }
+.card-done { grid-row: 1; grid-column: 3; }
+.topic-cards a { grid-template-columns: 1fr; }
+.topic-cards span { color: var(--muted); font-size: 14px; }
+.topic-card.ready a { border-color: var(--accent); }
+.topic-progress { margin: 6px 0 18px; }
+.bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+
+/* Віджети: спільний каркас */
+.widget { margin: 18px 0 22px; border: 1px solid var(--accent); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.widget:empty { display: none; }
+.w-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--accent-soft); color: var(--accent-text);
+  font-weight: 600; font-size: 14px; }
+.w-head::before { content: "▶"; font-size: 10px; }
+.w-body { padding: 16px; }
+.w-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.w-hint { font-size: 14px; color: var(--muted); }
+.w-ok { color: var(--good); font-weight: 600; }
+.w-bad { color: var(--bad); font-weight: 600; }
+.widget input[type=text], .widget input[type=number], .widget select, .widget textarea {
+  font: 15px var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); min-width: 0; }
+.widget input[type=range] { accent-color: var(--accent); }
+.w-term { background: var(--term-bg); color: var(--term-text); font: 14px/1.5 var(--mono); border-radius: 10px; padding: 12px; min-height: 160px;
+  max-height: 340px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+.w-code { font: 14px/1.6 var(--mono); background: var(--code-bg); border-radius: 10px; padding: 10px 0; overflow-x: auto; }
+.w-code .ln { display: block; padding: 0 14px; white-space: pre; border-left: 3px solid transparent; }
+.w-code .ln.cur { background: var(--accent-soft); border-left-color: var(--accent); }
+.w-code .ln.hit { background: var(--warn-soft); border-left-color: var(--warn); }
+.w-cells { display: flex; flex-wrap: wrap; gap: 3px; font: 13px var(--mono); }
+.w-cell { min-width: 34px; padding: 4px 2px; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.w-cell small { display: block; font-size: 10px; color: var(--muted); }
+.w-cell.on { background: var(--accent-soft); border-color: var(--accent); }
+.w-cell.zero { background: var(--warn-soft); border-color: var(--warn); }
+.w-cell.over { background: var(--bad-soft); border-color: var(--bad); }
+
+/* Мобільна версія */
+@media (max-width: 1200px) {
+  .layout { grid-template-columns: 260px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .nav-toggle { display: inline-block; }
+  .sidebar { position: fixed; z-index: 30; left: 0; top: 56px; width: min(86vw, 320px); background: var(--surface);
+    transform: translateX(-102%); transition: transform .2s; box-shadow: 4px 0 18px rgba(0,0,0,.15); }
+  body.nav-open .sidebar { transform: none; }
+  .content { padding: 20px 16px 64px; }
+  h1 { font-size: 26px; }
+  .pager { flex-direction: column; }
+  .pager .next { text-align: left; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .pager, .lesson-done-wrap, .copy-btn { display: none !important; }
+  .layout { display: block; }
+}
