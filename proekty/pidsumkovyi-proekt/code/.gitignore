@@ -1,0 +1,4 @@
+build/
+third_party/
+route.waypoints
+test_map.tmp

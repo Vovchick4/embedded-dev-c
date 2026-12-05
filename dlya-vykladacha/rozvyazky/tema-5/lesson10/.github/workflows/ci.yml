@@ -1,0 +1,40 @@
+# Урок 10. CI для навчального проєкту: збірка і тести на кожен push і pull request.
+# РОЗВ'ЯЗОК для викладача: clang у матриці, пакет clang, артефакт з унікальним іменем.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v4
+
+      - name: Інструменти
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc clang
+
+      - name: Unity
+        run: ./get_unity.sh
+
+      - name: Збірка (${{ matrix.compiler }})
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Тести
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: battery_monitor-${{ matrix.compiler }}
+          path: build/battery_monitor
+          retention-days: 7

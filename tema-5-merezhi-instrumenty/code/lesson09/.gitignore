@@ -1,0 +1,3 @@
+# збірка і завантажений Unity (його качає ./get_unity.sh або git submodule)
+build/
+third_party/

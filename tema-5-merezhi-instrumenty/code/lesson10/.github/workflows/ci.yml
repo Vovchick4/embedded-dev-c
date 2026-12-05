@@ -1,0 +1,37 @@
+# Урок 10. CI для навчального проєкту: збірка і тести на кожен push і pull request.
+# Щоб запрацювало: скопіюй ВМІСТ папки lesson10 (разом з .github/) у корінь свого репозиторію на GitHub.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc]   # TODO 1: додай clang — збірка піде паралельно двома компіляторами
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v4
+
+      - name: Інструменти
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc
+        # TODO 2: для clang потрібен ще пакет clang
+
+      - name: Unity
+        run: ./get_unity.sh
+
+      - name: Збірка (${{ matrix.compiler }})
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Тести
+        run: ctest --test-dir build --output-on-failure
+
+      # TODO 3: завантаж програму build/battery_monitor як артефакт (actions/upload-artifact@v4).
+      #         Ім'я артефакту має бути РІЗНИМ для кожного компілятора матриці.

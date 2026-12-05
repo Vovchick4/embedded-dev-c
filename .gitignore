@@ -1,0 +1,30 @@
+# Збірка
+build/
+build-*/
+.pio/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.log
+
+# Бінарники прикладів і вправ (gcc ... -o example)
+tema-*/code/lesson*/example
+tema-*/code/lesson*/exercises
+tema-*/code/lesson*/buggy
+
+# Зовнішні бібліотеки — завантажуються скриптами get_*.sh, у Git не комітимо
+third_party/
+tema-3-embedded/code/lesson12/lib/FreeRTOS-Kernel/
+
+# Файли, що створюють програми під час уроків
+route.waypoints
+flight_report.txt
+*.csv.tmp
+
+# Редактори і системні файли
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+# Урок 10. CD: на тег v* збираємо програму і публікуємо GitHub Release з бінарником.
+#   git tag v1.0.0 && git push origin v1.0.0
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # щоб створити реліз
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Збірка і тести
+        run: |
+          ./get_unity.sh
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" build/battery_monitor --title "${{ github.ref_name }}" --generate-notes

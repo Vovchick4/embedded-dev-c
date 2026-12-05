@@ -1,0 +1,3 @@
+# зібрані файли не комітимо — їх збирає CI; Unity завантажує ./get_unity.sh
+build/
+third_party/

@@ -1,0 +1,19 @@
+# Автозапуск бортового журналу на Raspberry Pi (див. 04_telemetriya_z_borty.md).
+#   sudo cp systemd/onboard-logger.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now onboard-logger
+#   journalctl -u onboard-logger -f          — дивитися, що він пише
+# Шляхи нижче — для користувача pi і репозиторію в /home/pi/embedded-dev-c. Зміни під себе.
+[Unit]
+Description=Onboard MAVLink logger (Embedded Dev C course)
+After=multi-user.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/flight-logs
+ExecStart=/home/pi/embedded-dev-c/proekty/realnyi-dron/code/build/onboard_logger serial:/dev/serial0:921600
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
