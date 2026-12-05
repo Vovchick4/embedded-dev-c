@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 7. Параметри автопілота та Lua-скрипти на борту · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html" aria-current="page"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 7</span> Параметри автопілота та Lua-скрипти на борту</h1><p class="lesson-meta">Тема 4 · аудиторія 3 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson07" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/07_parametry_lua.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке параметри ArduPilot і які з них важливі для безпеки (і в яких вони одиницях!).</li>
+<li>Протокол параметрів MAVLink: PARAM_REQUEST_READ → PARAM_VALUE, PARAM_SET → PARAM_VALUE.</li>
+<li>Пастку <code>param_id[16]</code>: ім'я довжиною 16 символів приходить <strong>без</strong> <code>'\0'</code>.</li>
+<li>Параметри симулятора <code>SIM_*</code>: вітер, батарея, вимкнення GPS.</li>
+<li>Lua-скрипти, які працюють <strong>на борту</strong> автопілота: «вартовий» дистанції і батареї.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Той самий ArduPilot літає на 250-грамовому квадрику і на рамі X500 курсу — різниця
+лише в параметрах. Неправильний параметр (швидкість у см/с, а ти думав у м/с) — і дрон поводиться
+не так, як ти чекав. А Lua-скрипти дозволяють додати свою логіку прямо в автопілот, без перезбирання
+прошивки: вона працює навіть тоді, коли зв'язку з землею і з Raspberry Pi немає.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="параметри-ardupilot">Параметри ArduPilot</h3>
+<p><strong>Параметр</strong> — іменоване число, збережене в пам'яті автопілота (flash). Ім'я — до 16 символів.
+Їх понад тисячу; групи мають спільний префікс:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Одиниці</th>
+<th>Що означає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WPNAV_SPEED</code></td>
+<td><strong>см/с</strong></td>
+<td>швидкість польоту між точками (GUIDED, AUTO)</td>
+</tr>
+<tr>
+<td><code>WPNAV_SPEED_UP</code> / <code>_DN</code></td>
+<td>см/с</td>
+<td>швидкість набору / зниження</td>
+</tr>
+<tr>
+<td><code>RTL_ALT</code></td>
+<td><strong>см</strong></td>
+<td>мінімальна висота повернення додому</td>
+</tr>
+<tr>
+<td><code>LAND_SPEED</code></td>
+<td>см/с</td>
+<td>швидкість посадки на останніх метрах</td>
+</tr>
+<tr>
+<td><code>FENCE_ENABLE</code>, <code>FENCE_TYPE</code>, <code>FENCE_RADIUS</code>, <code>FENCE_ALT_MAX</code>, <code>FENCE_ACTION</code></td>
+<td>—, біти, м, м, —</td>
+<td>геозона (урок 6)</td>
+</tr>
+<tr>
+<td><code>BATT_CAPACITY</code></td>
+<td>мА·год</td>
+<td>ємність батареї — від неї рахується <code>battery_remaining</code></td>
+</tr>
+<tr>
+<td><code>BATT_LOW_VOLT</code>, <code>BATT_CRT_VOLT</code></td>
+<td>В</td>
+<td>пороги «низький» і «критичний» заряд</td>
+</tr>
+<tr>
+<td><code>BATT_FS_LOW_ACT</code>, <code>BATT_FS_CRT_ACT</code></td>
+<td>—</td>
+<td>дія при низькому / критичному заряді (2 — RTL, 1 — LAND)</td>
+</tr>
+<tr>
+<td><code>FS_GCS_ENABLE</code></td>
+<td>—</td>
+<td>failsafe втрати зв'язку з GCS (урок 9)</td>
+</tr>
+<tr>
+<td><code>FS_THR_ENABLE</code></td>
+<td>—</td>
+<td>failsafe втрати сигналу пульта</td>
+</tr>
+<tr>
+<td><code>SCR_ENABLE</code></td>
+<td>—</td>
+<td>1 — увімкнути Lua-скрипти</td>
+</tr>
+<tr>
+<td><code>SERIAL2_PROTOCOL</code>, <code>SERIAL2_BAUD</code></td>
+<td>—, тисячі бод</td>
+<td>порт TELEM2 для Raspberry Pi (урок 8)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Увага до одиниць!</strong> <code>WPNAV_SPEED = 5</code> — це 5 см/с, дрон ледь повзе. <code>RTL_ALT = 15</code> — 15 см.</p>
+<h3 id="параметри-симулятора-sim">Параметри симулятора SIM_*</h3>
+<p>Тільки в SITL — ними «влаштовуємо неприємності» безпечно:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Приклад</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIM_WIND_SPD</code></td>
+<td>8</td>
+<td>вітер, м/с</td>
+</tr>
+<tr>
+<td><code>SIM_WIND_DIR</code></td>
+<td>270</td>
+<td>звідки дме вітер, градуси</td>
+</tr>
+<tr>
+<td><code>SIM_BATT_VOLTAGE</code></td>
+<td>10.0</td>
+<td>напруга симульованої батареї, В (урок 9: «розряджаємо» батарею)</td>
+</tr>
+<tr>
+<td><code>SIM_BATT_CAP_AH</code></td>
+<td>1.0</td>
+<td>ємність симульованої батареї, А·год</td>
+</tr>
+<tr>
+<td><code>SIM_GPS1_ENABLE</code> / <code>SIM_GPS_DISABLE</code></td>
+<td>0 / 1</td>
+<td>«вимкнути» GPS (назва залежить від версії)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="протокол-параметрів">Протокол параметрів</h3>
+<div class="hl"><pre><span></span><code class="language-text">  читання:   GCS -&gt; PARAM_REQUEST_READ(param_id = "RTL_ALT", param_index = -1)
+             AP  -&gt; PARAM_VALUE(param_id, param_value = 1500.0, param_type, param_count, param_index)
+
+  запис:     GCS -&gt; PARAM_SET(param_id = "RTL_ALT", param_value = 2000.0, param_type)
+             AP  -&gt; PARAM_VALUE(... 2000.0 ...)          &lt;- це і є підтвердження
+</code></pre></div>
+
+<p><code>param_index = -1</code> означає «шукай за іменем». Значення в MAVLink завжди передається як <code>float</code>,
+навіть для цілих параметрів (<code>FENCE_ENABLE</code>), а тип підказує поле <code>param_type</code>
+(<code>MAV_PARAM_TYPE_INT8</code>, <code>..._INT32</code>, <code>..._REAL32</code>). Окремого ACK у PARAM_SET немає: автопілот
+надсилає PARAM_VALUE з новим значенням — порівнюємо його з тим, що записували. Якщо параметра
+не існує, ArduPilot просто мовчить — тому тайм-аут і повтор обов'язкові.</p>
+<p>PARAM_VALUE розсилається <strong>всім</strong>: якщо паралельно Mission Planner читає параметри, тобі прийдуть
+і чужі. Тому перевіряємо ім'я.</p>
+<h3 id="пастка-param-id16">Пастка <code>param_id[16]</code></h3>
+<p>Поле <code>param_id</code> — рівно 16 байтів. Якщо ім'я коротше, решта заповнена нулями. Якщо рівно 16 символів
+(такі в ArduPilot є, наприклад <code>RC_OVERRIDE_TIME</code>), <code>'\0'</code> <strong>немає взагалі</strong>:</p>
+<div class="hl"><pre><span></span><code class="language-text"> param_id: 'B''A''T''T''_''L''O''W''_''T''I''M''E''R''_''X' │ далі в пам'яті — інше поле
+            0                                           15  │ (жодного '\0' у масиві)
+</code></pre></div>
+
+<p><code>printf("%s", pv.param_id)</code> або <code>strcmp(pv.param_id, "...")</code> тоді читатимуть пам'ять за межами
+масиву — невизначена поведінка (тема 1, урок 10). Правильно — копія в буфер на 17:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">char</span><span class="w"> </span><span class="n">name</span><span class="p">[</span><span class="mi">17</span><span class="p">];</span>
+<span class="n">memcpy</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">pv</span><span class="p">.</span><span class="n">param_id</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+<span class="n">name</span><span class="p">[</span><span class="mi">16</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">;</span>
+</code></pre></div>
+
+<p>І навпаки, для запиту: ім'я не довше 16, решта — нулі (<code>memset</code> + <code>memcpy</code>). Обидві функції —
+вправа 2, готова реалізація — у <code>common/drone.c</code> (<code>drone_param_get</code>, <code>drone_param_set</code>).</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">float</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">drone_param_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="s">"WPNAV_SPEED"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">speed</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Швидкість: %.1f м/с</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0f</span><span class="p">);</span><span class="w">       </span><span class="cm">/* см/с -&gt; м/с */</span>
+<span class="p">}</span>
+<span class="n">drone_param_set</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="s">"WPNAV_SPEED"</span><span class="p">,</span><span class="w"> </span><span class="mf">800.0f</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span><span class="w">          </span><span class="cm">/* 8 м/с */</span>
+</code></pre></div>
+
+<p><code>drone_param_set</code> спершу читає параметр (так дізнаємося тип і що він узагалі існує), потім пише й
+чекає PARAM_VALUE з новим значенням. Змінені параметри зберігаються одразу; деякі (<code>SCR_ENABLE</code>,
+<code>SERIALx_PROTOCOL</code>) діють лише після перезавантаження автопілота (у SITL — перезапусти <code>run_sitl.sh</code>).</p>
+<h3 id="захист-від-товстих-пальців">Захист від «товстих пальців»</h3><div class="widget" data-widget="t4-param-panel"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><code>lesson07_params</code> відмовляється записати значення поза «розумними межами» (<code>RTL_ALT</code> &lt; 200 см,
+<code>WPNAV_SPEED</code> &lt; 50 см/с тощо), поки не додаси <code>--force</code>. Така перевірка в інструментах — звичайна
+практика: помилка одиниць на справжньому дроні коштує дорожче, ніж зайве підтвердження.</p>
+<h3 id="lua-скрипти-логіка-на-борту">Lua-скрипти: логіка на борту</h3>
+<p>ArduPilot має вбудований інтерпретатор мови <strong>Lua</strong> — маленької скриптової мови. Скрипт працює
+<strong>всередині автопілота</strong>: на справжньому дроні — на STM32 (потрібна плата з 2 МБ flash, наприклад
+Pixhawk 6C або H743; на платах F405 з 1 МБ скриптів зазвичай немає), у SITL — у тому ж процесі.</p>
+<p>Як увімкнути в SITL:
+1. <code>SCR_ENABLE = 1</code> (<code>./scripts/run.sh lesson07_params SCR_ENABLE 1</code> або Mission Planner).
+2. Перезапусти SITL.
+3. Поклади <code>.lua</code> у папку <code>scripts/</code> <strong>поруч із місцем, звідки запущено SITL</strong>.
+   Для <code>run_sitl.sh</code> це <code>~/sitl-copter/scripts/</code>:
+   <code>bash
+   mkdir -p ~/sitl-copter/scripts
+   cp tema-4-miltech/code/lua/hello.lua ~/sitl-copter/scripts/</code>
+4. Перезапусти SITL — у Mission Planner (вкладка Messages) з'явиться <code>hello.lua: started</code>.</p>
+<h3 id="lua-за-5-хвилин-для-тих-хто-знає-c">Lua за 5 хвилин (для тих, хто знає C)</h3>
+<table>
+<thead>
+<tr>
+<th>C</th>
+<th>Lua</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int x = 5;</code></td>
+<td><code>local x = 5</code></td>
+</tr>
+<tr>
+<td><code>if (a != b) { ... }</code></td>
+<td><code>if a ~= b then ... end</code></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code>, <code>\|\|</code>, <code>!</code></td>
+<td><code>and</code>, <code>or</code>, <code>not</code></td>
+</tr>
+<tr>
+<td><code>NULL</code></td>
+<td><code>nil</code></td>
+</tr>
+<tr>
+<td><code>/* коментар */</code></td>
+<td><code>-- коментар</code></td>
+</tr>
+<tr>
+<td><code>snprintf(buf, n, "%d", x)</code></td>
+<td><code>string.format("%d", x)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="структура-скрипту-update-і-return-update-ms">Структура скрипту: update() і return update, ms</h3>
+<div class="hl"><pre><span></span><code class="language-lua"><span class="kd">local</span><span class="w"> </span><span class="nv">PERIOD_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
+
+<span class="kr">function</span><span class="w"> </span><span class="nf">update</span><span class="p">()</span>
+<span class="w">  </span><span class="c1">-- тут перевірки</span>
+<span class="w">  </span><span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="nv">PERIOD_MS</span><span class="w">      </span><span class="c1">-- «виклич мене знову через 1000 мс»</span>
+<span class="kr">end</span>
+
+<span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="nv">PERIOD_MS</span><span class="w">        </span><span class="c1">-- перший запуск через 1000 мс</span>
+</code></pre></div>
+
+<p>Скрипт не має <code>while(true)</code> і <code>sleep</code>: автопілот сам викликає <code>update()</code> за розкладом —
+як таймерне переривання в темі 3. Якщо скрипт «зависне» або впаде з помилкою, автопілот його
+зупинить, а політ продовжиться.</p>
+<h3 id="корисні-функції-api">Корисні функції API</h3>
+<table>
+<thead>
+<tr>
+<th>Функція</th>
+<th>Що повертає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ahrs:get_location()</code></td>
+<td>поточна позиція (<code>Location</code>) або <code>nil</code>, якщо EKF не готовий</td>
+</tr>
+<tr>
+<td><code>ahrs:home_is_set()</code>, <code>ahrs:get_home()</code></td>
+<td>чи є дім; точка дому</td>
+</tr>
+<tr>
+<td><code>loc:get_distance(other)</code></td>
+<td>відстань між двома <code>Location</code>, м</td>
+</tr>
+<tr>
+<td><code>arming:is_armed()</code></td>
+<td>мотори увімкнено?</td>
+</tr>
+<tr>
+<td><code>vehicle:get_mode()</code></td>
+<td>номер поточного режиму</td>
+</tr>
+<tr>
+<td><code>vehicle:set_mode(6)</code></td>
+<td>перемкнути режим, повертає <code>true</code>/<code>false</code></td>
+</tr>
+<tr>
+<td><code>battery:remaining_capacity(0)</code></td>
+<td>заряд батареї №0, %</td>
+</tr>
+<tr>
+<td><code>gcs:send_text(4, "text")</code></td>
+<td>повідомлення в GCS (4 — WARNING, 6 — INFO); те саме STATUSTEXT з уроку 4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="вартовий-далеко-від-дому-rtl">Вартовий: далеко від дому → RTL</h3>
+<p><code>code/lua/home_guard.lua</code> (скорочено):</p>
+<div class="hl"><pre><span></span><code class="language-lua"><span class="kd">local</span><span class="w"> </span><span class="nv">MAX_DIST_M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+<span class="kd">local</span><span class="w"> </span><span class="nv">MODE_RTL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span>
+<span class="kd">local</span><span class="w"> </span><span class="nv">MODE_LAND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span>
+<span class="kd">local</span><span class="w"> </span><span class="nv">triggered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+
+<span class="kr">function</span><span class="w"> </span><span class="nf">update</span><span class="p">()</span>
+<span class="w">  </span><span class="kr">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nv">arming</span><span class="p">:</span><span class="nf">is_armed</span><span class="p">()</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">    </span><span class="nv">triggered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="w">                       </span><span class="c1">-- на землі: скидаємо для наступного польоту</span>
+<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span>
+<span class="w">  </span><span class="kr">end</span>
+<span class="w">  </span><span class="kd">local</span><span class="w"> </span><span class="nv">loc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">ahrs</span><span class="p">:</span><span class="nf">get_location</span><span class="p">()</span>
+<span class="w">  </span><span class="kr">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nv">loc</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nv">ahrs</span><span class="p">:</span><span class="nf">home_is_set</span><span class="p">()</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="w">                     </span><span class="c1">-- немає позиції — нічого не вирішуємо</span>
+<span class="w">  </span><span class="kr">end</span>
+<span class="w">  </span><span class="kd">local</span><span class="w"> </span><span class="nv">dist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">loc</span><span class="p">:</span><span class="nf">get_distance</span><span class="p">(</span><span class="nv">ahrs</span><span class="p">:</span><span class="nf">get_home</span><span class="p">())</span>
+<span class="w">  </span><span class="kd">local</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">vehicle</span><span class="p">:</span><span class="nf">get_mode</span><span class="p">()</span>
+<span class="w">  </span><span class="kr">if</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nv">MODE_RTL</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nv">MODE_LAND</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="w">                     </span><span class="c1">-- уже повертаємося або сідаємо</span>
+<span class="w">  </span><span class="kr">end</span>
+<span class="w">  </span><span class="kr">if</span><span class="w"> </span><span class="nv">dist</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nv">MAX_DIST_M</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="nv">triggered</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">    </span><span class="nv">gcs</span><span class="p">:</span><span class="nf">send_text</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nb">string.format</span><span class="p">(</span><span class="s2">"Guard: %.0fm &gt; %dm, RTL"</span><span class="p">,</span><span class="w"> </span><span class="nv">dist</span><span class="p">,</span><span class="w"> </span><span class="nv">MAX_DIST_M</span><span class="p">))</span>
+<span class="w">    </span><span class="nv">triggered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">vehicle</span><span class="p">:</span><span class="nf">set_mode</span><span class="p">(</span><span class="nv">MODE_RTL</span><span class="p">)</span>
+<span class="w">  </span><span class="kr">end</span>
+<span class="w">  </span><span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span>
+<span class="kr">end</span>
+
+<span class="kr">return</span><span class="w"> </span><span class="nv">update</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span>
+</code></pre></div>
+
+<p>Прапорець <code>triggered</code> потрібен, щоб пілот міг <strong>перехопити керування</strong>: якщо він свідомо
+перемкнув режим (наприклад, LOITER з пульта), скрипт не смикатиме RTL щосекунди. У <code>code/lua/</code> є ще
+<code>hello.lua</code> (звіт кожні 5 с) і <code>battery_guard.lua</code> (заряд &lt; 30 % → RTL, &lt; 15 % → LAND).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Параметри з C:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run.sh<span class="w"> </span>lesson07_params<span class="w">                     </span><span class="c1"># прочитати таблицю</span>
+./scripts/run.sh<span class="w"> </span>lesson07_params<span class="w"> </span>WPNAV_SPEED<span class="w"> </span><span class="m">800</span><span class="w">     </span><span class="c1"># змінити і прочитати</span>
+./scripts/run.sh<span class="w"> </span>lesson07_params<span class="w"> </span>RTL_ALT<span class="w"> </span><span class="m">15</span><span class="w">          </span><span class="c1"># відмова: це 15 см</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (вивід з імітатора: він знає лише частину параметрів, решта — <code>-</code>;
+у SITL будуть значення всіх рядків, наприклад <code>FENCE_TYPE 7</code>, <code>FENCE_RADIUS 150</code>):</p>
+<div class="hl"><pre><span></span><code class="language-text">Автопілот знайдено (sysid 1)
+WPNAV_SPEED: було 1000
+WPNAV_SPEED = 800 -&gt; збережено
+
+Параметр          Значення     Що означає
+----------------  -----------  ----------------------------------------
+WPNAV_SPEED       800          швидкість між точками, см/с
+RTL_ALT           1500         висота повернення додому, см
+LAND_SPEED        50           швидкість посадки, см/с
+DISARM_DELAY      10           вимкнути мотори на землі через, с
+FENCE_ENABLE      0            геозона: 0 вимк, 1 увімк
+FENCE_TYPE        -            типи (біти): 1 висота, 2 коло, 4 полігон
+FENCE_RADIUS      -            радіус кола, м
+FENCE_ALT_MAX     -            максимальна висота, м
+BATT_CAPACITY     5200         ємність батареї, мА*год
+BATT_LOW_VOLT     10.500       поріг «низький заряд», В
+BATT_FS_LOW_ACT   0            дія: 0 нічого, 1 LAND, 2 RTL
+FS_GCS_ENABLE     -            failsafe втрати GCS
+SCR_ENABLE        -            Lua-скрипти: 1 увімк
+SIM_BATT_VOLTAGE  12.600       SITL: напруга батареї, В
+SIM_WIND_SPD      -            SITL: швидкість вітру, м/с
+Готово.
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">Автопілот знайдено (sysid 1)
+RTL_ALT = 15 поза розумними межами 200..8000 (висота повернення додому, см).
+Перевір одиниці! Якщо впевнений — додай --force.
+</code></pre></div>
+
+<p>Lua-вартовий (лише SITL): <code>SCR_ENABLE = 1</code>, скопіюй <code>home_guard.lua</code> у <code>~/sitl-copter/scripts/</code>,
+перезапусти SITL. Злети з GCS і «Fly To Here» на 150 м від дому. У Messages:</p>
+<div class="hl"><pre><span></span><code class="language-text">home_guard.lua: max 100m
+Guard: 101m &gt; 100m, RTL
+</code></pre></div>
+
+<p>Дрон розвернеться і полетить додому — <strong>без жодної команди з землі</strong>.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Плутанина одиниць (<code>RTL_ALT = 15</code>, <code>WPNAV_SPEED = 5</code>)</td>
+<td>15 см, 5 см/с</td>
+<td>Дивись одиниці в описі параметра; RTL_ALT, WPNAV_* — у сантиметрах</td>
+</tr>
+<tr>
+<td><code>printf("%s")</code> / <code>strcmp</code> прямо з <code>param_id</code></td>
+<td>Сміття або збій на імені з 16 символів</td>
+<td>Копія в <code>char[17]</code> з <code>'\0'</code></td>
+</tr>
+<tr>
+<td>Ім'я довше 16 у PARAM_SET</td>
+<td>Обрізане ім'я — інший або неіснуючий параметр</td>
+<td>Перевіряй довжину до надсилання</td>
+</tr>
+<tr>
+<td>Немає тайм-ауту на PARAM_VALUE</td>
+<td>Програма «висить» на неіснуючому параметрі</td>
+<td>Тайм-аут і 1–2 повтори</td>
+</tr>
+<tr>
+<td>Прийняли чужий PARAM_VALUE (для Mission Planner)</td>
+<td>Прочитали значення іншого параметра</td>
+<td>Порівнюй ім'я у відповіді</td>
+</tr>
+<tr>
+<td><code>SCR_ENABLE = 1</code> без перезапуску</td>
+<td>Скрипти не запускаються</td>
+<td>Перезапусти SITL / автопілот</td>
+</tr>
+<tr>
+<td>Папка <code>scripts/</code> не там</td>
+<td>Тиша, скрипт не стартує</td>
+<td><code>scripts/</code> у робочій папці SITL (<code>~/sitl-copter/scripts/</code>)</td>
+</tr>
+<tr>
+<td><code>ahrs:get_location()</code> без перевірки на <code>nil</code></td>
+<td><code>attempt to index a nil value</code>, скрипт зупинено</td>
+<td><code>if not loc then return update, 1000 end</code></td>
+</tr>
+<tr>
+<td>Кирилиця або довгий текст у <code>gcs:send_text</code></td>
+<td>«Кракозябри» або обрізаний текст</td>
+<td>Латиниця, до 50 символів</td>
+</tr>
+<tr>
+<td><code>while true do ... end</code> у скрипті</td>
+<td>Автопілот зупинить скрипт</td>
+<td>Тільки <code>return update, ms</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Код: <code>code/exercises/lesson07_exercises.c</code>. Lua — у <code>code/lua/</code> (перевіряй у SITL).</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>cm_to_m</code> / <code>m_to_cm</code> — одиниці параметрів</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>param_id_to_string</code> (16 символів без <code>'\0'</code>) і <code>param_name_to_id</code> (доповнення нулями, довжина &gt; 16)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>parse_param_line</code> — рядок файлу <code>.param</code> (кома, пробіл, таб, коментарі, <code>strtod</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>in_safe_range</code> — захист від «товстих пальців»</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>fence_types</code> — розкласти бітову маску <code>FENCE_TYPE</code> у рядок через <code>snprintf</code></td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SITL: <code>SIM_WIND_SPD = 10</code>, запусти <code>lesson06_route</code> — як змінився політ і час?</td>
+<td>★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Lua: зміни <code>home_guard.lua</code>, щоб він ще й не пускав вище 40 м (<code>loc:alt()</code> — у см над морем; висоту дому бери з <code>ahrs:get_home():alt()</code>) → LAND</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому <code>WPNAV_SPEED = 10</code> — погана ідея, якщо ти хочеш 10 м/с?</li>
+</ol>
+<details><summary>Відповідь</summary>Параметр у см/с: 10 — це 0.1 м/с. Для 10 м/с треба 1000.</details>
+
+<ol start="2">
+<li>Як дізнатися, що PARAM_SET спрацював, якщо ACK немає?</li>
+</ol>
+<details><summary>Відповідь</summary>Автопілот відповідає PARAM_VALUE з тим самим іменем і новим значенням. Порівнюємо ім'я і значення; якщо відповіді немає за тайм-аут — повторюємо або повідомляємо про помилку.</details>
+
+<ol start="3">
+<li>Чому не можна робити <code>strcmp(pv.param_id, "RTL_ALT")</code> напряму?</li>
+</ol>
+<details><summary>Відповідь</summary>Якщо ім'я займає всі 16 байтів, у масиві немає `'\0'`, і `strcmp` читатиме пам'ять за його межами. Спершу копія в `char[17]` з явним кінцем рядка.</details>
+
+<ol start="4">
+<li>Чим Lua-вартовий кращий за таку саму перевірку в програмі на C на ноутбуці чи Pi?</li>
+</ol>
+<details><summary>Відповідь</summary>Він працює на борту в самому автопілоті і спрацює навіть без зв'язку з GCS і без працюючого Raspberry Pi.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Параметри — налаштування автопілота; стеж за одиницями (см, см/с, м, мА·год).</li>
+<li>PARAM_REQUEST_READ / PARAM_SET → PARAM_VALUE; значення завжди <code>float</code>, тип — у <code>param_type</code>; тайм-аут обов'язковий.</li>
+<li><code>param_id[16]</code> може бути без <code>'\0'</code> — копіюй у <code>char[17]</code>.</li>
+<li><code>SIM_*</code> — параметри симулятора: вітер, батарея, вимкнення GPS.</li>
+<li>Lua: <code>SCR_ENABLE = 1</code>, папка <code>scripts/</code> біля SITL, <code>update()</code> + <code>return update, ms</code>; прапорець, щоб пілот міг перехопити керування.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="06_marshruty_geozony_rtl.html">← Урок 6. Маршрути, геозони, повернення додому (RTL)</a><a class="next" href="08_elektronika_drona_i_raspberry_pi.html">Урок 8. Електроніка дрона і Raspberry Pi →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "07", "title": "Урок 7. Параметри автопілота та Lua-скрипти на борту", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-param-panel.js" defer></script>
+</body>
+</html>

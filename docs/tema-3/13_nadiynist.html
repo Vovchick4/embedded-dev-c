@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 13. Надійність: watchdog, обробка збоїв, логування · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html" aria-current="page"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 13</span> Надійність: watchdog, обробка збоїв, логування</h1><p class="lesson-meta">Тема 3 · аудиторія 2 год · самостійно 3 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson13" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/13_nadiynist.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке незалежний сторожовий таймер IWDG і як його налаштувати в HAL: <code>HAL_IWDG_Init</code>, <code>HAL_IWDG_Refresh</code>.</li>
+<li>Як дізнатися причину останнього скидання: <code>__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)</code> та інші прапорці.</li>
+<li>Як пережити збій датчика: стани OK / DEGRADED / FAILED, перевірка правдоподібності, перезапуск I2C.</li>
+<li>Як вести лог з рівнями і часом.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Дрон у повітрі не можна «перезавантажити кнопкою». Зависла шина I2C, зіпсований пакет, нескінченний
+цикл через рідкісну помилку — і без watchdog прошивка просто стоїть. ArduPilot має watchdog, лічильник
+перезапусків у логах і failsafe-стани для кожного датчика. Support Engineer, отримавши «дрон дивно
+поводився», першим ділом дивиться лог: причина скидання, стан датчиків, час подій.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="watchdog-сторожовий-таймер">Watchdog — сторожовий таймер</h3><div class="widget" data-widget="t3-watchdog"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Watchdog — апаратний таймер, який рахує до нуля і, дійшовши, <strong>перезапускає мікроконтролер</strong>.
+Програма має регулярно його «підгодовувати», повідомляючи «я жива».</p>
+<div class="hl"><pre><span></span><code class="language-text"> нормальна робота:   цикл → refresh → цикл → refresh → цикл → refresh ...   (таймер не доходить до 0)
+
+ зависання:          цикл → refresh → [нескінченний цикл / зависла шина I2C] ...
+                                       таймер: 4 с ... 3 ... 2 ... 1 ... 0 → RESET → main()
+</code></pre></div>
+
+<p>У STM32 є <strong>незалежний</strong> watchdog (IWDG): він працює від окремого генератора LSI (~32 кГц), тож
+спрацює, навіть якщо зламалось основне тактування. Увімкнений IWDG вимкнути програмно неможливо —
+лише скиданням. (Є ще віконний WWDG — він вимагає «годувати» не раніше і не пізніше певного вікна;
+нам вистачить IWDG.)</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">IWDG_HandleTypeDef</span><span class="w"> </span><span class="n">hiwdg</span><span class="p">;</span>
+
+<span class="n">hiwdg</span><span class="p">.</span><span class="n">Instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IWDG</span><span class="p">;</span>
+<span class="n">hiwdg</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Prescaler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IWDG_PRESCALER_64</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 32 кГц / 64 = 500 Гц */</span>
+<span class="n">hiwdg</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Reload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2000</span><span class="p">;</span><span class="w">                   </span><span class="cm">/* 2000 тіків / 500 Гц = 4 с (максимум 4095) */</span>
+<span class="n">HAL_IWDG_Init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hiwdg</span><span class="p">);</span><span class="w">                      </span><span class="cm">/* з цієї миті IWDG рахує і не зупиниться */</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* ... уся робота ... */</span>
+<span class="w">    </span><span class="n">HAL_IWDG_Refresh</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hiwdg</span><span class="p">);</span><span class="w">               </span><span class="cm">/* в одному місці, в кінці циклу */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text"> тайм-аут = (Reload + 1) × Prescaler / 32000 с
+</code></pre></div>
+
+<p>Діапазон IWDG у STM32F4 — від ~0.125 мс (Prescaler 4, Reload 0) до ~32.8 с (256, 4095). Як обрати:
+у кілька разів більше за найдовший <strong>нормальний</strong> прохід циклу, але менше за час, за який зависання
+стає небезпечним. Увага: частота LSI неточна (за даташитом приблизно 17–47 кГц), тож «4 с» на практиці —
+від ~3 до ~6 с. Закладай запас.</p>
+<p><strong>Налагодження.</strong> Коли налагоджувач зупиняє програму на точці зупинки, IWDG за замовчуванням продовжує
+рахувати і через 4 с перезапустить чип. <code>__HAL_DBGMCU_FREEZE_IWDG()</code> на старті «заморожує» IWDG,
+поки ядро зупинене налагоджувачем.</p>
+<p><strong>Правила:</strong></p>
+<ul>
+<li><code>HAL_IWDG_Refresh</code> — в одному місці головного циклу, а не в кожній функції і <strong>ніколи</strong> в перериванні
+  таймера (інакше переривання «годуватиме» watchdog навіть при завислому головному циклі).</li>
+<li>У FreeRTOS watchdog годує окрема задача низького пріоритету, яка перевіряє, що всі інші задачі
+  «відзвітувались» за період.</li>
+<li>Після перезапуску через watchdog прошивка має стартувати в <strong>безпечному</strong> стані (мотори вимкнені).</li>
+</ul>
+<h3 id="причина-скидання">Причина скидання</h3>
+<p>Регістр <code>RCC-&gt;CSR</code> запам'ятовує, чому стався останній старт. HAL читає його макросом:</p>
+<table>
+<thead>
+<tr>
+<th>Прапорець</th>
+<th>Причина</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RCC_FLAG_IWDGRST</code></td>
+<td>спрацював IWDG — зависання!</td>
+</tr>
+<tr>
+<td><code>RCC_FLAG_WWDGRST</code></td>
+<td>спрацював віконний watchdog</td>
+</tr>
+<tr>
+<td><code>RCC_FLAG_SFTRST</code></td>
+<td>програмне скидання <code>NVIC_SystemReset()</code></td>
+</tr>
+<tr>
+<td><code>RCC_FLAG_PORRST</code> / <code>RCC_FLAG_BORRST</code></td>
+<td>увімкнення живлення / просідання напруги</td>
+</tr>
+<tr>
+<td><code>RCC_FLAG_PINRST</code></td>
+<td>кнопка RESET (пін NRST); часто й перезапуск програматором після прошивки</td>
+</tr>
+<tr>
+<td><code>RCC_FLAG_LPWRRST</code></td>
+<td>помилка режиму низького споживання</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="n">by_watchdog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__HAL_RCC_GET_FLAG</span><span class="p">(</span><span class="n">RCC_FLAG_IWDGRST</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0U</span><span class="p">;</span>
+<span class="n">__HAL_RCC_CLEAR_RESET_FLAGS</span><span class="p">();</span><span class="w">     </span><span class="cm">/* обов'язково скинути, інакше прапорці «доживуть» до наступного старту */</span>
+</code></pre></div>
+
+<p>Дві тонкощі: (1) при скиданні від watchdog або програмі <strong>теж</strong> встановлюється <code>PINRST</code> (внутрішній
+сигнал скидання йде через пін NRST), тому перевіряй спершу IWDG/WWDG/SFT, а PIN — останнім;
+(2) прапорці накопичуються, поки їх не скинути, — тому <code>CLEAR</code> одразу після читання.</p>
+<h3 id="обробка-збоїв-датчика">Обробка збоїв датчика</h3>
+<p>Датчик може: (1) не відповідати (I2C NACK → <code>HAL_ERROR</code>), (2) повертати сміття (0, 0xFFFF, фізично
+неможливі значення), (3) «замерзнути» (одне й те саме значення). Тому кожен показ перевіряємо:</p>
+<table>
+<thead>
+<tr>
+<th>Перевірка</th>
+<th>Приклад для барометра</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Чи відповів пристрій</td>
+<td><code>bmp280_read(...) == HAL_OK</code></td>
+</tr>
+<tr>
+<td>Чи значення правдоподібне</td>
+<td>30 000 Па &lt; p &lt; 110 000 Па</td>
+</tr>
+<tr>
+<td>Чи не стрибнуло фізично неможливо</td>
+<td>зміна висоти &gt; 50 м за 0.1 с — сміття</td>
+</tr>
+</tbody>
+</table>
+<p>Замість «працює / не працює» використовуємо <strong>стани</strong> зі скінченним автоматом:</p>
+<div class="hl"><pre><span></span><code class="language-text">          добре читання                      FAILS_TO_FAILED поганих поспіль
+   ┌──────────────────────┐        ┌────────────────────────────────┐
+   ▼                      │        │                                ▼
+ ┌────┐  погане   ┌──────────┐  погане ...                    ┌────────┐
+ │ OK │ ────────► │ DEGRADED │ ──────────────────────────────►│ FAILED │
+ └────┘           └──────────┘                                └────────┘
+   ▲   використовуємо останнє добре значення                      │
+   └──────────── реініціалізація вдалася (спроба раз на 2 с) ─────┘
+</code></pre></div>
+
+<ul>
+<li><strong>OK</strong> — дані свіжі.</li>
+<li><strong>DEGRADED</strong> — кілька збоїв: використовуємо останнє добре значення, попереджаємо.</li>
+<li><strong>FAILED</strong> — датчика немає: система працює без нього (у дроні — інший режим польоту), раз на кілька
+  секунд пробуємо реініціалізувати.</li>
+</ul>
+<p>Одиничний збій — не привід панікувати; серія — привід. Лічильник <strong>поспіль</strong> скидається після першого
+доброго читання.</p>
+<p><strong>Перезапуск I2C.</strong> Якщо під час обміну висмикнути дріт, периферія I2C STM32 може «застрягти» в стані
+BUSY, і всі наступні <code>HAL_I2C_Mem_Read</code> повертатимуть помилку, навіть коли дріт повернуто. Перед
+реініціалізацією датчика ми повністю перезапускаємо блок:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">HAL_I2C_DeInit</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hi2c1</span><span class="p">);</span>
+<span class="n">__HAL_RCC_I2C1_FORCE_RESET</span><span class="p">();</span><span class="w">      </span><span class="cm">/* апаратне скидання блоку I2C1 */</span>
+<span class="n">__HAL_RCC_I2C1_RELEASE_RESET</span><span class="p">();</span>
+<span class="n">i2c1_init</span><span class="p">();</span>
+</code></pre></div>
+
+<p>(Повна процедура відновлення шини ще й «прокачує» SCL 9 імпульсами вручну, щоб датчик, який завис
+посеред байта, відпустив SDA. Для навчального стенда вистачає скидання блоку.)</p>
+<h3 id="логування-з-рівнями">Логування з рівнями</h3>
+<table>
+<thead>
+<tr>
+<th>Рівень</th>
+<th>Коли</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEBUG</td>
+<td>деталі для розробника, у польоті вимкнено</td>
+<td>«спроба ініціалізації BMP280»</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td>нормальні події</td>
+<td>«старт», «GPS fix: 9 супутників»</td>
+</tr>
+<tr>
+<td>WARN</td>
+<td>щось не так, але працюємо</td>
+<td>«BMP280 DEGRADED», «батарея 3.5 В/банка»</td>
+</tr>
+<tr>
+<td>ERROR</td>
+<td>серйозна проблема</td>
+<td>«BMP280 FAILED», «перезапуск через watchdog»</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">log_msg</span><span class="p">(</span><span class="n">LogLevel</span><span class="w"> </span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">fmt</span><span class="p">,</span><span class="w"> </span><span class="p">...)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">LOG_THRESHOLD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">text</span><span class="p">[</span><span class="mi">96</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">va_list</span><span class="w"> </span><span class="n">ap</span><span class="p">;</span>
+<span class="w">    </span><span class="n">va_start</span><span class="p">(</span><span class="n">ap</span><span class="p">,</span><span class="w"> </span><span class="n">fmt</span><span class="p">);</span>
+<span class="w">    </span><span class="n">vsnprintf</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">fmt</span><span class="p">,</span><span class="w"> </span><span class="n">ap</span><span class="p">);</span><span class="w">      </span><span class="cm">/* як printf, але в буфер і безпечно */</span>
+<span class="w">    </span><span class="n">va_end</span><span class="p">(</span><span class="n">ap</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HAL_GetTick</span><span class="p">();</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"[%6lu.%03lu] %s: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000U</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">1000U</span><span class="p">,</span><span class="w"> </span><span class="n">LEVEL_NAMES</span><span class="p">[</span><span class="n">level</span><span class="p">],</span><span class="w"> </span><span class="n">text</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Функція зі змінною кількістю аргументів (<code>...</code>, <code>va_list</code>, <code>vsnprintf</code> з <code>&lt;stdarg.h&gt;</code>) — так влаштований
+і сам <code>printf</code>. Кожен рядок — з часом від старту: без часу лог майже марний. Логи в embedded пишуть у
+консоль (під час налагодження), на SD-карту або у Flash («чорна скринька»), відправляють телеметрією.
+Логування не повинно саме ламати систему: короткі повідомлення, статичний буфер.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Схема: BMP280 на I2C1 (VCC → 3V3, GND → GND, SDA → D14, SCL → D15).</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson13
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> раз на секунду — тиск. Висмикни дріт SDA → DEGRADED → FAILED, встав назад →
+через ≤ 2 с OK. Введи <code>h</code> — через ~4 с плата перезапуститься, і перший рядок скаже про watchdog:</p>
+<div class="hl"><pre><span></span><code class="language-text">[     0.304] INFO: Старт. Причина скидання: кнопка RESET (пін NRST) або перепрошивка
+[     1.304] INFO: тиск 100734 Па, стан OK, збоїв поспіль 0
+[     4.104] WARN: BMP280: OK -&gt; DEGRADED
+[     4.504] ERROR: BMP280: DEGRADED -&gt; FAILED
+[     5.304] WARN: тиск 100734 Па, стан FAILED, збоїв поспіль 5
+[     6.605] INFO: BMP280: FAILED -&gt; OK
+[     9.012] WARN: Імітуємо зависання: нескінченний цикл без HAL_IWDG_Refresh()
+[     0.304] ERROR: Старт. Причина скидання: IWDG (незалежний watchdog — зависання!)
+</code></pre></div>
+
+<p>Одразу після прошивки причина буде «кнопка RESET або перепрошивка» або «програмне скидання» — залежить
+від того, як програматор перезапускає чип; якщо висмикнути й вставити USB — «увімкнення живлення».
+Точні часи в тебе будуть інші (плату під час підготовки курсу не запускали).</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HAL_IWDG_Refresh</code> у перериванні таймера</td>
+<td>Watchdog не ловить зависання головного циклу</td>
+<td>Лише в головному циклі (або задачі-сторожі)</td>
+</tr>
+<tr>
+<td>Тайм-аут менший за нормальний прохід циклу</td>
+<td>Безкінечні перезапуски</td>
+<td>Тайм-аут з запасом (LSI неточний!)</td>
+</tr>
+<tr>
+<td><code>HAL_IWDG_Init</code> до довгої ініціалізації (чекання GPS, калібрування)</td>
+<td>Перезапуск ще на старті</td>
+<td>Запускай IWDG після ініціалізації або «годуй» під час неї</td>
+</tr>
+<tr>
+<td>Не скидають прапорці <code>__HAL_RCC_CLEAR_RESET_FLAGS()</code></td>
+<td>Наступний старт знову «через watchdog»</td>
+<td>Читати і одразу скидати</td>
+</tr>
+<tr>
+<td>Перевіряють <code>PINRST</code> першим</td>
+<td>Скидання від watchdog показується як «кнопка»</td>
+<td>Порядок: IWDG, WWDG, SFT, ..., PIN</td>
+</tr>
+<tr>
+<td>Після обриву I2C лише повторюють читання</td>
+<td>Помилка назавжди (периферія BUSY)</td>
+<td><code>DeInit</code> + <code>FORCE_RESET</code> + <code>Init</code></td>
+</tr>
+<tr>
+<td>Лог без часу</td>
+<td>Неможливо відновити послідовність подій</td>
+<td>Мітка часу в кожному рядку</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson13/exercises.c</code>. Додатково на платі: додай команду <code>r</code> — програмне скидання
+<code>NVIC_SystemReset()</code> — і переконайся, що після нього причина показується як «програмне скидання».</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Тайм-аут IWDG за дільником і reload</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Підібрати дільник і reload під потрібний тайм-аут</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Причина скидання з бітів <code>RCC-&gt;CSR</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Правдоподібність тиску</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Стан датчика OK / DEGRADED / FAILED</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Чи друкувати повідомлення рівня</td>
+<td>★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Рядок логу з часом</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Дільник IWDG 32, Reload 999. Який тайм-аут?</li>
+</ol>
+<details><summary>Відповідь</summary>(999 + 1) × 32 / 32000 = 1 с (а з урахуванням неточності LSI — приблизно 0.7–1.5 с).</details>
+
+<ol start="2">
+<li>Чому IWDG не годують у перериванні таймера?</li>
+</ol>
+<details><summary>Відповідь</summary>Переривання таймера продовжує працювати, навіть коли головний цикл завис. Watchdog годувався б завжди і ніколи б не спрацював.</details>
+
+<ol start="3">
+<li>Чому при скиданні від watchdog встановлений і прапорець PINRST?</li>
+</ol>
+<details><summary>Відповідь</summary>Внутрішні джерела скидання (watchdog, програмне) теж формують імпульс на виводі NRST, тому PINRST встановлюється разом з ними. Тому PIN перевіряють останнім.</details>
+
+<ol start="4">
+<li>Барометр раз повернув 0 Па. Перемикати його у FAILED?</li>
+</ol>
+<details><summary>Відповідь</summary>Ні. Одиничний збій — стан DEGRADED, використовуємо останнє добре значення. FAILED — лише після кількох поганих читань поспіль.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>IWDG: <code>HAL_IWDG_Init</code> (Prescaler, Reload), тайм-аут = (Reload+1) × Prescaler / 32000 с; зупинити не можна.</li>
+<li><code>HAL_IWDG_Refresh</code> — в одному місці головного циклу; <code>__HAL_DBGMCU_FREEZE_IWDG()</code> для налагодження.</li>
+<li>Причина скидання: <code>__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)</code> та ін., PIN — останнім, потім <code>CLEAR_RESET_FLAGS</code>.</li>
+<li>Датчик: перевіряй відповідь і правдоподібність; стани OK / DEGRADED / FAILED; I2C — повний перезапуск блоку.</li>
+<li>Лог: рівні DEBUG/INFO/WARN/ERROR, час у кожному рядку, <code>vsnprintf</code> у статичний буфер.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="12_freertos.html">← Урок 12. Основи RTOS (FreeRTOS): задачі, черги, пріоритети</a><a class="next" href="14_mini_proekt_telemetriya.html">Урок 14. Міні-проєкт: телеметрійний модуль (датчики → UART → ПК) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "13", "title": "Урок 13. Надійність: watchdog, обробка збоїв, логування", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-watchdog.js" defer></script>
+</body>
+</html>

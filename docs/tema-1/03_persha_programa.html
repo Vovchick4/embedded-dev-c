@@ -6,6 +6,7 @@
 <title>Урок 3. Перша програма на C, компілятор gcc, читання помилок · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html" aria-current="page"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html" aria-current="page"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 3</span> Перша програма на C, компілятор gcc, читання помилок</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson03" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/03_persha_programa.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -35,7 +36,7 @@
 телеметрії. У хороших командах код з попередженнями взагалі не приймають (ключ <code>-Werror</code>).</p>
 </section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
 <h3 id="найпростіша-програма">Найпростіша програма</h3>
-<div class="hl"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <span class="p">{</span>
@@ -87,7 +88,7 @@
 <h3 id="printf-друк-тексту-і-чисел">printf: друк тексту і чисел</h3>
 <p><code>printf</code> (print formatted — "друкувати з форматуванням") приймає <strong>рядок формату</strong> і значення.
 У рядку формату місця для значень позначені символом <code>%</code>:</p>
-<div class="hl"><pre><span></span><code><span class="n">printf</span><span class="p">(</span><span class="s">"Моторів: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">                  </span><span class="c1">// Моторів: 4</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">printf</span><span class="p">(</span><span class="s">"Моторів: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">                  </span><span class="c1">// Моторів: 4</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"Час, с: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span><span class="w">             </span><span class="c1">// Час, с: 1500</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"Напруга: %.1f В</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mf">15.4</span><span class="p">);</span><span class="w">           </span><span class="c1">// Напруга: 15.4 В</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"Позивний: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="s">"SKY-1"</span><span class="p">);</span><span class="w">           </span><span class="c1">// Позивний: SKY-1</span>
@@ -145,7 +146,7 @@
 <code>\\</code> — сам зворотний слеш.</p>
 <h3 id="коментарі">Коментарі</h3>
 <p>Коментар — текст для людей, компілятор його ігнорує.</p>
-<div class="hl"><pre><span></span><code><span class="cm">/* багаторядковий</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* багаторядковий</span>
 <span class="cm">   коментар - класичний стиль C */</span>
 
 <span class="c1">// однорядковий коментар - до кінця рядка (з'явився в C99)</span>
@@ -154,7 +155,7 @@
 <p>Пиши коментарі, які пояснюють <strong>навіщо</strong>, а не <strong>що</strong>: <code>/* чекаємо, поки GPS знайде супутники */</code>
 корисніше, ніж <code>/* цикл */</code>.</p>
 <h3 id="компілятор-gcc-і-його-ключі">Компілятор gcc і його ключі</h3>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
 </code></pre></div>
 
 <table>
@@ -194,7 +195,7 @@
 <p><code>clang</code> приймає ті самі ключі: <code>clang -std=c11 -Wall -Wextra example.c -o example</code>. На macOS
 команда <code>gcc</code> насправді запускає <code>clang</code> — тексти повідомлень трохи інші, але зміст той самий.</p>
 <h3 id="три-види-помилок">Три види помилок</h3>
-<div class="hl"><pre><span></span><code>текст програми --&gt; [компіляція] --&gt; [лінкування] --&gt; програма --&gt; [запуск]
+<div class="hl"><pre><span></span><code class="language-text">текст програми --&gt; [компіляція] --&gt; [лінкування] --&gt; програма --&gt; [запуск]
                        |                 |                            |
                  помилки синтаксису  "undefined reference"     програма падає або
                  'x' undeclared                                видає неправильний
@@ -210,16 +211,16 @@
 </ol>
 <h3 id="як-читати-повідомлення-gcc">Як читати повідомлення gcc</h3><div class="widget" data-widget="gcc-error-decoder"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
 <p>Формат завжди однаковий:</p>
-<div class="hl"><pre><span></span><code>файл:рядок:колонка: тип: опис
+<div class="hl"><pre><span></span><code class="language-text">файл:рядок:колонка: тип: опис
 </code></pre></div>
 
 <p>Нижче — справжні повідомлення <code>gcc 13</code> (Ubuntu 24.04). Номери рядків — з маленьких тестових файлів.</p>
 <p><strong>Приклад 1. Забута крапка з комою.</strong></p>
-<div class="hl"><pre><span></span><code><span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Дрон готовий</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Дрон готовий</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code>e1.c: In function 'main':
+<div class="hl"><pre><span></span><code class="language-text">e1.c: In function 'main':
 e1.c:5:29: error: expected ';' before 'return'
     5 |     printf("Дрон готовий\n")
       |                             ^
@@ -235,7 +236,7 @@ e1.c:5:29: error: expected ';' before 'return'
 <p><code>clang</code> пише те саме інакше: <code>e1.c:5:40: error: expected ';' after expression</code>. Колонка 40,
 а не 29, бо <code>clang</code> рахує байти, а українська літера в UTF-8 займає 2 байти. Зміст однаковий.</p>
 <p><strong>Приклад 2. Помилка в імені.</strong></p>
-<div class="hl"><pre><span></span><code>e2.c: In function 'main':
+<div class="hl"><pre><span></span><code class="language-text">e2.c: In function 'main':
 e2.c:6:20: error: 'altitud' undeclared (first use in this function); did you mean 'altitude'?
     6 |     printf("%d\n", altitud);
       |                    ^~~~~~~
@@ -248,7 +249,7 @@ e2.c:5:9: warning: unused variable 'altitude' [-Wunused-variable]
 увазі <code>altitude</code>?". Останнє повідомлення — наслідок першого: справжня змінна <code>altitude</code> тепер "не
 використовується". <strong>Виправляй першу помилку першою</strong> — часто решта зникає разом з нею.</p>
 <p><strong>Приклад 3. Забули <code>#include</code>.</strong></p>
-<div class="hl"><pre><span></span><code>e3.c: In function 'main':
+<div class="hl"><pre><span></span><code class="language-text">e3.c: In function 'main':
 e3.c:3:5: warning: implicit declaration of function 'printf' [-Wimplicit-function-declaration]
     3 |     printf("Привіт\n");
       |     ^~~~~~
@@ -261,7 +262,7 @@ e3.c:1:1: note: include '&lt;stdio.h&gt;' or provide a declaration of 'printf'
 <code>call to undeclared library function 'printf'</code>. Виклик функції без оголошення — часте
 джерело багів, тому ми завжди збираємо з <code>-Wall -Wextra</code> і виправляємо всі попередження.</p>
 <p><strong>Приклад 4. Не закрита фігурна дужка.</strong></p>
-<div class="hl"><pre><span></span><code>e4.c: In function 'main':
+<div class="hl"><pre><span></span><code class="language-text">e4.c: In function 'main':
 e4.c:6:5: error: expected declaration or statement at end of input
     6 |     return 0;
       |     ^~~~~~
@@ -269,11 +270,11 @@ e4.c:6:5: error: expected declaration or statement at end of input
 
 <p>"Файл закінчився (end of input), а очікувалось продовження" — бракує <code>}</code> наприкінці функції.</p>
 <p><strong>Приклад 5. Попередження: змінна без значення.</strong></p>
-<div class="hl"><pre><span></span><code><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span>
 <span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">speed</span><span class="p">);</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code>e5.c:6:5: warning: 'speed' is used uninitialized [-Wuninitialized]
+<div class="hl"><pre><span></span><code class="language-text">e5.c:6:5: warning: 'speed' is used uninitialized [-Wuninitialized]
     6 |     printf("%d\n", speed);
       |     ^~~~~~~~~~~~~~~~~~~~~
 e5.c:5:9: note: 'speed' was declared here
@@ -283,7 +284,7 @@ e5.c:5:9: note: 'speed' was declared here
 пам'яті). Для дрона це може бути "швидкість 31 742 м/с". Попередження — це баги, які ще не
 стались. У квадратних дужках — назва попередження, її можна загуглити.</p>
 <p><strong>Приклад 6. Формат не відповідає типу.</strong></p>
-<div class="hl"><pre><span></span><code>e7.c:6:21: warning: format '%s' expects argument of type 'char *', but argument 2 has type 'int' [-Wformat=]
+<div class="hl"><pre><span></span><code class="language-text">e7.c:6:21: warning: format '%s' expects argument of type 'char *', but argument 2 has type 'int' [-Wformat=]
     6 |     printf("Заряд: %s\n", battery);
       |                    ~^     ~~~~~~~
       |                     |     |
@@ -295,7 +296,7 @@ e5.c:5:9: note: 'speed' was declared here
 <p>У рядку формату <code>%s</code> (рядок), а передали ціле число. Компілятор навіть підказує правильний
 формат: <code>%d</code>. Без виправлення програма, найімовірніше, впаде під час запуску.</p>
 <p><strong>Приклад 7. Помилка лінкування.</strong></p>
-<div class="hl"><pre><span></span><code>/usr/bin/ld: /tmp/cciHXVqf.o: in function `main':
+<div class="hl"><pre><span></span><code class="language-text">/usr/bin/ld: /tmp/cciHXVqf.o: in function `main':
 e6.c:(.text+0x9): undefined reference to `print_status'
 collect2: error: ld returned 1 exit status
 </code></pre></div>
@@ -351,12 +352,30 @@ collect2: error: ld returned 1 exit status
 </tbody>
 </table>
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson03
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson03
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 3. Перша програма: передпольотна перевірка.</span>
+<span class="cm">   Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Передпольотна перевірка</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"-----------------------</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Моторів: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">                       </span><span class="cm">/* %d - місце для цілого числа */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Висота зльоту, м: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Час польоту, с: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">60</span><span class="p">);</span><span class="w">          </span><span class="cm">/* спершу 25 * 60, потім друк */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Заряд після польоту, %%: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">72</span><span class="p">);</span><span class="w"> </span><span class="cm">/* %% друкує сам знак % */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Напруга батареї, В: %.1f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mf">15.4</span><span class="p">);</span><span class="w">       </span><span class="cm">/* %.1f - дробове, 1 знак після коми */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Позивний: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="s">"SKY-1"</span><span class="p">);</span><span class="w">                </span><span class="cm">/* %s - рядок тексту */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Перевірку завершено</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
 </code></pre></div>
+</details>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>Передпольотна перевірка
+<div class="hl"><pre><span></span><code class="language-text">Передпольотна перевірка
 -----------------------
 Моторів: 4
 Висота зльоту, м: 10
@@ -428,7 +447,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 повертають результат через <code>return</code> (як <code>main</code> повертає 0). Детально функції розберемо в
 <a href="07_funkciyi.html">уроці 7</a>, а зараз тобі треба лише замінити заглушку <code>return 0;</code>,
 <code>return "";</code> або <code>return ' ';</code> на правильне значення, наприклад <code>return minutes * 60;</code>.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
 <table>
@@ -521,6 +540,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "03", "title": "Урок 3. Перша програма на C, компілятор gcc, читання помилок", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/gcc-error-decoder.js" defer></script>
 </body>
 </html>

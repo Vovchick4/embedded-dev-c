@@ -6,6 +6,7 @@
 <title>Урок 13. Make і CMake · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html" aria-current="page"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html" aria-current="page"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 13</span> Make і CMake</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson13" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/13_make_i_cmake.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -41,13 +42,13 @@ Automation і CI/CD у темі 5.</p>
 <h3 id="кілька-файлів-нагадування">Кілька файлів: нагадування</h3>
 <p>З <a href="09_struktury_i_moduli.html">уроку 9</a>: модуль = заголовок <code>.h</code> (типи і прототипи, include guards)
 + реалізація <code>.c</code>. Кожен <code>.c</code> компілюється <strong>окремо</strong> в об'єктний файл <code>.o</code>, потім лінкер з'єднує їх:</p>
-<div class="hl"><pre><span></span><code>battery.c   --gcc -c--&gt;  battery.o   \
+<div class="hl"><pre><span></span><code class="language-text">battery.c   --gcc -c--&gt;  battery.o   \
 telemetry.c --gcc -c--&gt;  telemetry.o  &gt;--лінкування--&gt;  drone_app
 main.c      --gcc -c--&gt;  main.o      /
 </code></pre></div>
 
 <p>Вручну:</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Iinclude<span class="w"> </span>-c<span class="w"> </span>src/battery.c<span class="w"> </span>-o<span class="w"> </span>battery.o
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Iinclude<span class="w"> </span>-c<span class="w"> </span>src/battery.c<span class="w"> </span>-o<span class="w"> </span>battery.o
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Iinclude<span class="w"> </span>-c<span class="w"> </span>src/telemetry.c<span class="w"> </span>-o<span class="w"> </span>telemetry.o
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Iinclude<span class="w"> </span>-c<span class="w"> </span>src/main.c<span class="w"> </span>-o<span class="w"> </span>main.o
 gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span class="w"> </span>main.o<span class="w"> </span>-o<span class="w"> </span>drone_app<span class="w"> </span>-lm
@@ -57,7 +58,7 @@ gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span cla
 <p>Змінив <code>battery.c</code> — треба перекомпілювати лише його і перелінкувати. А змінив <code>battery.h</code> — усі
 <code>.c</code>, які його підключають. Відстежувати це вручну ніхто не хоче. Тут і з'являється система збірки.</p>
 <h3 id="структура-проєкту-уроку">Структура проєкту уроку</h3>
-<div class="hl"><pre><span></span><code>lesson13/
+<div class="hl"><pre><span></span><code class="language-text">lesson13/
 ├── Makefile                збірка через make
 ├── CMakeLists.txt          збірка через CMake
 ├── include/                заголовки (.h)
@@ -75,7 +76,7 @@ gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span cla
 <h3 id="make-і-makefile">Make і Makefile</h3><div class="widget" data-widget="make-rebuild"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
 <p><code>make</code> читає файл <code>Makefile</code> з <strong>правилами</strong>. Кожне правило каже: щоб отримати <strong>ціль</strong>,
 потрібні <strong>залежності</strong>, і ось <strong>команда</strong>, як її зробити.</p>
-<div class="hl"><pre><span></span><code><span class="nf">ціль</span><span class="o">:</span><span class="w"> </span>залежності
+<div class="hl"><pre><span></span><code class="language-make"><span class="nf">ціль</span><span class="o">:</span><span class="w"> </span>залежності
 <span class="w">    </span>команда
 </code></pre></div>
 
@@ -84,7 +85,7 @@ gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span cla
 <p><code>make</code> порівнює час зміни файлів: якщо ціль новіша за всі залежності — нічого не робить. Інакше
 виконує команду. Так перезбирається лише змінене.</p>
 <p>Найпростіший Makefile:</p>
-<div class="hl"><pre><span></span><code><span class="nf">drone_app</span><span class="o">:</span><span class="w"> </span><span class="n">main</span>.<span class="n">o</span> <span class="n">battery</span>.<span class="n">o</span>
+<div class="hl"><pre><span></span><code class="language-make"><span class="nf">drone_app</span><span class="o">:</span><span class="w"> </span><span class="n">main</span>.<span class="n">o</span> <span class="n">battery</span>.<span class="n">o</span>
 <span class="w">    </span>gcc<span class="w"> </span>main.o<span class="w"> </span>battery.o<span class="w"> </span>-o<span class="w"> </span>drone_app
 
 <span class="nf">main.o</span><span class="o">:</span><span class="w"> </span><span class="n">main</span>.<span class="n">c</span> <span class="n">battery</span>.<span class="n">h</span>
@@ -98,7 +99,7 @@ gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span cla
 спершу робить їх, потім лінкує.</p>
 <h3 id="змінні-і-шаблонні-правила">Змінні і шаблонні правила</h3>
 <p>Реальний Makefile уроку (скорочено):</p>
-<div class="hl"><pre><span></span><code><span class="nv">CC</span><span class="w">      </span><span class="o">=</span><span class="w"> </span>gcc
+<div class="hl"><pre><span></span><code class="language-make"><span class="nv">CC</span><span class="w">      </span><span class="o">=</span><span class="w"> </span>gcc
 <span class="nv">CFLAGS</span><span class="w">  </span><span class="o">=</span><span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Iinclude<span class="w"> </span>-MMD<span class="w"> </span>-MP
 <span class="nv">LDFLAGS</span><span class="w"> </span><span class="o">=</span>
 <span class="nv">LDLIBS</span><span class="w">  </span><span class="o">=</span><span class="w"> </span>-lm
@@ -187,7 +188,7 @@ gcc<span class="w"> </span>battery.o<span class="w"> </span>telemetry.o<span cla
 </tbody>
 </table>
 <p>Змінні можна перевизначити з командного рядка:</p>
-<div class="hl"><pre><span></span><code>make<span class="w">                 </span><span class="c1"># зібрати все (ціль all)</span>
+<div class="hl"><pre><span></span><code class="language-bash">make<span class="w">                 </span><span class="c1"># зібрати все (ціль all)</span>
 make<span class="w"> </span><span class="nb">test</span><span class="w">            </span><span class="c1"># зібрати і запустити тести</span>
 make<span class="w"> </span>clean<span class="w">           </span><span class="c1"># прибрати</span>
 make<span class="w"> </span><span class="nv">CC</span><span class="o">=</span>clang<span class="w">        </span><span class="c1"># зібрати іншим компілятором</span>
@@ -198,12 +199,12 @@ make<span class="w"> </span>-j<span class="w">              </span><span class="
 <p>Makefile пишеться під конкретний компілятор і систему. <strong>CMake</strong> — генератор систем збірки: ти
 описуєш <strong>що</strong> зібрати в <code>CMakeLists.txt</code>, а CMake генерує Makefile (або файли для Ninja, Visual
 Studio) під конкретну машину. Один <code>CMakeLists.txt</code> працює в Linux, macOS і Windows.</p>
-<div class="hl"><pre><span></span><code>CMakeLists.txt --cmake -S . -B build--&gt; build/Makefile --cmake --build build--&gt; програми
+<div class="hl"><pre><span></span><code class="language-text">CMakeLists.txt --cmake -S . -B build--&gt; build/Makefile --cmake --build build--&gt; програми
   (опис)            (налаштування)        (згенеровано)       (збірка)
 </code></pre></div>
 
 <h3 id="cmakeliststxt-по-рядках">CMakeLists.txt по рядках</h3>
-<div class="hl"><pre><span></span><code><span class="nb">cmake_minimum_required</span><span class="p">(</span><span class="s">VERSION</span><span class="w"> </span><span class="s">3.16</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-cmake"><span class="nb">cmake_minimum_required</span><span class="p">(</span><span class="s">VERSION</span><span class="w"> </span><span class="s">3.16</span><span class="p">)</span>
 <span class="nb">project</span><span class="p">(</span><span class="s">DroneTelemetry</span><span class="w"> </span><span class="s">LANGUAGES</span><span class="w"> </span><span class="s">C</span><span class="p">)</span>
 
 <span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_C_STANDARD</span><span class="w"> </span><span class="s">11</span><span class="p">)</span>
@@ -284,7 +285,7 @@ Studio) під конкретну машину. Один <code>CMakeLists.txt</c
 Замість компілювати його двічі, ми збираємо бібліотеку <code>drone_lib</code> (файл <code>libdrone_lib.a</code>) один
 раз і підключаємо до обох програм. У кожній програмі — свій <code>main</code>.</p>
 <h3 id="збірка-через-cmake">Збірка через CMake</h3>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson13
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson13
 cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w">        </span><span class="c1"># налаштування: -S — де CMakeLists.txt, -B — куди складати збірку</span>
 cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w">        </span><span class="c1"># збірка</span>
 ./build/drone_app<span class="w">          </span><span class="c1"># запуск програми</span>
@@ -384,13 +385,13 @@ ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class=
 мікроконтролерів.</p>
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
 <h3 id="через-make">Через Make</h3>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson13
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson13
 make
 ./build-make/drone_app
 </code></pre></div>
 
 <p><strong>Що маєш побачити</strong> (збірка):</p>
-<div class="hl"><pre><span></span><code>mkdir -p build-make
+<div class="hl"><pre><span></span><code class="language-text">mkdir -p build-make
 gcc -std=c11 -Wall -Wextra -Iinclude -MMD -MP -c src/main.c -o build-make/main.o
 gcc -std=c11 -Wall -Wextra -Iinclude -MMD -MP -c src/battery.c -o build-make/battery.o
 gcc -std=c11 -Wall -Wextra -Iinclude -MMD -MP -c src/telemetry.c -o build-make/telemetry.o
@@ -400,7 +401,7 @@ gcc  build-make/test_main.o build-make/battery.o build-make/telemetry.o -o build
 </code></pre></div>
 
 <p>Програма (до виконання вправ — телеметрія ще не реалізована):</p>
-<div class="hl"><pre><span></span><code>Монітор батареї 4S
+<div class="hl"><pre><span></span><code class="language-text">Монітор батареї 4S
   16.8 В -&gt; 100% [OK]
   15.4 В -&gt; 50% [OK]
   14.6 В -&gt; 21% [LOW]
@@ -411,18 +412,18 @@ gcc  build-make/test_main.o build-make/battery.o build-make/telemetry.o -o build
 </code></pre></div>
 
 <p>Тепер зміни лише один файл і перезбери — <code>make</code> перекомпілює тільки його:</p>
-<div class="hl"><pre><span></span><code>touch<span class="w"> </span>src/battery.c
+<div class="hl"><pre><span></span><code class="language-bash">touch<span class="w"> </span>src/battery.c
 make
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code>gcc -std=c11 -Wall -Wextra -Iinclude -MMD -MP -c src/battery.c -o build-make/battery.o
+<div class="hl"><pre><span></span><code class="language-text">gcc -std=c11 -Wall -Wextra -Iinclude -MMD -MP -c src/battery.c -o build-make/battery.o
 gcc  build-make/main.o build-make/battery.o build-make/telemetry.o -o build-make/drone_app -lm
 gcc  build-make/test_main.o build-make/battery.o build-make/telemetry.o -o build-make/drone_tests -lm
 </code></pre></div>
 
 <p>Тести: <code>make test</code> — тести батареї (готовий код) показують <code>[OK]</code>, тести телеметрії — <code>[FAIL]</code>,
 а <code>make</code> наприкінці повідомить про помилку, бо програма тестів повернула 1:</p>
-<div class="hl"><pre><span></span><code>./build-make/drone_tests
+<div class="hl"><pre><span></span><code class="language-text">./build-make/drone_tests
 [OK]   battery_percent(16.8 В, 4S) == 100
 ...
 [OK]   battery_status(19) == CRITICAL
@@ -433,12 +434,12 @@ make: *** [Makefile:46: test] Error 1
 </code></pre></div>
 
 <h3 id="через-cmake">Через CMake</h3>
-<div class="hl"><pre><span></span><code>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build
+<div class="hl"><pre><span></span><code class="language-bash">cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build
 cmake<span class="w"> </span>--build<span class="w"> </span>build
 </code></pre></div>
 
 <p><strong>Що маєш побачити</strong> (налаштування — тут для Linux з gcc; на macOS буде AppleClang):</p>
-<div class="hl"><pre><span></span><code>-- The C compiler identification is GNU 13.3.0
+<div class="hl"><pre><span></span><code class="language-text">-- The C compiler identification is GNU 13.3.0
 -- Detecting C compiler ABI info
 -- Detecting C compiler ABI info - done
 -- Check for working C compiler: /usr/bin/cc - skipped
@@ -450,7 +451,7 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 </code></pre></div>
 
 <p>Збірка:</p>
-<div class="hl"><pre><span></span><code>[ 14%] Building C object CMakeFiles/drone_lib.dir/src/battery.c.o
+<div class="hl"><pre><span></span><code class="language-text">[ 14%] Building C object CMakeFiles/drone_lib.dir/src/battery.c.o
 [ 28%] Building C object CMakeFiles/drone_lib.dir/src/telemetry.c.o
 [ 42%] Linking C static library libdrone_lib.a
 [ 42%] Built target drone_lib
@@ -463,12 +464,12 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 </code></pre></div>
 
 <p>Після виконання вправ 1–4 останні рядки <code>./build/drone_app</code> стануть такими:</p>
-<div class="hl"><pre><span></span><code>Кадр телеметрії: "ALT=120.5;BAT=50;GPS=1"
+<div class="hl"><pre><span></span><code class="language-text">Кадр телеметрії: "ALT=120.5;BAT=50;GPS=1"
 Контрольна сума: 107
 </code></pre></div>
 
 <p>А <code>ctest --test-dir build</code>:</p>
-<div class="hl"><pre><span></span><code>    Start 1: drone_tests
+<div class="hl"><pre><span></span><code class="language-text">    Start 1: drone_tests
 1/1 Test #1: drone_tests ......................   Passed    0.00 sec
 
 100% tests passed, 0 tests failed out of 1
@@ -624,6 +625,7 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "13", "title": "Урок 13. Make і CMake", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/make-rebuild.js" defer></script>
 </body>
 </html>

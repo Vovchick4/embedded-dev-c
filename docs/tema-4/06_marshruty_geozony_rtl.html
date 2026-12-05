@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 6. Маршрути, геозони, повернення додому (RTL) · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html" aria-current="page"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 6</span> Маршрути, геозони, повернення додому (RTL)</h1><p class="lesson-meta">Тема 4 · аудиторія 4 год · самостійно 7 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson06" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/06_marshruty_geozony_rtl.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Маршрут як масив точок у метрах від дому і політ по ньому власним циклом.</li>
+<li>Геозони ArduPilot: параметри <code>FENCE_ENABLE</code>, <code>FENCE_TYPE</code>, <code>FENCE_RADIUS</code>, <code>FENCE_ALT_MAX</code>, <code>FENCE_ACTION</code>.</li>
+<li>Власна перевірка «точка в колі» і «точка в полігоні» (ray casting) на C.</li>
+<li>Як працює RTL (режим 6), чому він летить <strong>по прямій</strong> і як повернутися за низького заряду.</li>
+<li>(Опція) Протокол місій MAVLink: MISSION_COUNT → MISSION_REQUEST_INT → MISSION_ITEM_INT → MISSION_ACK.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Реальні задачі — це маршрути: обстеження поля «змійкою», облет периметра, огляд лінії електропередач.
+І в кожній є межі: де літати можна, де ні (аеропорт, населений пункт, заборонена зона), і коли треба
+повертатися (батарея, вітер, зв'язок). Геозона і RTL — «паски безпеки» автономного польоту; без них
+жоден відповідальний інженер не допустить твій код до справжнього дрона.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="маршрут-це-масив-точок">Маршрут — це масив точок</h3>
+<p>Найпростіше і найпрозоріше: тримати маршрут у масиві й летіти до точок по черзі. Точки зручно
+задавати <strong>в метрах від дому</strong>, а перед польотом переводити в lat/lon (дім відомий лише після ARM):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PointM</span><span class="w"> </span><span class="n">SQUARE_M</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="cm">/* (північ, схід), м */</span>
+<span class="w">    </span><span class="p">{</span><span class="mf">20.0</span><span class="p">,</span><span class="w"> </span><span class="mf">-20.0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mf">20.0</span><span class="p">,</span><span class="w"> </span><span class="mf">20.0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mf">-20.0</span><span class="p">,</span><span class="w"> </span><span class="mf">20.0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="mf">-20.0</span><span class="p">,</span><span class="w"> </span><span class="mf">-20.0</span><span class="p">}};</span>
+<span class="cp">#define SQUARE_COUNT (sizeof(SQUARE_M) / sizeof(SQUARE_M[0]))</span>
+
+<span class="n">LatLon</span><span class="w"> </span><span class="n">route</span><span class="p">[</span><span class="n">ROUTE_MAX</span><span class="p">];</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">SQUARE_COUNT</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">route</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">geo_offset_m</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">home</span><span class="p">,</span><span class="w"> </span><span class="n">SQUARE_M</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">north_m</span><span class="p">,</span><span class="w"> </span><span class="n">SQUARE_M</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">east_m</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">SQUARE_COUNT</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">battery_percent</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">battery_percent</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w">                                     </span><span class="cm">/* батарея — повертаємося */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">drone_goto</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">route</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="mf">15.0f</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w">                                     </span><span class="cm">/* не долетіли — повертаємося */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="n">drone_set_mode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">COPTER_RTL</span><span class="p">,</span><span class="w"> </span><span class="mi">3000</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">        пн ▲
+   (20,-20) ●──────────► ● (20,20)
+            ▲            │
+            │     H      │       H — дім (0,0)
+            │            ▼
+  (-20,-20) ● ◄──────────● (-20,20)
+                              сх ►
+</code></pre></div>
+
+<p><code>sizeof(масив) / sizeof(масив[0])</code> — кількість елементів статичного масиву (тема 1, урок 8).
+Плюс власного циклу: між точками можна перевіряти батарею, геозону, зв'язок і будь-що ще.</p>
+<h3 id="геозона-ardupilot">Геозона ArduPilot</h3>
+<p>Автопілот вміє сам стежити за межами. Вмикається параметрами (як змінювати — урок 7 або
+Mission Planner → Config → Full Parameter List):</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значення</th>
+<th>Пояснення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FENCE_ENABLE</code></td>
+<td>1</td>
+<td>увімкнути геозону</td>
+</tr>
+<tr>
+<td><code>FENCE_TYPE</code></td>
+<td>7</td>
+<td>біти: 1 — макс. висота, 2 — коло навколо дому, 4 — полігон, 8 — мін. висота</td>
+</tr>
+<tr>
+<td><code>FENCE_RADIUS</code></td>
+<td>150</td>
+<td>радіус кола, <strong>м</strong></td>
+</tr>
+<tr>
+<td><code>FENCE_ALT_MAX</code></td>
+<td>60</td>
+<td>максимальна висота, <strong>м</strong></td>
+</tr>
+<tr>
+<td><code>FENCE_MARGIN</code></td>
+<td>2</td>
+<td>запас до межі, м</td>
+</tr>
+<tr>
+<td><code>FENCE_ACTION</code></td>
+<td>1</td>
+<td>дія при порушенні: 0 — лише повідомити, 1 — RTL (або LAND), 2 — завжди LAND, 4 — Brake або LAND</td>
+</tr>
+</tbody>
+</table>
+<p>Полігони (дозволені й <strong>заборонені</strong> зони) малюють у Mission Planner (Flight Plan → правий клік →
+Geo-Fence) і завантажують на дрон. З увімкненою геозоною ArduPilot не дасть ARM, якщо дрон уже за межею.</p>
+<p><strong>Перевір у SITL:</strong> <code>FENCE_ENABLE=1</code>, <code>FENCE_RADIUS=100</code>, злети з GCS і «Fly To Here» на 200 м —
+дрон розвернеться і повернеться (RTL), а в повідомленнях буде <code>Fence Breach</code>.</p>
+<h3 id="власна-перевірка-на-c-точка-в-колі">Власна перевірка на C: точка в колі</h3>
+<p>Навіщо своя перевірка, якщо є вбудована? Щоб <strong>не планувати</strong> маршрут через заборонені зони
+(підсумковий проєкт), попереджати оператора заздалегідь і писати в журнал. Вбудована геозона —
+останній рубіж, своя — перший.</p>
+<p>Точки — у метрах від дому (<code>geo_to_local_m</code>). Порівнюємо квадрати відстаней, без <code>sqrt</code>:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="nf">geo_in_circle</span><span class="p">(</span><span class="n">PointM</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">PointM</span><span class="w"> </span><span class="n">center</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">radius_m</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">dn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">north_m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">center</span><span class="p">.</span><span class="n">north_m</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">east_m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">center</span><span class="p">.</span><span class="n">east_m</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">dn</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dn</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">radius_m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius_m</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="точка-в-полігоні-метод-променя-ray-casting">Точка в полігоні: метод променя (ray casting)</h3>
+<p>Пускаємо з точки промінь на схід і рахуємо, скільки сторін полігона він перетне.
+<strong>Непарна</strong> кількість — точка всередині, <strong>парна</strong> — зовні.</p>
+<div class="hl"><pre><span></span><code class="language-text">        ┌──────────────┐
+        │              │
+   A ●──┼──────────────┼──►   2 перетини -&gt; A зовні
+        │    B ●───────┼──►   1 перетин  -&gt; B всередині
+        │              │
+        └──────────────┘
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="nf">geo_in_polygon</span><span class="p">(</span><span class="n">PointM</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PointM</span><span class="w"> </span><span class="o">*</span><span class="n">poly</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">poly</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">                       </span><span class="cm">/* менше трьох вершин — не полігон */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                   </span><span class="cm">/* попередня вершина */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">PointM</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">poly</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">PointM</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">poly</span><span class="p">[</span><span class="n">j</span><span class="p">];</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">a</span><span class="o">-&gt;</span><span class="n">north_m</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">north_m</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="o">-&gt;</span><span class="n">north_m</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">north_m</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="cm">/* сторона перетинає горизонталь? */</span>
+<span class="w">            </span><span class="kt">double</span><span class="w"> </span><span class="n">east_at_cross</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">-&gt;</span><span class="n">east_m</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">north_m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="o">-&gt;</span><span class="n">north_m</span><span class="p">)</span><span class="w"> </span><span class="o">*</span>
+<span class="w">                                   </span><span class="p">(</span><span class="n">b</span><span class="o">-&gt;</span><span class="n">east_m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="o">-&gt;</span><span class="n">east_m</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="o">-&gt;</span><span class="n">north_m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="o">-&gt;</span><span class="n">north_m</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">east_m</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">east_at_cross</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">inside</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="n">inside</span><span class="p">;</span><span class="w">           </span><span class="cm">/* перетин праворуч від точки */</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">inside</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Полігон передаємо як вказівник на перший елемент і кількість — звичайний для C спосіб передати масив.
+Ділення безпечне: ми в <code>if</code> лише тоді, коли кінці сторони по різні боки горизонталі, тобто різниця
+не нуль. Працює для будь-яких полігонів, навіть увігнутих (Г-подібних).</p>
+<h3 id="rtl-як-повертається-дрон">RTL: як повертається дрон</h3><div class="widget" data-widget="t4-geofence-map"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text">         ② летить ПО ПРЯМІЙ на висоті RTL_ALT
+     ┌──────────────────────────────────────┐
+     │                                      │ ① набирає RTL_ALT
+  ③  ▼  зниження і посадка                  │
+     H ◄─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ● дрон
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>За замовчуванням</th>
+<th>Що означає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RTL_ALT</code></td>
+<td>1500</td>
+<td>мінімальна висота повернення, <strong>см</strong> (15 м). Якщо дрон уже вище — летить на поточній висоті</td>
+</tr>
+<tr>
+<td><code>RTL_SPEED</code></td>
+<td>0</td>
+<td>швидкість, см/с (0 — як <code>WPNAV_SPEED</code>)</td>
+</tr>
+<tr>
+<td><code>RTL_LOIT_TIME</code></td>
+<td>5000</td>
+<td>зависання над домом перед посадкою, мс</td>
+</tr>
+</tbody>
+</table>
+<p>Увімкнути RTL з C — <code>drone_set_mode(&amp;d, COPTER_RTL, 3000)</code> (режим 6) або <code>MAV_CMD_NAV_RETURN_TO_LAUNCH</code>.</p>
+<p><strong>RTL летить по прямій</strong> — він не знає про твої заборонені зони і не оминає перешкоди.
+Якщо між дроном і домом є заборонена зона, RTL пролетить крізь неї. Тому в підсумковому проєкті
+повернення додому ми плануємо самі (маршрут в обхід зон), а RTL — запасний варіант на випадок збою.
+Альтернатива — <strong>SmartRTL</strong> (режим 21): повертається тим шляхом, яким прилетів.</p>
+<h3 id="батарея-повернення">Батарея → повернення</h3>
+<p>Перед кожною точкою маршруту перевіряємо заряд (<code>battery_percent</code>: 0..100 або -1 — невідомо).
+Краще не «відсоток», а розрахунок: чи вистачить заряду <strong>долетіти до наступної точки і повернутися</strong>
+(вправа 6). На справжньому дроні — ще й запас на вітер у обличчя на зворотному шляху.</p>
+<h3 id="опція-місія-в-автопілоті-протокол-місій">Опція: місія в автопілоті (протокол місій)</h3>
+<p>Замість власного циклу маршрут можна <strong>завантажити в автопілот</strong> і виконати в режимі AUTO —
+тоді дрон пролетить його навіть без зв'язку з програмою. Обмін (ініціює GCS, автопілот сам просить
+пункти по одному; загублений пакет він попросить ще раз):</p>
+<div class="hl"><pre><span></span><code class="language-text"> GCS -&gt; MISSION_COUNT(count = 7)
+ AP  -&gt; MISSION_REQUEST_INT(seq = 0)      GCS -&gt; MISSION_ITEM_INT(0)
+ AP  -&gt; MISSION_REQUEST_INT(seq = 1)      GCS -&gt; MISSION_ITEM_INT(1)
+ ...
+ AP  -&gt; MISSION_ACK(MAV_MISSION_ACCEPTED)
+</code></pre></div>
+
+<p>Нюанси ArduPilot: пункт 0 — це дім (автопілот його перезапише), далі <code>MAV_CMD_NAV_TAKEOFF</code>,
+<code>MAV_CMD_NAV_WAYPOINT</code>, наприкінці <code>MAV_CMD_NAV_RETURN_TO_LAUNCH</code>. ARM в AUTO ArduCopter не дає:
+ARM у GUIDED → режим AUTO → <code>MAV_CMD_MISSION_START</code>. Приклад — <code>src/lesson06_mission_upload.c</code>
+(перевір у SITL; імітатор курсу протоколу місій не має).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Маршрут-квадрат з контролем батареї:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run.sh<span class="w"> </span>lesson06_route
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (вивід з імітатора з <code>--speedup 5</code>; у SITL рядків «до точки» більше, батарея
+падає повільніше, а відстань від дому після посадки — 0.2–1 м):</p>
+<div class="hl"><pre><span></span><code class="language-text">Автопілот знайдено (sysid 1)
+Позиція готова.
+Маршрут: 4 точки, довжина з поверненням 176.6 м
+  [автопілот] Arming motors
+ARM: успішно (спроба 1)
+Злітаю на 15.0 м ...
+  висота 0.0 м
+  висота 12.4 м
+  висота 15.0 м
+Висоту 15.0 м досягнуто.
+Точка 1/4, батарея 99%
+  до точки 28.3 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+Точка 2/4, батарея 99%
+  до точки 40.0 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+Точка 3/4, батарея 98%
+  до точки 40.0 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+Точка 4/4, батарея 98%
+  до точки 40.0 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+RTL: режим увімкнено.
+  висота 15.0 м, режим RTL
+  висота 11.1 м, режим RTL
+  ...
+  висота 0.3 м, режим RTL
+  [автопілот] Land complete
+  [автопілот] Disarming motors
+Мотори вимкнено (DISARM).
+Сіли за 0.0 м від дому. Готово.
+</code></pre></div>
+
+<p>Власна геозона (коло 80 м + заборонений прямокутник 30..50 м пн / 10..40 м сх). Або ти літаєш з GCS,
+а програма стежить, або програма сама демонструє порушення (<code>--fly</code>):</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson06_geofence_check<span class="w">                 </span><span class="c1"># тільки спостереження, 300 с</span>
+./scripts/run.sh<span class="w"> </span>lesson06_geofence_check<span class="w"> </span>--act<span class="w">           </span><span class="c1"># при порушенні — RTL</span>
+./scripts/run.sh<span class="w"> </span>lesson06_geofence_check<span class="w"> </span>--act<span class="w"> </span>--fly<span class="w">     </span><span class="c1"># демо: зліт і політ у зону</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">Стежу 300 с. Коло 80.0 м, заборонена зона 30..50 м пн / 10..40 м сх. Режим --act: при порушенні RTL.
+  [автопілот] Arming motors
+ARM: успішно (спроба 1)
+Злітаю на 10.0 м ...
+  висота 0.0 м
+  висота 10.0 м
+Висоту 10.0 м досягнуто.
+Демо: летимо в точку 40 м пн / 25 м сх (всередині зони).
+пн    0.0 м, сх    0.0 м, від дому   0.0 м, висота 10.0 м -&gt; OK
+пн   40.0 м, сх   25.0 м, від дому  47.2 м, висота 10.0 м -&gt; У ЗАБОРОНЕНІЙ ЗОНІ
+Порушення! Вмикаю RTL: успішно
+пн   13.4 м, сх    8.4 м, від дому  15.8 м, висота 15.0 м -&gt; OK
+пн    0.0 м, сх    0.0 м, від дому   0.0 м, висота 10.1 м -&gt; OK
+...
+  [автопілот] Land complete
+  [автопілот] Disarming motors
+Дрон повернувся і сів. Готово.
+</code></pre></div>
+
+<p>(вивід з імітатора: за секунду між перевірками дрон «перестрибнув» у глибину зони; у SITL ти побачиш
+кілька рядків на підльоті і RTL на першому ж рядку <code>У ЗАБОРОНЕНІЙ ЗОНІ</code>.) Ось чому власна перевірка —
+лише перший рубіж: вона спрацьовує із запізненням. Маршрут треба <strong>планувати</strong> в обхід, а не ловити порушення.</p>
+<p>Опція — місія (лише SITL):</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson06_mission_upload<span class="w">           </span><span class="c1"># завантажити</span>
+./scripts/run.sh<span class="w"> </span>lesson06_mission_upload<span class="w"> </span>--start<span class="w">   </span><span class="c1"># завантажити і виконати в AUTO</span>
+</code></pre></div>
+
+<p>Обмін, як його друкує програма (перевірено на макеті автопілота з протоколом місій; у SITL так само):</p>
+<div class="hl"><pre><span></span><code class="language-text">-&gt; MISSION_COUNT 7 (спроба 1)
+&lt;- запит пункту 0
+  -&gt; MISSION_ITEM_INT 0 (команда 16)
+&lt;- запит пункту 1
+  -&gt; MISSION_ITEM_INT 1 (команда 22)
+...
+&lt;- запит пункту 6
+  -&gt; MISSION_ITEM_INT 6 (команда 20)
+&lt;- MISSION_ACK, результат 0 (ACCEPTED)
+Місію з 7 пунктів завантажено. Її видно в GCS (Flight Plan -&gt; Read).
+</code></pre></div>
+
+<p>З імітатором курсу програма чесно скаже: <code>Немає MISSION_REQUEST: автопілот не підтримує протокол
+місій (імітатор курсу його не має — перевір у SITL).</code></p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RTL_ALT = 15</code>, думаючи «метри»</td>
+<td>Це 15 см: дрон летить додому низько, на поточній висоті (дерева, дроти!)</td>
+<td><code>RTL_ALT</code> у сантиметрах: 1500 = 15 м</td>
+</tr>
+<tr>
+<td>Покладатися на RTL при заборонених зонах</td>
+<td>Дрон летить додому по прямій крізь зону</td>
+<td>Свій маршрут повернення в обхід; RTL — запасний</td>
+</tr>
+<tr>
+<td>Немає перевірки батареї між точками</td>
+<td>Довгий маршрут, дрон сідає «де вийшло»</td>
+<td>Перевіряй заряд перед кожною точкою</td>
+</tr>
+<tr>
+<td>Точки в lat/lon до ARM</td>
+<td>Маршрут прив'язаний до старого дому</td>
+<td>Переводь метри в lat/lon після ARM (дім = місце ARM)</td>
+</tr>
+<tr>
+<td>Полігон із вершинами «вперемішку»</td>
+<td>Самоперетин, ray casting дає дивні результати</td>
+<td>Вершини задавай по колу (за або проти годинникової)</td>
+</tr>
+<tr>
+<td>lat/lon у ray casting без переведення в метри</td>
+<td>Спотворення (градус довготи коротший)</td>
+<td>Спершу <code>geo_to_local_m</code>, потім перевірка</td>
+</tr>
+<tr>
+<td>Крок 0 у генераторі «змійки»</td>
+<td>Нескінченний цикл</td>
+<td>Перевіряй <code>step &gt; 0</code> і місткість масиву</td>
+</tr>
+<tr>
+<td>FENCE увімкнено, дрон за межею на землі</td>
+<td>ARM відхилено: <code>PreArm: Fence</code></td>
+<td>Перенеси дім або збільш <code>FENCE_RADIUS</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Код: <code>code/exercises/lesson06_exercises.c</code> і заготовка <code>code/exercises/sitl/lesson06_battery_rtl_todo.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>in_circle</code> — точка в колі (межа — всередині, коло не в домі)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>in_polygon</code> — ray casting, Г-подібна зона, менше 3 вершин</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>square_route</code> — квадрат у масив <code>PointM out[4]</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>route_length</code> — довжина маршруту з поверненням і без</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>snake_route</code> — «змійка» для обстеження поля з обмеженням <code>max</code> точок</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>enough_battery</code> — чи вистачить заряду на маршрут із запасом</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SITL: доповни <code>lesson06_battery_rtl_todo.c</code>, постав <code>BATT_CAPACITY = 300</code> і переконайся, що RTL спрацьовує від батареї. Поверни <code>BATT_CAPACITY</code>!</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SITL: <code>FENCE_ENABLE=1</code>, <code>FENCE_TYPE=3</code>, <code>FENCE_RADIUS=100</code>, <code>FENCE_ALT_MAX=30</code>; спробуй вилетіти за межі з GCS і з C. Запиши, що зробив дрон</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому точки маршруту зручно задавати в метрах від дому?</li>
+</ol>
+<details><summary>Відповідь</summary>Так зрозуміліше людині («20 м на північ»), простіша геометрія (коло, полігон, довжина), а маршрут працює з будь-якою точкою дому. У lat/lon переводимо після ARM.</details>
+
+<ol start="2">
+<li>Промінь з точки перетнув сторони полігона 3 рази. Де точка?</li>
+</ol>
+<details><summary>Відповідь</summary>Усередині: непарна кількість перетинів.</details>
+
+<ol start="3">
+<li>Між дроном і домом — заборонена зона. Що зробить RTL?</li>
+</ol>
+<details><summary>Відповідь</summary>Набере RTL_ALT і полетить по прямій — крізь зону. Тому повернення в обхід плануємо самі.</details>
+
+<ol start="4">
+<li>Чим вбудована геозона ArduPilot відрізняється від перевірки в програмі на C?</li>
+</ol>
+<details><summary>Відповідь</summary>Вбудована працює на борту навіть без зв'язку і виконує FENCE_ACTION — останній рубіж. Перевірка в C дозволяє не планувати маршрут у зону, попереджати й журналювати — перший рубіж.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Маршрут — масив <code>PointM</code> у метрах від дому → <code>geo_offset_m</code> після ARM → цикл <code>drone_goto</code> з перевіркою батареї.</li>
+<li>Геозона: <code>FENCE_ENABLE</code>, <code>FENCE_TYPE</code> (біти), <code>FENCE_RADIUS</code>, <code>FENCE_ALT_MAX</code>, <code>FENCE_ACTION</code>.</li>
+<li>Точка в колі — квадрати відстаней; у полігоні — ray casting (непарно = всередині), масив + кількість.</li>
+<li>RTL (6): набір <code>RTL_ALT</code> (см!) → по прямій додому → посадка; заборонених зон не оминає.</li>
+<li>Опція: протокол місій MISSION_COUNT / MISSION_REQUEST_INT / MISSION_ITEM_INT / MISSION_ACK і режим AUTO.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="05_keruvannya.html">← Урок 5. Керування: режим, ARM, зліт, політ у точку, посадка</a><a class="next" href="07_parametry_lua.html">Урок 7. Параметри автопілота та Lua-скрипти на борту →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "06", "title": "Урок 6. Маршрути, геозони, повернення додому (RTL)", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-geofence-map.js" defer></script>
+</body>
+</html>

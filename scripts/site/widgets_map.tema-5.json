@@ -1,0 +1,68 @@
+{
+ "01": [
+  [
+   "Права доступу rwx",
+   "t5-chmod"
+  ]
+ ],
+ "02": [
+  [
+   "Інкапсуляція",
+   "t5-encapsulation"
+  ]
+ ],
+ "03": [
+  [
+   "Маска і CIDR",
+   "t5-subnet-calc"
+  ]
+ ],
+ "04": [
+  [
+   "VLAN 802.1Q",
+   "t5-switch-vlan"
+  ]
+ ],
+ "05": [
+  [
+   "Longest prefix match",
+   "t5-routing-table"
+  ]
+ ],
+ "06": [
+  [
+   "Wireshark: display-фільтри",
+   "t5-packet-dissector"
+  ]
+ ],
+ "07": [
+  [
+   "TCP: клієнт",
+   "t5-socket-flow"
+  ]
+ ],
+ "08": [
+  [
+   "Хороший баг-репорт",
+   "t5-bug-report"
+  ]
+ ],
+ "09": [
+  [
+   "Unity",
+   "t5-unit-test-runner"
+  ]
+ ],
+ "10": [
+  [
+   "CD: теги і GitHub Releases",
+   "t5-ci-pipeline"
+  ]
+ ],
+ "11": [
+  [
+   "Словник: Git, CI і робота в команді",
+   "t5-tech-english"
+  ]
+ ]
+}

@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 11. Технічна англійська (Technical English) · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html" aria-current="page"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 11</span> Технічна англійська (Technical English)</h1><p class="lesson-meta">Тема 5 · аудиторія 3 год · самостійно 3 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson11" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/11_tekhnichna_anhliyska.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>робочий словник інженера: ~170 термінів EN → UA з прикладами (embedded, мова C, мережі, Linux, дрони, тестування, Git);</li>
+<li>як читати datasheet: де pinout, electrical characteristics, register map — на прикладі STM32 і BMP280;</li>
+<li>шаблонні фрази для баг-репорту, коміту, pull request, стендапу і співбесіди;</li>
+<li>типові помилки українців у технічній англійській;</li>
+<li>самоперевірка: переклад 10 речень.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Документація STM32, ArduPilot, MAVLink, Linux — англійською. Тікети, коміти й код-рев'ю в більшості
+компаній — англійською, навіть якщо команда україномовна. Вимога <strong>Technical English Intermediate+</strong>
+означає не «вільно говорити про погоду», а: прочитати datasheet, написати зрозумілий баг-репорт і коміт,
+коротко розповісти на стендапі, що зроблено, і пояснити на співбесіді, як ти шукав баг.</p>
+<p>Це не урок граматики. Мета — <strong>практичний мінімум</strong>, який закриває 80% робочих ситуацій.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="словник-embedded-і-електроніка">Словник: embedded і електроніка</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>microcontroller (MCU)</td>
+<td>мікроконтролер</td>
+<td>The MCU runs at 180 MHz.</td>
+</tr>
+<tr>
+<td>firmware</td>
+<td>прошивка</td>
+<td>Flash the new firmware to the board.</td>
+</tr>
+<tr>
+<td>to flash</td>
+<td>прошити</td>
+<td>I flashed the board via ST-LINK.</td>
+</tr>
+<tr>
+<td>peripheral</td>
+<td>периферія (UART, SPI, таймер)</td>
+<td>The SPI peripheral is not clocked.</td>
+</tr>
+<tr>
+<td>register</td>
+<td>регістр</td>
+<td>Set bit 5 in the ODR register.</td>
+</tr>
+<tr>
+<td>pin / pinout</td>
+<td>вивід / розпіновка</td>
+<td>Check the pinout before wiring.</td>
+</tr>
+<tr>
+<td>GPIO</td>
+<td>порт введення-виведення</td>
+<td>Configure PA5 as a GPIO output.</td>
+</tr>
+<tr>
+<td>pull-up resistor</td>
+<td>підтягувальний резистор</td>
+<td>I2C lines need pull-up resistors.</td>
+</tr>
+<tr>
+<td>interrupt / ISR</td>
+<td>переривання / обробник</td>
+<td>Keep the ISR short.</td>
+</tr>
+<tr>
+<td>timer</td>
+<td>таймер</td>
+<td>The timer generates a 50 Hz PWM signal.</td>
+</tr>
+<tr>
+<td>PWM (duty cycle)</td>
+<td>ШІМ (коефіцієнт заповнення)</td>
+<td>Set the duty cycle to 7.5%.</td>
+</tr>
+<tr>
+<td>ADC</td>
+<td>АЦП</td>
+<td>The ADC reads the battery voltage.</td>
+</tr>
+<tr>
+<td>clock / clock source</td>
+<td>тактування / джерело тактування</td>
+<td>The external crystal is the clock source.</td>
+</tr>
+<tr>
+<td>baud rate</td>
+<td>швидкість (бод)</td>
+<td>The GPS uses 9600 baud by default.</td>
+</tr>
+<tr>
+<td>bus</td>
+<td>шина</td>
+<td>Two sensors share the I2C bus.</td>
+</tr>
+<tr>
+<td>ground (GND)</td>
+<td>земля, загальний провід</td>
+<td>Connect the grounds together.</td>
+</tr>
+<tr>
+<td>supply voltage</td>
+<td>напруга живлення</td>
+<td>The supply voltage is 3.3 V.</td>
+</tr>
+<tr>
+<td>current draw</td>
+<td>споживаний струм</td>
+<td>The current draw is 15 mA in sleep mode.</td>
+</tr>
+<tr>
+<td>watchdog</td>
+<td>сторожовий таймер</td>
+<td>The watchdog resets the MCU if the loop hangs.</td>
+</tr>
+<tr>
+<td>bootloader</td>
+<td>завантажувач</td>
+<td>Hold BOOT0 to enter the bootloader.</td>
+</tr>
+<tr>
+<td>debugger / breakpoint</td>
+<td>відлагоджувач / точка зупинки</td>
+<td>Set a breakpoint in the ISR.</td>
+</tr>
+<tr>
+<td>stack overflow</td>
+<td>переповнення стеку</td>
+<td>The task crashed because of a stack overflow.</td>
+</tr>
+<tr>
+<td>heap</td>
+<td>купа</td>
+<td>Avoid heap allocation in the control loop.</td>
+</tr>
+<tr>
+<td>real-time</td>
+<td>реального часу</td>
+<td>FreeRTOS is a real-time operating system.</td>
+</tr>
+<tr>
+<td>task / scheduler</td>
+<td>задача / планувальник</td>
+<td>The scheduler switches tasks every tick.</td>
+</tr>
+<tr>
+<td>mutex / semaphore</td>
+<td>м'ютекс / семафор</td>
+<td>Protect the buffer with a mutex.</td>
+</tr>
+<tr>
+<td>ring buffer</td>
+<td>кільцевий буфер</td>
+<td>UART data goes into a ring buffer.</td>
+</tr>
+<tr>
+<td>checksum / CRC</td>
+<td>контрольна сума</td>
+<td>The packet is dropped on CRC mismatch.</td>
+</tr>
+<tr>
+<td>endianness (little-endian)</td>
+<td>порядок байтів</td>
+<td>MAVLink fields are little-endian.</td>
+</tr>
+<tr>
+<td>datasheet</td>
+<td>технічна документація на чип</td>
+<td>According to the datasheet, the max current is 25 mA.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-мова-c-і-збірка">Словник: мова C і збірка</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>source file / header file</td>
+<td>файл коду (.c) / заголовковий файл (.h)</td>
+<td>Declare the function in the header file.</td>
+</tr>
+<tr>
+<td>include guard</td>
+<td>захист від повторного включення</td>
+<td>The header is missing an include guard.</td>
+</tr>
+<tr>
+<td>declaration / definition</td>
+<td>оголошення / визначення</td>
+<td>The declaration doesn't match the definition.</td>
+</tr>
+<tr>
+<td>pointer / null pointer</td>
+<td>вказівник / нульовий вказівник</td>
+<td>The function crashes on a null pointer.</td>
+</tr>
+<tr>
+<td>to dereference</td>
+<td>розіменувати (взяти значення за вказівником)</td>
+<td>Don't dereference the pointer before the check.</td>
+</tr>
+<tr>
+<td>function pointer</td>
+<td>вказівник на функцію</td>
+<td>Pass the ADC reader as a function pointer.</td>
+</tr>
+<tr>
+<td>struct / enum</td>
+<td>структура / перелічення</td>
+<td>The telemetry packet is a struct.</td>
+</tr>
+<tr>
+<td>macro / preprocessor</td>
+<td>макрос / препроцесор</td>
+<td>CHECK is a macro, not a function.</td>
+</tr>
+<tr>
+<td>array / buffer / out of bounds</td>
+<td>масив / буфер / вихід за межі</td>
+<td>The loop reads out of bounds.</td>
+</tr>
+<tr>
+<td>buffer overflow</td>
+<td>переповнення буфера</td>
+<td>Use snprintf to avoid a buffer overflow.</td>
+</tr>
+<tr>
+<td>memory leak</td>
+<td>витік пам'яті</td>
+<td>Every malloc needs a free, or we leak memory.</td>
+</tr>
+<tr>
+<td>undefined behaviour (UB)</td>
+<td>невизначена поведінка</td>
+<td>Shifting a 32-bit value by 32 is undefined behaviour.</td>
+</tr>
+<tr>
+<td>integer overflow / integer division</td>
+<td>переповнення цілого / ціле ділення</td>
+<td>The root cause was integer division.</td>
+</tr>
+<tr>
+<td>cast / implicit conversion</td>
+<td>приведення типу / неявне перетворення</td>
+<td>Add an explicit cast to uint16_t.</td>
+</tr>
+<tr>
+<td>segmentation fault (segfault)</td>
+<td>падіння через доступ до чужої пам'яті</td>
+<td>The parser segfaults on an empty line.</td>
+</tr>
+<tr>
+<td>compiler warning</td>
+<td>попередження компілятора</td>
+<td>Fix all compiler warnings before review.</td>
+</tr>
+<tr>
+<td>linker error / undefined reference</td>
+<td>помилка лінкера / невизначене посилання</td>
+<td><code>undefined reference to 'setUp'</code> is a linker error.</td>
+</tr>
+<tr>
+<td>object file / static library</td>
+<td>об'єктний файл / статична бібліотека</td>
+<td>CMake builds the logic as a static library.</td>
+</tr>
+<tr>
+<td>volatile</td>
+<td><code>volatile</code> (змінну може змінити залізо або переривання)</td>
+<td>The flag set in the ISR must be volatile.</td>
+</tr>
+<tr>
+<td>sanitizer (ASan, UBSan)</td>
+<td>санітайзер (перевірка пам'яті під час роботи)</td>
+<td>AddressSanitizer found a heap overflow.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-мережі">Словник: мережі</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network interface</td>
+<td>мережевий інтерфейс</td>
+<td>The capture runs on the loopback interface.</td>
+</tr>
+<tr>
+<td>IP address</td>
+<td>IP-адреса</td>
+<td>The companion has a static IP address.</td>
+</tr>
+<tr>
+<td>subnet / subnet mask</td>
+<td>підмережа / маска</td>
+<td>Both hosts must be in the same subnet.</td>
+</tr>
+<tr>
+<td>default gateway</td>
+<td>шлюз за замовчуванням</td>
+<td>The default gateway is 192.168.1.1.</td>
+</tr>
+<tr>
+<td>routing table</td>
+<td>таблиця маршрутизації</td>
+<td>Add a static route to the routing table.</td>
+</tr>
+<tr>
+<td>hop</td>
+<td>перехід (через роутер)</td>
+<td>The packet takes two hops.</td>
+</tr>
+<tr>
+<td>switch / router</td>
+<td>комутатор / маршрутизатор</td>
+<td>The camera is connected to port 3 of the switch.</td>
+</tr>
+<tr>
+<td>broadcast</td>
+<td>широкомовна розсилка</td>
+<td>ARP requests are broadcast.</td>
+</tr>
+<tr>
+<td>VLAN / trunk port</td>
+<td>VLAN / магістральний порт</td>
+<td>VLAN 20 is allowed on the trunk port.</td>
+</tr>
+<tr>
+<td>packet / frame</td>
+<td>пакет / кадр</td>
+<td>The frame is 106 bytes long.</td>
+</tr>
+<tr>
+<td>header / payload</td>
+<td>заголовок / корисні дані</td>
+<td>The UDP header is 8 bytes.</td>
+</tr>
+<tr>
+<td>port (TCP/UDP)</td>
+<td>порт</td>
+<td>SITL listens on TCP port 5760.</td>
+</tr>
+<tr>
+<td>socket</td>
+<td>сокет</td>
+<td>Open a UDP socket and bind it.</td>
+</tr>
+<tr>
+<td>to bind / to listen</td>
+<td>прив'язати / слухати</td>
+<td>The server binds to 0.0.0.0.</td>
+</tr>
+<tr>
+<td>handshake</td>
+<td>рукостискання</td>
+<td>The TCP handshake completed.</td>
+</tr>
+<tr>
+<td>retransmission</td>
+<td>повторна передача</td>
+<td>We see many retransmissions on the radio link.</td>
+</tr>
+<tr>
+<td>packet loss</td>
+<td>втрата пакетів</td>
+<td>Packet loss is 3%.</td>
+</tr>
+<tr>
+<td>latency</td>
+<td>затримка</td>
+<td>Telemetry latency is about 200 ms.</td>
+</tr>
+<tr>
+<td>bandwidth / throughput</td>
+<td>смуга / пропускна здатність</td>
+<td>Video uses most of the bandwidth.</td>
+</tr>
+<tr>
+<td>jitter</td>
+<td>коливання затримки</td>
+<td>High jitter breaks the video stream.</td>
+</tr>
+<tr>
+<td>timeout</td>
+<td>тайм-аут</td>
+<td>The connection timed out.</td>
+</tr>
+<tr>
+<td>to capture traffic</td>
+<td>захопити трафік</td>
+<td>Capture the traffic with tcpdump.</td>
+</tr>
+<tr>
+<td>filter</td>
+<td>фільтр</td>
+<td>Apply the display filter <code>tcp.port == 5760</code>.</td>
+</tr>
+<tr>
+<td>DNS / to resolve</td>
+<td>DNS / розпізнати ім'я</td>
+<td>The hostname does not resolve.</td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>трансляція адрес</td>
+<td>The modem is behind NAT.</td>
+</tr>
+<tr>
+<td>firewall</td>
+<td>міжмережевий екран</td>
+<td>The firewall blocks UDP 14550.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-linux">Словник: Linux</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shell / terminal</td>
+<td>оболонка / термінал</td>
+<td>Run the command in the shell.</td>
+</tr>
+<tr>
+<td>path</td>
+<td>шлях</td>
+<td>Add the folder to your PATH.</td>
+</tr>
+<tr>
+<td>environment variable</td>
+<td>змінна середовища</td>
+<td>Set the <code>CC</code> environment variable to clang.</td>
+</tr>
+<tr>
+<td>permission denied</td>
+<td>доступ заборонено</td>
+<td>I got "Permission denied" when opening /dev/ttyUSB0.</td>
+</tr>
+<tr>
+<td>owner / group</td>
+<td>власник / група</td>
+<td>Change the owner with chown.</td>
+</tr>
+<tr>
+<td>root / superuser</td>
+<td>адміністратор</td>
+<td>Don't run Wireshark as root.</td>
+</tr>
+<tr>
+<td>process / PID</td>
+<td>процес / ідентифікатор</td>
+<td>Find the PID of the logger.</td>
+</tr>
+<tr>
+<td>to kill a process</td>
+<td>завершити процес</td>
+<td>Kill the process with SIGTERM first.</td>
+</tr>
+<tr>
+<td>signal</td>
+<td>сигнал</td>
+<td>The service handles SIGTERM gracefully.</td>
+</tr>
+<tr>
+<td>service / daemon</td>
+<td>сервіс / демон</td>
+<td>The telemetry service failed to start.</td>
+</tr>
+<tr>
+<td>to enable (a service)</td>
+<td>увімкнути автозапуск</td>
+<td>Enable the service so it starts on boot.</td>
+</tr>
+<tr>
+<td>log / journal</td>
+<td>журнал</td>
+<td>Check the journal for errors.</td>
+</tr>
+<tr>
+<td>package / package manager</td>
+<td>пакет / менеджер пакетів</td>
+<td>Install it with the package manager.</td>
+</tr>
+<tr>
+<td>dependency</td>
+<td>залежність</td>
+<td>The build fails because of a missing dependency.</td>
+</tr>
+<tr>
+<td>pipe / redirect</td>
+<td>конвеєр / перенаправлення</td>
+<td>Pipe the output to grep.</td>
+</tr>
+<tr>
+<td>exit code</td>
+<td>код виходу</td>
+<td>The script returns exit code 1 on error.</td>
+</tr>
+<tr>
+<td>script</td>
+<td>скрипт</td>
+<td>I wrote a bash script to parse the logs.</td>
+</tr>
+<tr>
+<td>remote host</td>
+<td>віддалений вузол</td>
+<td>Copy the file to the remote host with scp.</td>
+</tr>
+<tr>
+<td>SSH key</td>
+<td>SSH-ключ</td>
+<td>Add your public SSH key to the server.</td>
+</tr>
+<tr>
+<td>to mount</td>
+<td>змонтувати</td>
+<td>The SD card is mounted at /media/pi.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-дрони-і-автопілот">Словник: дрони і автопілот</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UAV / drone</td>
+<td>БПЛА / дрон</td>
+<td>The UAV returned home safely.</td>
+</tr>
+<tr>
+<td>autopilot / flight controller</td>
+<td>автопілот / польотний контролер</td>
+<td>The flight controller runs ArduPilot.</td>
+</tr>
+<tr>
+<td>ground control station (GCS)</td>
+<td>наземна станція керування</td>
+<td>Connect the GCS to TCP 5760.</td>
+</tr>
+<tr>
+<td>companion computer</td>
+<td>бортовий комп'ютер</td>
+<td>The companion computer streams video.</td>
+</tr>
+<tr>
+<td>telemetry</td>
+<td>телеметрія</td>
+<td>Telemetry is sent at 4 Hz.</td>
+</tr>
+<tr>
+<td>heartbeat</td>
+<td>серцебиття (сигнал «я живий»)</td>
+<td>No heartbeat for 3 seconds.</td>
+</tr>
+<tr>
+<td>to arm / disarm</td>
+<td>увімкнути / вимкнути мотори</td>
+<td>The vehicle refuses to arm.</td>
+</tr>
+<tr>
+<td>takeoff / landing</td>
+<td>зліт / посадка</td>
+<td>Takeoff to 10 m.</td>
+</tr>
+<tr>
+<td>flight mode</td>
+<td>режим польоту</td>
+<td>Switch the flight mode to GUIDED.</td>
+</tr>
+<tr>
+<td>waypoint / mission</td>
+<td>точка маршруту / місія</td>
+<td>The mission has five waypoints.</td>
+</tr>
+<tr>
+<td>geofence</td>
+<td>геозона</td>
+<td>The vehicle breached the geofence.</td>
+</tr>
+<tr>
+<td>return to launch (RTL)</td>
+<td>повернення додому</td>
+<td>RTL is triggered on low battery.</td>
+</tr>
+<tr>
+<td>failsafe</td>
+<td>аварійний захист</td>
+<td>The radio failsafe did not trigger.</td>
+</tr>
+<tr>
+<td>altitude / heading</td>
+<td>висота / курс</td>
+<td>Altitude is relative to home.</td>
+</tr>
+<tr>
+<td>attitude (roll, pitch, yaw)</td>
+<td>орієнтація (крен, тангаж, рискання)</td>
+<td>Attitude is reported in degrees.</td>
+</tr>
+<tr>
+<td>GPS fix / satellites</td>
+<td>фіксація GPS / супутники</td>
+<td>We have a 3D fix with 12 satellites.</td>
+</tr>
+<tr>
+<td>battery cell / voltage sag</td>
+<td>банка батареї / просідання напруги</td>
+<td>Voltage sags under load.</td>
+</tr>
+<tr>
+<td>ESC / motor / propeller</td>
+<td>регулятор / мотор / пропелер</td>
+<td>Remove the propellers before testing.</td>
+</tr>
+<tr>
+<td>parameter</td>
+<td>параметр</td>
+<td>Set the parameter FENCE_ENABLE to 1.</td>
+</tr>
+<tr>
+<td>simulator (SITL)</td>
+<td>симулятор</td>
+<td>The bug reproduces in SITL.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-тестування-і-баг-трекінг">Словник: тестування і баг-трекінг</h3>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bug / defect / issue</td>
+<td>помилка / дефект / тікет</td>
+<td>I filed an issue on GitHub.</td>
+</tr>
+<tr>
+<td>to reproduce (repro)</td>
+<td>відтворити</td>
+<td>I can't reproduce it on my machine.</td>
+</tr>
+<tr>
+<td>steps to reproduce</td>
+<td>кроки відтворення</td>
+<td>Please add steps to reproduce.</td>
+</tr>
+<tr>
+<td>expected / actual result</td>
+<td>очікуваний / фактичний результат</td>
+<td>Expected: 94%. Actual: 77%.</td>
+</tr>
+<tr>
+<td>workaround</td>
+<td>обхідний шлях</td>
+<td>As a workaround, restart the service.</td>
+</tr>
+<tr>
+<td>root cause</td>
+<td>першопричина</td>
+<td>The root cause was integer division.</td>
+</tr>
+<tr>
+<td>regression</td>
+<td>регресія (повернення старого бага)</td>
+<td>This is a regression from v1.3.</td>
+</tr>
+<tr>
+<td>severity / priority</td>
+<td>серйозність / пріоритет</td>
+<td>Severity: major, priority: high.</td>
+</tr>
+<tr>
+<td>edge case</td>
+<td>граничний випадок</td>
+<td>Zero cells is an edge case.</td>
+</tr>
+<tr>
+<td>flaky test</td>
+<td>нестабільний тест</td>
+<td>The SITL test is flaky: it fails 1 in 20 runs.</td>
+</tr>
+<tr>
+<td>unit / integration test</td>
+<td>модульний / інтеграційний тест</td>
+<td>Add a unit test for the parser.</td>
+</tr>
+<tr>
+<td>test case / test plan</td>
+<td>тест-кейс / тест-план</td>
+<td>The test plan has 40 test cases.</td>
+</tr>
+<tr>
+<td>test fixture (setUp / tearDown)</td>
+<td>підготовка і прибирання для тесту</td>
+<td>Reset the fake HAL in setUp.</td>
+</tr>
+<tr>
+<td>fake / stub / mock</td>
+<td>заглушка замість справжнього модуля</td>
+<td>The test uses a fake ADC.</td>
+</tr>
+<tr>
+<td>to pass / to fail</td>
+<td>пройти / впасти (про тест)</td>
+<td>Two tests fail on clang.</td>
+</tr>
+<tr>
+<td>test coverage</td>
+<td>покриття тестами</td>
+<td>Coverage is 80%.</td>
+</tr>
+<tr>
+<td>assertion</td>
+<td>перевірка (assert)</td>
+<td>The assertion failed on line 42.</td>
+</tr>
+<tr>
+<td>crash / hang / freeze</td>
+<td>падіння / зависання</td>
+<td>The app crashes on startup.</td>
+</tr>
+<tr>
+<td>intermittent</td>
+<td>періодичний, нестабільний</td>
+<td>An intermittent CRC error.</td>
+</tr>
+<tr>
+<td>log / stack trace</td>
+<td>журнал / стек викликів</td>
+<td>Attach the full stack trace.</td>
+</tr>
+<tr>
+<td>triage</td>
+<td>розбір і сортування тікетів</td>
+<td>We triage new issues every morning.</td>
+</tr>
+<tr>
+<td>duplicate</td>
+<td>дубль</td>
+<td>Closing as a duplicate of #12.</td>
+</tr>
+<tr>
+<td>to assign</td>
+<td>призначити</td>
+<td>The bug is assigned to Oleh.</td>
+</tr>
+<tr>
+<td>fix / patch</td>
+<td>виправлення</td>
+<td>The fix is in PR #57.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="словник-git-ci-і-робота-в-команді">Словник: Git, CI і робота в команді</h3><div class="widget" data-widget="t5-tech-english"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<table>
+<thead>
+<tr>
+<th>EN</th>
+<th>UA</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>repository (repo)</td>
+<td>репозиторій</td>
+<td>Clone the repo.</td>
+</tr>
+<tr>
+<td>commit</td>
+<td>коміт</td>
+<td>Commit your changes with a clear message.</td>
+</tr>
+<tr>
+<td>branch / to merge</td>
+<td>гілка / злити</td>
+<td>Merge the branch into main.</td>
+</tr>
+<tr>
+<td>merge conflict</td>
+<td>конфлікт злиття</td>
+<td>Resolve the merge conflict.</td>
+</tr>
+<tr>
+<td>pull request (PR) / merge request</td>
+<td>запит на злиття</td>
+<td>I opened a PR for the fix.</td>
+</tr>
+<tr>
+<td>code review / reviewer</td>
+<td>перегляд коду / рецензент</td>
+<td>The reviewer requested changes.</td>
+</tr>
+<tr>
+<td>to approve</td>
+<td>схвалити</td>
+<td>The PR was approved.</td>
+</tr>
+<tr>
+<td>to revert</td>
+<td>відкотити</td>
+<td>Revert the commit that broke the build.</td>
+</tr>
+<tr>
+<td>tag / release</td>
+<td>тег / реліз</td>
+<td>Tag the release v1.0.0.</td>
+</tr>
+<tr>
+<td>build</td>
+<td>збірка</td>
+<td>The build is broken.</td>
+</tr>
+<tr>
+<td>pipeline / workflow</td>
+<td>конвеєр CI</td>
+<td>The pipeline failed at the test stage.</td>
+</tr>
+<tr>
+<td>artifact</td>
+<td>артефакт</td>
+<td>Download the firmware artifact.</td>
+</tr>
+<tr>
+<td>warning / error</td>
+<td>попередження / помилка</td>
+<td>Treat warnings as errors.</td>
+</tr>
+<tr>
+<td>to deploy</td>
+<td>розгорнути</td>
+<td>Deploy the new version to the server.</td>
+</tr>
+<tr>
+<td>backlog / sprint</td>
+<td>список задач / спринт</td>
+<td>It's in the backlog for the next sprint.</td>
+</tr>
+<tr>
+<td>deadline / estimate</td>
+<td>термін / оцінка</td>
+<td>My estimate is two days.</td>
+</tr>
+<tr>
+<td>blocker / blocked by</td>
+<td>блокер / заблоковано</td>
+<td>I'm blocked by the missing hardware.</td>
+</tr>
+<tr>
+<td>stand-up</td>
+<td>щоденна коротка зустріч</td>
+<td>I'll mention it at the stand-up.</td>
+</tr>
+<tr>
+<td>requirement / spec</td>
+<td>вимога / специфікація</td>
+<td>It doesn't meet the requirement.</td>
+</tr>
+<tr>
+<td>to refactor</td>
+<td>переписати без зміни поведінки</td>
+<td>I refactored the parser.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="як-читати-datasheet">Як читати datasheet</h3>
+<p><strong>Datasheet</strong> — документ виробника на мікросхему. Його не читають від початку до кінця — у ньому <strong>шукають</strong>.
+Типова структура:</p>
+<table>
+<thead>
+<tr>
+<th>Розділ</th>
+<th>Що там</th>
+<th>Коли відкривати</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Features</strong> / Overview</td>
+<td>перша сторінка: головні характеристики</td>
+<td>вибрати чип</td>
+</tr>
+<tr>
+<td><strong>Pin description</strong> / <strong>Pinout</strong></td>
+<td>малюнок корпусу і таблиця виводів: номер, назва, функції</td>
+<td>підключити, розвести плату</td>
+</tr>
+<tr>
+<td><strong>Absolute maximum ratings</strong></td>
+<td>межі, перевищення яких <strong>пошкоджує</strong> чип</td>
+<td>ніколи не підходити близько</td>
+</tr>
+<tr>
+<td><strong>Electrical characteristics</strong> / Operating conditions</td>
+<td>робоча напруга, струм, рівні логіки, таймінги (min / typ / max)</td>
+<td>живлення, сумісність 3.3 В / 5 В</td>
+</tr>
+<tr>
+<td><strong>Functional description</strong></td>
+<td>як працює, режими</td>
+<td>налаштування</td>
+</tr>
+<tr>
+<td><strong>Register map</strong> / Memory map</td>
+<td>адреси регістрів, бітові поля, значення після скидання (reset value)</td>
+<td>писати драйвер</td>
+</tr>
+<tr>
+<td><strong>Interface</strong> (I2C, SPI)</td>
+<td>адреса на шині, діаграми обміну</td>
+<td>зв'язок з МК</td>
+</tr>
+<tr>
+<td><strong>Package information</strong></td>
+<td>розміри корпусу</td>
+<td>розробка плати</td>
+</tr>
+<tr>
+<td><strong>Revision history</strong> / Errata</td>
+<td>зміни документа / відомі помилки чипа</td>
+<td>коли «все правильно, а не працює»</td>
+</tr>
+</tbody>
+</table>
+<p><strong>BMP280 (датчик тиску, Bosch)</strong> — шукаємо, що потрібно для <a href="../tema-3/10_datchyky.html">теми 3</a>:</p>
+<ul>
+<li><em>Pin description / Interface</em>: I2C-адреса <code>0x76</code> або <code>0x77</code> — залежить від виводу <strong>SDO</strong> (до GND чи до VDDIO).</li>
+<li><em>Electrical characteristics</em>: напруга живлення VDD 1.71–3.6 В — тобто живити від 5 В напряму не можна.</li>
+<li><em>Memory map</em>: регістр <code>id</code> за адресою <code>0xD0</code> повертає <code>0x58</code> — перша перевірка «чи бачу я датчик»;
+  калібрувальні коефіцієнти <code>calib00..calib25</code> з <code>0x88</code>; <code>ctrl_meas</code> (<code>0xF4</code>) — режим і oversampling;
+  дані тиску з <code>0xF7</code>, температури з <code>0xFA</code>.</li>
+<li>Формули компенсації — у розділі про обчислення тиску і температури (готовий код від виробника).</li>
+</ul>
+<p><strong>STM32</strong>: у ST документація розділена. <strong>Datasheet</strong> конкретного чипа (наприклад, STM32F446xx) — pinout,
+альтернативні функції виводів (таблиця <em>Alternate function mapping</em>: яка ніжка може бути UART2_TX),
+electrical characteristics. <strong>Reference manual</strong> (для F446 — RM0390) — тисячі сторінок про периферію і
+регістри: розділ GPIO → <em>GPIO registers</em> → <code>GPIOx_MODER</code>, <code>GPIOx_ODR</code> з описом кожного біта. Ще є
+<strong>Errata sheet</strong> — відомі апаратні помилки чипа з обхідними шляхами.</p>
+<p>Ключові слова для пошуку (Ctrl+F): <code>absolute maximum</code>, <code>typ</code>, <code>reset value</code>, <code>address</code>, <code>bit</code>, <code>R/W</code>
+(read/write), <code>reserved</code> (не чіпати!), <code>must be kept at reset value</code>.</p>
+<h3 id="шаблонні-фрази">Шаблонні фрази</h3>
+<p><strong>Баг-репорт</strong> (див. <a href="08_bag_trekinh.html">урок 8</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Фраза</th>
+<th>Значення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Steps to reproduce: 1. ... 2. ...</em></td>
+<td>кроки відтворення</td>
+</tr>
+<tr>
+<td><em>Expected result: ... / Actual result: ...</em></td>
+<td>очікувано / фактично</td>
+</tr>
+<tr>
+<td><em>Reproducible: always / intermittently (about 1 in 5 runs)</em></td>
+<td>частота</td>
+</tr>
+<tr>
+<td><em>Environment: Ubuntu 24.04 (WSL2), gcc 13.3, commit a1b2c3d</em></td>
+<td>середовище</td>
+</tr>
+<tr>
+<td><em>The issue started after commit ... / since version 1.3</em></td>
+<td>з якого моменту</td>
+</tr>
+<tr>
+<td><em>Workaround: restarting the service helps.</em></td>
+<td>обхід</td>
+</tr>
+<tr>
+<td><em>Logs and a capture are attached.</em></td>
+<td>вкладення</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Повідомлення коміту</strong> — наказовий спосіб, до ~50 символів у першому рядку, без крапки:</p>
+<div class="hl"><pre><span></span><code class="language-text">Fix battery percent integer division
+Add CRC check to telemetry parser
+Update Unity to v2.6.1 in CI
+Remove unused GPS debug output
+
+Fixes #12
+</code></pre></div>
+
+<p>Не <em>Fixed</em>, не <em>Fixing</em>, не <em>fix bug</em>. Перевірка: «If applied, this commit will ___» — <em>Fix battery percent...</em>.</p>
+<p><strong>Опис pull request:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">## What
+Fix battery percent calculation for 3S/4S packs.
+
+## Why
+Integer division dropped the fractional volts, so a full pack showed 77%. Fixes #12.
+
+## How tested
+- Added regression tests (12.45 V -&gt; 94%, 9.0 V -&gt; 0%).
+- Built with gcc and clang, all tests pass in CI.
+</code></pre></div>
+
+<p>Корисне в код-рев'ю: <em>Could you take a look?</em> / <em>LGTM</em> (Looks good to me) / <em>nit:</em> (дрібниця) /
+<em>Good catch, fixed.</em> / <em>I'd suggest ...</em> / <em>Done.</em> / <em>Could you clarify why ...?</em></p>
+<p><strong>Щоденний стендап</strong> (3 питання, 1 хвилина):</p>
+<div class="hl"><pre><span></span><code class="language-text">Yesterday I fixed the battery percent bug and added regression tests.
+Today I'm going to set up CI for the firmware build.
+I'm blocked by the missing access to the test bench — could someone help with that?
+</code></pre></div>
+
+<p>Варіанти: <em>I'm still working on ...</em> / <em>I'll pair with Oleh on ...</em> / <em>No blockers.</em> / <em>It took longer than expected because ...</em></p>
+<h3 id="співбесіда-типові-питання-і-зразки-відповідей">Співбесіда: типові питання і зразки відповідей</h3>
+<p>Відповідай за схемою <strong>STAR</strong>: Situation (ситуація) → Task (задача) → Action (що ти зробив) → Result (результат).
+Коротко, 1–2 хвилини, з конкретикою.</p>
+<p><strong>Tell me about yourself.</strong> (зразок — підстав свою історію)</p>
+<blockquote>
+<p>I'm a junior embedded developer. I completed a 420-hour course in C and embedded systems, where I worked
+with STM32, sensors over I2C and UART, and ArduPilot in simulation. My final project was an autonomous mission
+in SITL controlled by a C program using the MAVLink C library, with unit tests running in CI. Before that I served in the army, so I understand how drones
+are used in the field and why reliability matters.</p>
+</blockquote>
+<p><strong>Tell me about a bug you fixed.</strong></p>
+<blockquote>
+<p><em>(S)</em> In our ground station tool, the battery level showed 77% for a fully charged 3S pack.
+<em>(T)</em> I had to find the root cause and fix it without breaking anything else.
+<em>(A)</em> First I reproduced it with fixed input values and wrote down expected and actual results. Then I
+found that the voltage was converted with integer division, so the fractional part was lost. I rewrote the
+calculation in millivolts, added clamping to 0–100%, and wrote regression tests for edge cases like zero cells.
+<em>(R)</em> The values became correct, the tests run in CI on every pull request, and the bug can't come back silently.</p>
+</blockquote>
+<p><strong>How would you troubleshoot "the ground station can't connect to the drone"?</strong></p>
+<blockquote>
+<p>I'd go layer by layer. First, the physical link and interface: is the modem connected, is the interface up?
+Then IP: are both sides in the same subnet, does ping work? Then the transport: is the right port open —
+I'd check with <code>ss</code> and capture traffic with tcpdump to see if packets arrive. Finally the application:
+are MAVLink heartbeats coming, and with which system ID? I'd attach the capture to the ticket.</p>
+</blockquote>
+<p><strong>What is the difference between TCP and UDP?</strong></p>
+<blockquote>
+<p>TCP is connection-oriented and reliable: it guarantees delivery and order, but adds latency when packets are
+lost. UDP is connectionless and has no guarantees, but it's simpler and faster, so it's often used for
+telemetry and video, where fresh data matters more than old data.</p>
+</blockquote>
+<p><strong>Why do you want to work here? / Do you have any questions for us?</strong></p>
+<blockquote>
+<p>I want to work on real products where software directly affects safety and reliability. ... /
+What does a typical first month look like for a junior engineer? How is testing on hardware organized?</p>
+</blockquote>
+<p>Якщо не зрозумів питання: <em>Sorry, could you repeat the question?</em> / <em>Do you mean ...?</em>
+Якщо не знаєш: <em>I haven't worked with it yet, but I would start by ...</em> — це краще, ніж вигадувати.</p>
+<h3 id="типові-помилки-українців">Типові помилки українців</h3>
+<table>
+<thead>
+<tr>
+<th>Неправильно</th>
+<th>Правильно</th>
+<th>Чому</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>actual data (= актуальні дані)</td>
+<td><strong>up-to-date</strong> / current data</td>
+<td><em>actual</em> = фактичний, справжній</td>
+</tr>
+<tr>
+<td>I have a question <strong>to</strong> you</td>
+<td>I have a question <strong>for</strong> you</td>
+<td>прийменник</td>
+</tr>
+<tr>
+<td>explain <strong>me</strong></td>
+<td>explain <strong>to me</strong></td>
+<td>explain something to someone</td>
+</tr>
+<tr>
+<td>discuss <strong>about</strong> the bug</td>
+<td>discuss the bug</td>
+<td><em>discuss</em> без прийменника</td>
+</tr>
+<tr>
+<td>depends <strong>of</strong></td>
+<td>depends <strong>on</strong></td>
+<td>прийменник</td>
+</tr>
+<tr>
+<td>I <strong>am agree</strong></td>
+<td>I agree</td>
+<td><em>agree</em> — дієслово</td>
+</tr>
+<tr>
+<td>informations, advices, equipments</td>
+<td>information, advice, equipment</td>
+<td>незлічувані</td>
+</tr>
+<tr>
+<td>firmwares, softwares, hardwares</td>
+<td>firmware, software, hardware</td>
+<td>незлічувані</td>
+</tr>
+<tr>
+<td><strong>since</strong> 3 years</td>
+<td><strong>for</strong> 3 years</td>
+<td><em>since</em> + момент (since 2023)</td>
+</tr>
+<tr>
+<td>make a photo</td>
+<td>take a photo</td>
+<td>сталий вираз</td>
+</tr>
+<tr>
+<td><strong>do</strong> a mistake</td>
+<td><strong>make</strong> a mistake</td>
+<td>сталий вираз</td>
+</tr>
+<tr>
+<td>on the next week</td>
+<td>next week</td>
+<td>без <em>on the</em></td>
+</tr>
+<tr>
+<td>responsible <strong>of</strong></td>
+<td>responsible <strong>for</strong></td>
+<td>прийменник</td>
+</tr>
+<tr>
+<td>control the voltage (= перевірити)</td>
+<td><strong>check</strong> the voltage</td>
+<td><em>control</em> = керувати</td>
+</tr>
+<tr>
+<td>in the end of the file</td>
+<td><strong>at</strong> the end of the file</td>
+<td><em>at the end of</em></td>
+</tr>
+<tr>
+<td>He work / It work</td>
+<td>He works / It works</td>
+<td>-s у 3-й особі однини</td>
+</tr>
+<tr>
+<td>I will send it <strong>after</strong> I <strong>will finish</strong></td>
+<td>I will send it after I <strong>finish</strong></td>
+<td>після <em>after/when/if</em> — теперішній час</td>
+</tr>
+<tr>
+<td>Пропущені артиклі: <em>I opened PR</em></td>
+<td>I opened <strong>a</strong> PR / <strong>the</strong> PR</td>
+<td><em>a</em> — будь-який, <em>the</em> — відомий обом</td>
+</tr>
+<tr>
+<td>fabric (= фабрика)</td>
+<td>factory</td>
+<td><em>fabric</em> = тканина</td>
+</tr>
+<tr>
+<td>accumulator (= акумулятор)</td>
+<td>battery</td>
+<td><em>accumulator</em> — це регістр/змінна-накопичувач</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Цей урок без коду. «Запусти» мову:</p>
+<ol>
+<li>Відкрий будь-яку свою програму з теми 1–4 і перепиши <strong>англійською</strong> всі повідомлення комітів за останній
+   тиждень у наказовому способі (<em>Add ...</em>, <em>Fix ...</em>).</li>
+<li>Відкрий datasheet BMP280 (на сайті Bosch Sensortec) і знайди за 5 хвилин: I2C-адресу, діапазон VDD,
+   адресу і значення регістра <code>id</code>.</li>
+<li>Запиши на телефон відповідь на <em>Tell me about a bug you fixed</em> (до 2 хвилин) і прослухай.</li>
+</ol>
+<p><strong>Що маєш побачити:</strong> 5–10 коміт-повідомлень за шаблоном; три значення з datasheet (адреса <code>0x76</code>/<code>0x77</code>,
+1.71–3.6 В, <code>0xD0</code> → <code>0x58</code>); запис, у якому є всі чотири частини STAR.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Перекладати дослівно з української</td>
+<td>незрозумілі або смішні фрази (<em>actual data</em>)</td>
+<td>вчити готові фрази, таблиця вище</td>
+</tr>
+<tr>
+<td>Довгі заплутані речення в тікетах</td>
+<td>читач не розуміє, що сталося</td>
+<td>коротко: одна думка — одне речення</td>
+</tr>
+<tr>
+<td>Боятися помилитися і мовчати на стендапі</td>
+<td>команда не знає, що в тебе блокер</td>
+<td>простих фраз досить: <em>I'm blocked by ...</em></td>
+</tr>
+<tr>
+<td>Читати datasheet підряд</td>
+<td>годинами без результату</td>
+<td>Ctrl+F за ключовими словами, таблиця розділів</td>
+</tr>
+<tr>
+<td>Плутати <em>typ</em> і <em>max</em> у характеристиках</td>
+<td>схема працює «на столі», але не в морозі</td>
+<td>розраховувати за min/max, не за typ</td>
+</tr>
+<tr>
+<td>Вигадувати відповідь на співбесіді</td>
+<td>недовіра</td>
+<td><em>I don't know yet, but I would ...</em></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Виберіть 30 термінів зі словника, яких не знали; зробіть картки (EN з одного боку, UA і приклад — з іншого), повторюйте 5 хв щодня</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Перекладіть англійською свій баг-репорт з <a href="08_bag_trekinh.html">уроку 8</a> за шаблоном <em>Steps / Expected / Actual / Environment</em></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Напишіть англійською опис pull request для виправлення з уроку 8 (<em>What / Why / How tested</em>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>За datasheet BMP280 знайдіть: I2C-адреси, діапазон напруги, адресу регістрів <code>id</code> і <code>ctrl_meas</code>; за reference manual STM32 (RM0390) — призначення регістра <code>GPIOx_ODR</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Підготуйте і проговоріть уголос відповіді на 4 питання співбесіди з уроку (STAR, до 2 хв кожна)</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Тиждень проводьте свій «стендап» англійською (3 речення в нотатках щодня)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Самоперевірка: перекладіть 10 речень нижче, потім звірте з відповідями</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<p>Перекладіть англійською, потім відкрийте відповідь. Варіанти, близькі за змістом, — теж правильні.</p>
+<ol>
+<li>
+<p>Я не можу відтворити цю помилку в симуляторі.
+ <br />
+<details><summary>Відповідь</summary>I can't reproduce this bug in the simulator.</details></p>
+</li>
+<li>
+<p>Очікуваний результат: 94%. Фактичний результат: 77%.
+ <br />
+<details><summary>Відповідь</summary>Expected result: 94%. Actual result: 77%.</details></p>
+</li>
+<li>
+<p>Першопричина — ціле ділення в функції перерахунку напруги.
+ <br />
+<details><summary>Відповідь</summary>The root cause is integer division in the voltage conversion function.</details></p>
+</li>
+<li>
+<p>Обидва вузли мають бути в одній підмережі.
+ <br />
+<details><summary>Відповідь</summary>Both hosts must be in the same subnet.</details></p>
+</li>
+<li>
+<p>Я зняв трафік на інтерфейсі loopback і приклав файл .pcap.
+ <br />
+<details><summary>Відповідь</summary>I captured the traffic on the loopback interface and attached the .pcap file.</details></p>
+</li>
+<li>
+<p>Збірка впала на етапі тестів після мого коміту.
+ <br />
+<details><summary>Відповідь</summary>The build failed at the test stage after my commit.</details></p>
+</li>
+<li>
+<p>Сервіс телеметрії не стартує після перезавантаження; у журналі — «Permission denied».
+ <br />
+<details><summary>Відповідь</summary>The telemetry service doesn't start after a reboot; the journal shows "Permission denied".</details></p>
+</li>
+<li>
+<p>Вчора я додав перевірку CRC, сьогодні налаштую CI. Мене блокує відсутність доступу до стенда.
+ <br />
+<details><summary>Відповідь</summary>Yesterday I added a CRC check, today I'll set up CI. I'm blocked by the lack of access to the test bench.</details></p>
+</li>
+<li>
+<p>Згідно з datasheet, напруга живлення не повинна перевищувати 3.6 В.
+ <br />
+<details><summary>Відповідь</summary>According to the datasheet, the supply voltage must not exceed 3.6 V.</details></p>
+</li>
+<li>
+<p>Дрон не перейшов у режим RTL після порушення геозони.
+    <details><summary>Відповідь</summary>The drone didn't switch to RTL mode after the geofence breach.</details></p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Робочий мінімум — словник за темами + готові фрази, а не граматика.</li>
+<li>Datasheet не читають підряд: pinout, electrical characteristics (min/typ/max), register map, errata — і Ctrl+F.</li>
+<li>Баг-репорт: <em>Steps / Expected / Actual / Environment</em>; коміт: наказовий спосіб (<em>Fix ...</em>); PR: <em>What / Why / How tested</em>.</li>
+<li>Стендап: <em>Yesterday I... Today I'll... I'm blocked by...</em>; співбесіда — STAR з конкретикою.</li>
+<li>Стережись «фальшивих друзів» (<em>actual</em>, <em>control</em>, <em>fabric</em>, <em>accumulator</em>) і незлічуваних (<em>information</em>, <em>firmware</em>).</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="10_ci_cd.html">← Урок 10. CI/CD</a><span></span></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "11", "title": "Урок 11. Технічна англійська (Technical English)", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-tech-english.js" defer></script>
+</body>
+</html>

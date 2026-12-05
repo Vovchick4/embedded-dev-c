@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 10. Підсумковий проєкт · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html" aria-current="page"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 10</span> Підсумковий проєкт</h1><p class="lesson-meta">Тема 4 · аудиторія 4 год · самостійно 10 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson10" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/10_pidsumkovyi_proekt.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Постановку підсумкової задачі курсу і що саме треба показати на захисті.</li>
+<li>Які знання з яких уроків і тем знадобляться.</li>
+<li>План робіт за годинами і критерії оцінювання.</li>
+<li>Де лежать покрокові матеріали проєкту, а також два додаткові проєкти з «залізом».</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Підсумковий проєкт — маленька, але справжня система: програма на C, бортова логіка безпеки,
+симулятор, наземна станція. Саме такий проєкт ти показуватимеш на співбесіді:
+«ось код, ось демонстрація, ось архітектура, ось що станеться, якщо сяде батарея».</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="постановка-задачі">Постановка задачі</h3>
+<blockquote>
+<p>Програма на C піднімає дрон у SITL, облітає задані точки <strong>в обхід заборонених зон</strong>, контролює
+заряд батареї, повертається та сідає; бортова логіка (Lua-скрипт, FENCE, failsafe) виконує
+перевірку безпеки. Захист — демонстрація в Mission Planner / QGroundControl і пояснення архітектури.</p>
+</blockquote>
+<div class="hl"><pre><span></span><code class="language-text">  ┌───────── програма на C (MAVLink, tcp:127.0.0.1:5762) ───┐     ┌── Mission Planner (TCP 5760) ──┐
+  │ 1. карта: дім, точки, заборонені зони (полігони)        │     │ спостереження, демонстрація    │
+  │ 2. пошук шляху в обхід зон (сітка + BFS)               │     └───────────────┬────────────────┘
+  │ 3. маршрут: клітинки сітки -&gt; lat/lon                  │                     │
+  │ 4. політ: GUIDED, ARM, зліт, SET_POSITION_TARGET,      ├────► ArduPilot SITL ◄┘
+  │    контроль батареї                                    │     ┌─────────────────────────────┐
+  │ 5. повернення в обхід зон і посадка                    │     │ на борту: Lua-вартовий       │
+  └────────────────────────────────────────────────────────┘     │ (батарея, дистанція) + FENCE │
+                                                                 └─────────────────────────────┘
+</code></pre></div>
+
+<h3 id="що-з-чого-береться">Що з чого береться</h3>
+<table>
+<thead>
+<tr>
+<th>Частина проєкту</th>
+<th>Звідки знання</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сітка карти, точки в метрах, перетворення в lat/lon</td>
+<td>тема 2, уроки 8–9; цей курс, урок 5 (<code>geo_offset_m</code>)</td>
+</tr>
+<tr>
+<td>Заборонені зони: точка в полігоні</td>
+<td>урок 6 (ray casting)</td>
+</tr>
+<tr>
+<td>Пошук шляху в обхід зон</td>
+<td>тема 2, урок 6 (BFS на сітці, черга на масиві)</td>
+</tr>
+<tr>
+<td>Маршрут як масив <code>struct</code>, модулі <code>.h</code>/<code>.c</code></td>
+<td>тема 1, уроки 8–9</td>
+</tr>
+<tr>
+<td>Підключення, телеметрія, SET_MESSAGE_INTERVAL</td>
+<td>уроки 3–4 (<code>mav_link.c</code>, <code>drone.c</code>)</td>
+</tr>
+<tr>
+<td>ARM з повторами, зліт, політ у точку, посадка</td>
+<td>урок 5</td>
+</tr>
+<tr>
+<td>Контроль батареї, RTL як запасний варіант (летить по прямій!)</td>
+<td>урок 6</td>
+</tr>
+<tr>
+<td>Lua-вартовий на борту, параметри FENCE / BATT</td>
+<td>урок 7</td>
+</tr>
+<tr>
+<td>Автоматичний тест сценарію, failsafe-и</td>
+<td>урок 9</td>
+</tr>
+<tr>
+<td>CMake, git, модульні тести</td>
+<td>тема 1, уроки 12–13; тема 5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="графік-4-год-аудиторно-10-год-самостійно">Графік (4 год аудиторно / 10 год самостійно)</h3>
+<table>
+<thead>
+<tr>
+<th>Етап</th>
+<th>Ауд</th>
+<th>Сам</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Постановка, архітектура, встановлення (<code>00_vstanovlennya.md</code>)</td>
+<td>1</td>
+<td>1</td>
+<td>SITL + GCS + збірка шаблону</td>
+</tr>
+<tr>
+<td>Карта і заборонені зони (<code>01_karta.md</code>)</td>
+<td>—</td>
+<td>2</td>
+<td>сітка, полігони, тести «точка в зоні»</td>
+</tr>
+<tr>
+<td>Пошук шляху BFS (<code>02_poshuk_shlyakhu.md</code>)</td>
+<td>1</td>
+<td>2</td>
+<td>шлях в обхід зон, перевірений тестами</td>
+</tr>
+<tr>
+<td>Маршрут: від клітинок до lat/lon (<code>03_marshrut.md</code>)</td>
+<td>—</td>
+<td>2</td>
+<td>масив точок для польоту</td>
+</tr>
+<tr>
+<td>Політ у SITL + батарея + Lua (<code>04_polit.md</code>)</td>
+<td>1</td>
+<td>2</td>
+<td>повна місія в SITL</td>
+</tr>
+<tr>
+<td>Підсумок і захист (<code>05_pidsumkove.md</code>)</td>
+<td>1</td>
+<td>1</td>
+<td>демонстрація, пояснення архітектури</td>
+</tr>
+<tr>
+<td><strong>Разом</strong></td>
+<td><strong>4</strong></td>
+<td><strong>10</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="критерії-оцінювання">Критерії оцінювання</h3>
+<table>
+<thead>
+<tr>
+<th>Критерій</th>
+<th>Що перевіряємо</th>
+<th>Бали</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Місія виконана</td>
+<td>зліт, усі точки, повернення, посадка біля дому (≤ 5 м)</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Обхід заборонених зон</td>
+<td>жодна точка шляху і жоден відрізок не заходять у зону</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Безпека</td>
+<td>контроль батареї з C, Lua-вартовий на борту, налаштовані FENCE і failsafe</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Якість коду</td>
+<td>модулі, <code>const</code>, без попереджень <code>-Wall -Wextra</code> у gcc і clang, логіка винесена й перевірена тестами</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Захист</td>
+<td>демонстрація в GCS, пояснення архітектури і портів, відповіді «а що, якщо...»</td>
+<td>15</td>
+</tr>
+<tr>
+<td><strong>Разом</strong></td>
+<td></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Типові питання на захисті: «Що буде, якщо програма на C впаде посеред польоту?», «Чому не
+просто RTL?», «Що зробить дрон, якщо зникне GPS?», «Як ти перевірив, що шлях не заходить у зону?»,
+«Що зміниться, якщо запустити програму на Raspberry Pi на справжньому дроні?».</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Детальні матеріали, шаблон коду і покрокові інструкції — у папці проєкту:</p>
+<ul>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/README.md" target="_blank" rel="noopener">../proekty/pidsumkovyi-proekt/README.md</a> — огляд і структура</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/00_vstanovlennya.md" target="_blank" rel="noopener">00_vstanovlennya.md</a> — встановлення і перевірка середовища</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/01_karta.md" target="_blank" rel="noopener">01_karta.md</a> — карта і заборонені зони</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/02_poshuk_shlyakhu.md" target="_blank" rel="noopener">02_poshuk_shlyakhu.md</a> — пошук шляху</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/03_marshrut.md" target="_blank" rel="noopener">03_marshrut.md</a> — маршрут</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/04_polit.md" target="_blank" rel="noopener">04_polit.md</a> — політ у SITL</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pidsumkovyi-proekt/05_pidsumkove.md" target="_blank" rel="noopener">05_pidsumkove.md</a> — підсумок і захист</li>
+</ul>
+<p>Перед стартом переконайся, що проходить тест з уроку 9 — це означає, що середовище готове:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run.sh<span class="w"> </span>lesson09_sitl_test
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> наприкінці <code>ТЕСТ ПРОЙДЕНО</code> і <code>0</code> (повний вивід — в <a href="09_testuvannya_bezpeka.html">уроці 9</a>).</p>
+<p><strong>Додаткові проєкти</strong> для тих, хто хоче більше заліза:</p>
+<ul>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/realnyi-dron/README.md" target="_blank" rel="noopener">«Реальний дрон + Raspberry Pi»</a> — збирання і прошивка дрона курсу,
+  калібрування, Raspberry Pi 5 на борту: програма на C пише журнал польоту в CSV і попереджає оператора
+  (низький заряд, відліт, GPS). Поєднує уроки 3–9 із залізом з уроку 8.</li>
+<li><a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/pult-operatora/README.md" target="_blank" rel="noopener">«Пульт оператора»</a> — фізичний пульт на STM32 Nucleo
+  (кнопки, потенціометр, дисплей) керує дроном у SITL через MAVLink. Поєднує тему 3 і тему 4.</li>
+</ul>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Перевіряють у зоні лише вершини шляху</td>
+<td>Відрізок між двома «чистими» точками перетинає зону</td>
+<td>Перевіряй і проміжні точки відрізка (або будуй шлях по сітці з малим кроком)</td>
+</tr>
+<tr>
+<td>Повернення додому через RTL</td>
+<td>RTL летить по прямій крізь зону</td>
+<td>Повернення — тим самим пошуком шляху; RTL — тільки запасний</td>
+</tr>
+<tr>
+<td>Уся логіка в <code>main</code></td>
+<td>Неможливо перевірити без SITL, важко пояснити</td>
+<td>Карта, BFS, маршрут — окремі модулі з тестами</td>
+</tr>
+<tr>
+<td>Немає бортової перевірки</td>
+<td>При втраті зв'язку з програмою дрон без захисту</td>
+<td>Lua-вартовий + FENCE + BATT failsafe</td>
+</tr>
+<tr>
+<td>Демонстрація без репетиції</td>
+<td>EKF не готовий, порт зайнятий, «вчора працювало»</td>
+<td>Прожени повний сценарій з чистого старту (<code>WIPE=1</code>) напередодні</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Намалюй схему архітектури свого рішення: процеси, порти, хто що вирішує</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Склади таблицю «що, якщо...» (батарея, GPS, зв'язок, програма впала, Pi перезавантажився) і для кожного рядка — хто реагує і як</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Виконай етапи проєкту за матеріалами <code>../proekty/pidsumkovyi-proekt/</code></td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Яка частина системи відповідає за безпеку, якщо програма на C зависла?</li>
+</ol>
+<details><summary>Відповідь</summary>Бортова: пілот з пультом, Lua-вартовий, геозона FENCE і failsafe-и ArduPilot. Вони працюють на автопілоті незалежно від програми.</details>
+
+<ol start="2">
+<li>Чому для повернення додому не можна просто ввімкнути RTL?</li>
+</ol>
+<details><summary>Відповідь</summary>RTL летить по прямій і не знає про заборонені зони. Маршрут повернення плануємо тим самим пошуком шляху.</details>
+
+<ol start="3">
+<li>Які порти використовуються під час демонстрації?</li>
+</ol>
+<details><summary>Відповідь</summary>Mission Planner / QGC — TCP 5760 (SERIAL0), програма на C — `tcp:127.0.0.1:5762` (SERIAL1).</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Задача: програма на C облітає точки в обхід заборонених зон, стежить за батареєю, повертається і сідає.</li>
+<li>На борту — Lua-перевірка безпеки, FENCE, failsafe-и; пілот з пультом — на справжньому дроні.</li>
+<li>Знадобиться все: BFS і координати (тема 2), MAVLink на C (уроки 3–6), Lua і параметри (7), тести (9).</li>
+<li>4 год аудиторно / 10 год самостійно; 100 балів, захист — демонстрація в GCS.</li>
+<li>Деталі — у <code>../proekty/pidsumkovyi-proekt/</code>; додатково — «Реальний дрон + Raspberry Pi» і «Пульт оператора».</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="09_testuvannya_bezpeka.html">← Урок 9. Тестування та безпека: автотести в SITL, failsafe</a><span></span></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "10", "title": "Урок 10. Підсумковий проєкт", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+
+</body>
+</html>

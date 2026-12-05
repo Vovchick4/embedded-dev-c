@@ -6,6 +6,7 @@
 <title>Урок 11. Обробка помилок та відлагодження · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html" aria-current="page"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html" aria-current="page"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 11</span> Обробка помилок та відлагодження</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson11" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/11_pomylky_i_vidlagodzhennya.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -46,7 +47,7 @@
 <h3 id="коди-повернення">Коди повернення</h3>
 <p>У C немає винятків (exceptions), як у C++, Java чи Python. Стандартний спосіб — функція
 <strong>повертає код</strong>, а результат передає через вказівник (урок 7):</p>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">ERR_OK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 <span class="w">    </span><span class="n">ERR_EMPTY</span><span class="p">,</span><span class="w">        </span><span class="c1">// порожній рядок</span>
 <span class="w">    </span><span class="n">ERR_NOT_NUMBER</span><span class="p">,</span><span class="w">   </span><span class="c1">// не число</span>
@@ -102,7 +103,7 @@
 <h3 id="errno-strerror-perror">errno, strerror, perror</h3>
 <p>Функції стандартної бібліотеки і Linux повідомляють <strong>причину</strong> помилки через глобальну змінну
 <code>errno</code> (з <code>&lt;errno.h&gt;</code>):</p>
-<div class="hl"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;errno.h&gt;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;errno.h&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
 
 <span class="kt">FILE</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fopen</span><span class="p">(</span><span class="s">"no_such_log.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">"r"</span><span class="p">);</span>
@@ -120,7 +121,7 @@
 <p>Важливо: <code>errno</code> встановлюється лише при помилці і <strong>не скидається</strong> при успіху. Тому для
 <code>strtol</code> спершу пишуть <code>errno = 0;</code>, потім викликають функцію і перевіряють <code>errno == ERANGE</code>.</p>
 <h3 id="assert-цього-не-може-бути">assert — "цього не може бути"</h3>
-<div class="hl"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;assert.h&gt;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;assert.h&gt;</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span>
 <span class="p">{</span>
@@ -130,7 +131,7 @@
 </code></pre></div>
 
 <p>Якщо умова хибна, програма <strong>негайно зупиняється</strong> з повідомленням:</p>
-<div class="hl"><pre><span></span><code>example: example.c:56: percent_from_mah: Assertion `capacity &gt; 0 &amp;&amp; "ємність має бути додатною"' failed.
+<div class="hl"><pre><span></span><code class="language-text">example: example.c:56: percent_from_mah: Assertion `capacity &gt; 0 &amp;&amp; "ємність має бути додатною"' failed.
 Aborted
 </code></pre></div>
 
@@ -141,7 +142,7 @@ Aborted
 (<code>assert(init_gps() == 0)</code> — у релізі GPS не ініціалізується!).</p>
 <h3 id="відлагодження-друком">Відлагодження друком</h3>
 <p>Найпростіший інструмент — надрукувати проміжні значення:</p>
-<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"i=%d sum=%f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">);</span><span class="w">   </span><span class="c1">// тимчасовий друк</span>
 <span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">cells</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
 <span class="p">}</span>
@@ -155,7 +156,7 @@ Aborted
 <p><strong>Відлагоджувач</strong> дозволяє зупинити програму в будь-якому місці, виконувати її по рядку і
 дивитися значення змінних — як сповільнена відеозйомка.</p>
 <p>Спершу збери з ключем <code>-g</code> (додає в програму інформацію про рядки коду) і без оптимізацій:</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-O0<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-O0<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
 gdb<span class="w"> </span>./example
 </code></pre></div>
 
@@ -227,7 +228,7 @@ gdb<span class="w"> </span>./example
 </tbody>
 </table>
 <p>Реальний сеанс на прикладі цього уроку (функція <code>average_cells_buggy</code> з навмисним багом):</p>
-<div class="hl"><pre><span></span><code>$ gdb -q ./example
+<div class="hl"><pre><span></span><code class="language-text">$ gdb -q ./example
 (gdb) break average_cells_buggy
 Breakpoint 1 at 0x142d: file example.c, line 62.
 (gdb) run --bug
@@ -333,7 +334,7 @@ F5 запускає відлагодження (розширення C/C++ ви�
 <p>Деякі баги не видно ні в друку, ні в gdb: вихід за межі масиву на 1 елемент часто "працює" —
 програма читає сусідню пам'ять і видає трохи неправильне число. <strong>Санітайзери</strong> — це режим
 компілятора, який додає в програму перевірки кожного звертання до пам'яті.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example_asan
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example_asan
 </code></pre></div>
 
 <ul>
@@ -344,11 +345,11 @@ F5 запускає відлагодження (розширення C/C++ ви�
 </ul>
 <p>Програма працює в 2–3 рази повільніше, тому санітайзери вмикають при розробці і тестах.</p>
 <p>Запустимо приклад з навмисною помилкою (<code>i &lt;= 4</code>):</p>
-<div class="hl"><pre><span></span><code>./example_asan<span class="w"> </span>--bug
+<div class="hl"><pre><span></span><code class="language-bash">./example_asan<span class="w"> </span>--bug
 </code></pre></div>
 
 <p>Реальний вивід (довгі шляхи скорочено до <code>...</code>, адреси у тебе будуть інші):</p>
-<div class="hl"><pre><span></span><code>example.c:66:21: runtime error: index 4 out of bounds for type 'double [4]'
+<div class="hl"><pre><span></span><code class="language-text">example.c:66:21: runtime error: index 4 out of bounds for type 'double [4]'
 example.c:66:21: runtime error: load of address 0x7f199d0000c0 with insufficient space for an object of type 'double'
 0x7f199d0000c0: note: pointer points here
  7a 14 10 40  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  00 00 00 00
@@ -396,12 +397,12 @@ SUMMARY: AddressSanitizer: stack-buffer-overflow .../example.c:66 in average_cel
 <p><code>valgrind</code> — окрема програма, яка запускає твою програму у "віртуальному процесорі" і стежить
 за кожним звертанням до пам'яті. Перезбирати не треба (лише <code>-g</code> для номерів рядків), але
 працює в 10–50 разів повільніше. Тільки Linux / WSL.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-g<span class="w"> </span>leak.c<span class="w"> </span>-o<span class="w"> </span>leak
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-g<span class="w"> </span>leak.c<span class="w"> </span>-o<span class="w"> </span>leak
 valgrind<span class="w"> </span>--leak-check<span class="o">=</span>full<span class="w"> </span>./leak
 </code></pre></div>
 
 <p>Фрагмент реального звіту для програми з уроку 10, яка тричі забула <code>free</code>:</p>
-<div class="hl"><pre><span></span><code>==13169== HEAP SUMMARY:
+<div class="hl"><pre><span></span><code class="language-text">==13169== HEAP SUMMARY:
 ==13169==     in use at exit: 1,200 bytes in 3 blocks
 ==13169==   total heap usage: 3 allocs, 0 frees, 1,200 bytes allocated
 ==13169==
@@ -422,12 +423,119 @@ valgrind<span class="w"> </span>--leak-check<span class="o">=</span>full<span cl
 <li><strong>Виправ і перевір</strong>: додай тест, який ловить саме цей баг (щоб він не повернувся).</li>
 </ol>
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson11
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson11
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 11. Обробка помилок: коди повернення, errno, assert; навмисний баг для gdb і ASan.</span>
+<span class="cm">   Збірка: gcc -std=c11 -Wall -Wextra -g example.c -o example &amp;&amp; ./example</span>
+<span class="cm">   З багом: ./example --bug */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;assert.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;errno.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cm">/* Коди помилок модуля: 0 = успіх, решта - конкретна причина */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ERR_OK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ERR_EMPTY</span><span class="p">,</span><span class="w">        </span><span class="cm">/* порожній рядок */</span>
+<span class="w">    </span><span class="n">ERR_NOT_NUMBER</span><span class="p">,</span><span class="w">   </span><span class="cm">/* не число або сміття після числа */</span>
+<span class="w">    </span><span class="n">ERR_RANGE</span><span class="w">         </span><span class="cm">/* число поза допустимими межами */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">ErrorCode</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="nf">error_text</span><span class="p">(</span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">code</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ERR_OK</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"OK"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ERR_EMPTY</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"порожній рядок"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ERR_NOT_NUMBER</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"не число"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">ERR_RANGE</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"поза межами"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"невідома помилка"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Розібрати висоту 0..10000 м. Результат - через вказівник, статус - через return. */</span>
+<span class="k">static</span><span class="w"> </span><span class="n">ErrorCode</span><span class="w"> </span><span class="nf">parse_altitude</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ERR_EMPTY</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="n">errno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                         </span><span class="cm">/* strtol повідомляє про переповнення через errno */</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strtol</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">end</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">end</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">*</span><span class="n">end</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ERR_NOT_NUMBER</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">errno</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ERANGE</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ERR_RANGE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ERR_OK</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* assert - для умов, які при правильному коді неможливі */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="s">"ємність має бути додатною"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">remaining</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Функція з НАВМИСНИМ багом: виходить за межі масиву */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">average_cells_buggy</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">cells</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">4.10</span><span class="p">,</span><span class="w"> </span><span class="mf">4.05</span><span class="p">,</span><span class="w"> </span><span class="mf">3.98</span><span class="p">,</span><span class="w"> </span><span class="mf">4.02</span><span class="p">};</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="cm">/* БАГ: має бути i &lt; 4 */</span>
+<span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">cells</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">strcmp</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="s">"--bug"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"Середня напруга: %.4f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">average_cells_buggy</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== Коди повернення ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">inputs</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"120"</span><span class="p">,</span><span class="w"> </span><span class="s">"12a"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"99999"</span><span class="p">,</span><span class="w"> </span><span class="s">"99999999999999999999"</span><span class="p">};</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">alt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">ErrorCode</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_altitude</span><span class="p">(</span><span class="n">inputs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="n">alt</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ERR_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\"</span><span class="s">%s</span><span class="se">\"</span><span class="s"> -&gt; %d м</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">inputs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">alt</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\"</span><span class="s">%s</span><span class="se">\"</span><span class="s"> -&gt; помилка %d: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">inputs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">err</span><span class="p">,</span><span class="w"> </span><span class="n">error_text</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== errno і perror ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">errno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strtol</span><span class="p">(</span><span class="s">"99999999999999999999"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"strtol: %ld, errno=%d (%s)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">big</span><span class="p">,</span><span class="w"> </span><span class="n">errno</span><span class="p">,</span><span class="w"> </span><span class="n">strerror</span><span class="p">(</span><span class="n">errno</span><span class="p">));</span>
+<span class="w">    </span><span class="kt">FILE</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fopen</span><span class="p">(</span><span class="s">"no_such_log.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">"r"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fflush</span><span class="p">(</span><span class="n">stdout</span><span class="p">);</span><span class="w">                </span><span class="cm">/* щоб рядки stdout і stderr не переплутались */</span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">"no_such_log.csv"</span><span class="p">);</span><span class="w">     </span><span class="cm">/* друкує в stderr текст помилки з errno */</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fclose</span><span class="p">(</span><span class="n">f</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== assert ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"1100 з 2200 мА·год = %d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">percent_from_mah</span><span class="p">(</span><span class="mi">1100</span><span class="p">,</span><span class="w"> </span><span class="mi">2200</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Готово</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
 </code></pre></div>
+</details>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>=== Коди повернення ===
+<div class="hl"><pre><span></span><code class="language-text">=== Коди повернення ===
 "120" -&gt; 120 м
 "12a" -&gt; помилка 2: не число
 "" -&gt; помилка 1: порожній рядок
@@ -502,7 +610,7 @@ no_such_log.csv: No such file or directory
 </section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
 <p>Файл: <code>code/lesson11/exercises.c</code>. Вправи 6 і 7 — <strong>пошук багів</strong>: код уже написаний, але
 працює неправильно. Знайди помилку друком або в <code>gdb</code>, виправ мінімальною зміною.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
@@ -595,6 +703,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "11", "title": "Урок 11. Обробка помилок та відлагодження", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/gdb-sim.js" defer></script>
 </body>
 </html>

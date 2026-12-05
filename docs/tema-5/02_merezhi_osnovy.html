@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 2. Мережі: основи · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 2</span> Мережі: основи</h1><p class="lesson-meta">Тема 5 · аудиторія 4 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson02" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/02_merezhi_osnovy.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>навіщо мережі шари: модель OSI і модель TCP/IP;</li>
+<li>з чого складається Ethernet-кадр, що таке MAC-адреса, IP-пакет і порт;</li>
+<li>чим TCP відрізняється від UDP: рукостискання, підтвердження, повторна передача;</li>
+<li>інкапсуляція: як дані «загортаються» в заголовки;</li>
+<li>шлях MAVLink-пакета від SITL до Mission Planner — байт за байтом.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>У <a href="../tema-4/02_ardupilot_sitl_gcs.html">темі 4</a> ти підключав Mission Planner до
+<code>127.0.0.1:5760</code>, а твоя програма на C — до <code>5762</code>. Коли «не підключається», Support Engineer має за хвилину
+відповісти: це проблема адреси, порту, транспорту (TCP/UDP) чи самого MAVLink? На борту
+companion-комп'ютер, камера і модем спілкуються через Ethernet і UDP, тож без розуміння шарів
+не розібратися ні з налаштуванням, ні з <code>tcpdump</code> (<a href="06_tcpdump_wireshark.html">урок 6</a>).</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="аналогія-посилка-в-багатоквартирний-будинок">Аналогія: посилка в багатоквартирний будинок</h3>
+<table>
+<thead>
+<tr>
+<th>Мережа</th>
+<th>Пошта</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>дані застосунку</strong> (MAVLink)</td>
+<td>лист</td>
+</tr>
+<tr>
+<td><strong>порт</strong> (5760)</td>
+<td>номер квартири: якій програмі віддати</td>
+</tr>
+<tr>
+<td><strong>IP-адреса</strong> (192.168.1.50)</td>
+<td>адреса будинку: місто, вулиця, номер</td>
+</tr>
+<tr>
+<td><strong>MAC-адреса</strong> (02:42:ac:11:00:0a)</td>
+<td>номер поштової скриньки на конкретному поверсі/під'їзді</td>
+</tr>
+<tr>
+<td><strong>маршрутизатор</strong></td>
+<td>сортувальний центр: дивиться на адресу будинку, вирішує, куди везти далі</td>
+</tr>
+<tr>
+<td><strong>комутатор</strong></td>
+<td>листоноша в під'їзді: розкладає по скриньках</td>
+</tr>
+</tbody>
+</table>
+<p>Лист кладуть у конверт з номером квартири, той — у пакунок з адресою будинку, той — у мішок
+для конкретної машини. На кожному етапі дивляться лише на «свій» конверт.</p>
+<h3 id="модель-osi-і-модель-tcpip">Модель OSI і модель TCP/IP</h3>
+<p><strong>OSI</strong> — навчальна модель із 7 шарів. На практиці працює спрощена <strong>TCP/IP</strong> (4 шари), але
+номери шарів OSI всі використовують у мові: «проблема на L2», «комутатор L3».</p>
+<div class="hl"><pre><span></span><code class="language-text">     OSI (7 шарів)                TCP/IP (4)        Приклади                 Адреса
+ 7  Прикладний (Application)  ┐
+ 6  Представлення             ├── Застосунок       MAVLink, HTTP, SSH, DNS    —
+ 5  Сеансовий                 ┘
+ 4  Транспортний (Transport) ──── Транспорт        TCP, UDP                   порт
+ 3  Мережевий (Network)      ──── Інтернет         IP, ICMP (ping)            IP-адреса
+ 2  Канальний (Data Link)    ┐
+ 1  Фізичний (Physical)      ┘─── Мережевий доступ Ethernet, Wi-Fi; кабель,   MAC
+                                                     радіо, UART-модем
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Шар</th>
+<th>Хто працює</th>
+<th>Що бачить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>кабель, радіо, трансивер</td>
+<td>біти, напруга</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>комутатор (switch), мережева карта</td>
+<td>кадри, MAC-адреси (<a href="04_komutaciya_vlan.html">урок 4</a>)</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>маршрутизатор (router)</td>
+<td>пакети, IP-адреси (<a href="03_ip_pidmerezhi.html">урок 3</a>, <a href="05_marshrutyzaciya.html">урок 5</a>)</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>ядро ОС (сокети)</td>
+<td>сегменти TCP / датаграми UDP, порти (<a href="07_sokety_c.html">урок 7</a>)</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>твоя програма</td>
+<td>MAVLink-повідомлення</td>
+</tr>
+</tbody>
+</table>
+<p>Діагностика йде знизу вгору: світиться лампочка порту (L1)? Є MAC у таблиці (L2)? Проходить
+<code>ping</code> (L3)? Відкритий порт (L4)? Програма отримує правильні повідомлення (L7)?</p>
+<h3 id="інкапсуляція">Інкапсуляція</h3><div class="widget" data-widget="t5-encapsulation"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Кожен шар додає свій <strong>заголовок</strong> (header) спереду. Приймач знімає їх у зворотному порядку.</p>
+<div class="hl"><pre><span></span><code class="language-text">                                         ┌──────────────────┐
+L7  MAVLink                              │  MAVLink  40 Б   │
+                              ┌──────────┼──────────────────┤
+L4  TCP-сегмент               │ TCP 32 Б │      дані        │
+                    ┌─────────┼──────────┴──────────────────┤
+L3  IP-пакет        │ IP 20 Б │          дані               │
+          ┌─────────┼─────────┴─────────────────────────────┤
+L2  кадр  │ Eth 14 Б│              дані                     │ (+FCS 4 Б)
+          └─────────┴───────────────────────────────────────┘
+          усього 106 Б, з них корисні дані — 40 (37%)
+</code></pre></div>
+
+<h3 id="ethernet-кадр-і-mac-адреса">Ethernet-кадр і MAC-адреса</h3>
+<div class="hl"><pre><span></span><code class="language-text">┌────────────┬────────────┬───────────┬──────────────────────┬───────┐
+│ MAC куди   │ MAC звідки │ EtherType │ дані (IP-пакет)      │  FCS  │
+│    6 Б     │    6 Б     │    2 Б    │ 46…1500 Б            │  4 Б  │
+└────────────┴────────────┴───────────┴──────────────────────┴───────┘
+</code></pre></div>
+
+<ul>
+<li><strong>MAC-адреса</strong> — 6 байтів, «прошита» в мережеву карту: <code>02:42:ac:11:00:0a</code>. Діє тільки
+  в межах одного сегмента мережі (до першого маршрутизатора).</li>
+<li><code>ff:ff:ff:ff:ff:ff</code> — <strong>broadcast</strong>: кадр для всіх у сегменті.</li>
+<li><strong>EtherType</strong> каже, що всередині: <code>0x0800</code> IPv4, <code>0x0806</code> ARP, <code>0x86DD</code> IPv6, <code>0x8100</code> VLAN-тег.</li>
+<li>Дані не коротші за 46 байтів (коротші доповнюються нулями — <em>padding</em>), не довші за 1500 (<strong>MTU</strong>).</li>
+<li><strong>FCS</strong> — CRC-32 кадру (так, той самий принцип CRC, що в <a href="../tema-2/10_bity.html">темі 2</a>). Мережева карта перевіряє і викидає зіпсовані кадри; <code>tcpdump</code> FCS зазвичай не показує.</li>
+</ul>
+<h3 id="ip-пакет">IP-пакет</h3>
+<p>Найважливіші поля заголовка IPv4 (20 байтів без опцій):</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Розмір</th>
+<th>Що означає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version / IHL</td>
+<td>1 Б</td>
+<td>версія (4) і довжина заголовка в 4-байтових словах (5 → 20 Б)</td>
+</tr>
+<tr>
+<td>Total Length</td>
+<td>2 Б</td>
+<td>довжина всього пакета з заголовком</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>1 Б</td>
+<td>«час життя»: кожен маршрутизатор зменшує на 1; 0 — пакет знищують (захист від петель)</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>1 Б</td>
+<td>що всередині: 1 ICMP, 6 TCP, 17 UDP</td>
+</tr>
+<tr>
+<td>Source / Destination</td>
+<td>4 + 4 Б</td>
+<td>IP відправника і отримувача</td>
+</tr>
+</tbody>
+</table>
+<p>Усі багатобайтові поля в мережі — <strong>big-endian</strong> («мережевий порядок байтів»): старший байт
+першим. На ПК і STM32 числа в пам'яті little-endian, тому при передачі їх перевертають
+(<code>htons</code>, <a href="07_sokety_c.html">урок 7</a>).</p>
+<h3 id="порти">Порти</h3>
+<p>IP-адреса довозить пакет до комп'ютера, <strong>порт</strong> (число 0–65535) — до конкретної програми.
+Пара «IP + порт» називається <strong>сокет-адреса</strong>: <code>127.0.0.1:5760</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Порт</th>
+<th>Хто</th>
+<th>Транспорт</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22</td>
+<td>SSH</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>53</td>
+<td>DNS</td>
+<td>UDP (і TCP)</td>
+</tr>
+<tr>
+<td>80 / 443</td>
+<td>HTTP / HTTPS</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>5760 / 5762</td>
+<td>ArduPilot SITL: SERIAL0 (наземна станція) / SERIAL1 (наша програма)</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>14550</td>
+<td>MAVLink до наземної станції (MAVProxy, companion, модеми з Wi-Fi)</td>
+<td>UDP</td>
+</tr>
+</tbody>
+</table>
+<p>Порти до 1024 — «привілейовані»: слухати їх може тільки root. Клієнт зазвичай отримує
+випадковий <strong>ефемерний</strong> порт від ОС (у нашому прикладі — 43774).</p>
+<h3 id="tcp-проти-udp">TCP проти UDP</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>З'єднання</td>
+<td>є: рукостискання перед даними</td>
+<td>немає: просто шлеш</td>
+</tr>
+<tr>
+<td>Доставка</td>
+<td>гарантована, по порядку; втрачене повторюється</td>
+<td>без гарантій: може загубитись, прийти двічі, не по порядку</td>
+</tr>
+<tr>
+<td>Межі повідомлень</td>
+<td><strong>немає</strong>: потік байтів, одне <code>send</code> може прийти двома шматками</td>
+<td>є: одна датаграма = одне повідомлення</td>
+</tr>
+<tr>
+<td>Заголовок</td>
+<td>20–60 Б</td>
+<td>8 Б</td>
+</tr>
+<tr>
+<td>Коли</td>
+<td>SITL 5760, SSH, HTTP, завантаження параметрів</td>
+<td>живий відеопотік, телеметрія 14550, DNS</td>
+</tr>
+<tr>
+<td>Аналогія</td>
+<td>телефонна розмова: «алло? — алло! — говорю»</td>
+<td>листівка: кинув у скриньку</td>
+</tr>
+</tbody>
+</table>
+<p>Для телеметрії часто краще UDP: якщо пакет висоти загубився, через 100 мс прийде свіжіший —
+чекати повтору старого немає сенсу. TCP на поганому радіоканалі може «зависати», бо чекає повтору.</p>
+<p><strong>Рукостискання TCP (3-way handshake)</strong> — справжній вивід <code>tcpdump</code> з <a href="06_tcpdump_wireshark.html">уроку 6</a>:</p>
+<div class="hl"><pre><span></span><code class="language-text">станція :43774                                  борт :5760
+     │ ── SYN  seq=180013617 ─────────────────────► │  «хочу з'єднатися»
+     │ ◄──────────── SYN+ACK ack=180013618 ──────── │  «згоден, підтверджую»
+     │ ── ACK ─────────────────────────────────────► │  «з'єднання є»
+     │ ── PSH,ACK 21 Б (HEARTBEAT) ────────────────► │  дані
+     │ ◄──────────────────────────── ACK ack=22 ─── │  «отримав байти до 21-го»
+</code></pre></div>
+
+<p><strong>Як TCP гарантує доставку:</strong> кожен байт має номер (<strong>seq</strong>), отримувач відповідає <strong>ack</strong> —
+номером наступного очікуваного байта. Нема підтвердження вчасно — відправник повторює
+(<strong>retransmission</strong>). Завершення: <strong>FIN</strong> (акуратно, з обох боків) або <strong>RST</strong> (обрив: «такого
+з'єднання немає / закрито аварійно»).</p>
+<h3 id="шлях-mavlink-пакета-від-sitl-до-mission-planner">Шлях MAVLink-пакета від SITL до Mission Planner</h3>
+<p>ArduPilot SITL працює в WSL, Mission Planner — у Windows (див. <a href="../tema-4/02_ardupilot_sitl_gcs.html">тема 4, урок 2</a>):</p>
+<div class="hl"><pre><span></span><code class="language-text"> WSL (Linux)                                                Windows
+┌──────────────────────────────┐                      ┌───────────────────────────┐
+│ arducopter (SITL)            │                      │ Mission Planner           │
+│  L7 GLOBAL_POSITION_INT 40 Б │                      │  L7 розбирає MAVLink,     │
+│        │ send() у сокет 5760 │                      │     малює дрон на карті   │
+│  L4 TCP: порт 5760 -&gt; 43774  │                      │  L4 TCP збирає потік      │
+│  L3 IP: 127.0.0.1-&gt;127.0.0.1 │  WSL2 пересилає      │  L3 IP 127.0.0.1          │
+│  L2 lo (MAC нулі)            │══ localhost порти ══►│  L2 loopback              │
+└──────────────────────────────┘                      └───────────────────────────┘
+</code></pre></div>
+
+<ol>
+<li>Автопілот формує повідомлення MAVLink 2 (<code>0xFD</code>, довжина, номер, sysid, msgid, дані, CRC).</li>
+<li>Пише байти в TCP-сокет. Ядро нарізає потік на сегменти, додає TCP-заголовок з портами.</li>
+<li>Додається IP-заголовок з адресами, потім Ethernet-заголовок (на <code>lo</code> MAC нульові).</li>
+<li>WSL2 автоматично пересилає localhost-порти у Windows, Mission Planner отримує потік байтів
+   і сам шукає в ньому <code>0xFD</code> — початок повідомлення (MAVLink сам вміє знаходити межі, бо TCP їх не зберігає).</li>
+</ol>
+<p>На справжньому дроні замість TCP часто <strong>UART → радіомодем SiK → радіо → USB-UART на ПК</strong>: там
+немає ні IP, ні портів, MAVLink іде прямо поверх L1/L2. Сам протокол той самий — у цьому й сила
+шарів: L7 не знає, що під ним.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p><code>example.c</code> розбирає <strong>справжній</strong> кадр, знятий <code>tcpdump</code> (борт шле наземній станції
+GLOBAL_POSITION_INT), по шарах:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson02
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="c1">// Урок 2. Розбираємо справжній кадр по шарах: Ethernet -&gt; IP -&gt; TCP -&gt; MAVLink.</span>
+<span class="c1">// Кадр знято tcpdump-ом на інтерфейсі lo: "борт" (порт 5760, як SITL) шле наземній станції</span>
+<span class="c1">// повідомлення GLOBAL_POSITION_INT. На lo MAC-адреси нульові — це нормально.</span>
+<span class="c1">// Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x08</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x45</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5C</span><span class="p">,</span><span class="w"> </span><span class="mh">0x04</span><span class="p">,</span><span class="w"> </span><span class="mh">0xA5</span><span class="p">,</span><span class="w"> </span><span class="mh">0x40</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x40</span><span class="p">,</span><span class="w"> </span><span class="mh">0x06</span><span class="p">,</span><span class="w"> </span><span class="mh">0x37</span><span class="p">,</span><span class="w"> </span><span class="mh">0xF5</span><span class="p">,</span><span class="w"> </span><span class="mh">0x7F</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x7F</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x16</span><span class="p">,</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0xAA</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFE</span><span class="p">,</span><span class="w"> </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x13</span><span class="p">,</span><span class="w"> </span><span class="mh">0x7C</span><span class="p">,</span><span class="w"> </span><span class="mh">0xA0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0A</span><span class="p">,</span><span class="w"> </span><span class="mh">0xBA</span><span class="p">,</span><span class="w"> </span><span class="mh">0xCA</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x18</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x40</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFE</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x08</span><span class="p">,</span><span class="w"> </span><span class="mh">0x0A</span><span class="p">,</span><span class="w"> </span><span class="mh">0xF0</span><span class="p">,</span><span class="w"> </span><span class="mh">0xE3</span><span class="p">,</span><span class="w"> </span><span class="mh">0x26</span><span class="p">,</span><span class="w"> </span><span class="mh">0xE0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x3E</span><span class="p">,</span><span class="w"> </span><span class="mh">0xF0</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x4F</span><span class="p">,</span><span class="w"> </span><span class="mh">0xE2</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFD</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1C</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x02</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x21</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0xA6</span><span class="p">,</span><span class="w"> </span><span class="mh">0x18</span><span class="p">,</span><span class="w"> </span><span class="mh">0xBC</span><span class="p">,</span><span class="w"> </span><span class="mh">0x37</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x08</span><span class="p">,</span><span class="w"> </span><span class="mh">0x13</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1E</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50</span><span class="p">,</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x31</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x71</span><span class="p">,</span><span class="w"> </span><span class="mh">0x02</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x10</span><span class="p">,</span><span class="w"> </span><span class="mh">0x27</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span>
+<span class="w">    </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x28</span><span class="p">,</span><span class="w"> </span><span class="mh">0x23</span><span class="p">,</span><span class="w"> </span><span class="mh">0x19</span><span class="p">,</span><span class="w"> </span><span class="mh">0x2F</span><span class="p">,</span>
+<span class="p">};</span>
+<span class="cp">#define FRAME_SIZE sizeof(FRAME)</span>
+
+<span class="c1">// У мережі числа йдуть big-endian: старший байт першим ("мережевий порядок байтів").</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="nf">be16</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">pos</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="kt">unsigned</span><span class="p">)</span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">print_mac</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">pos</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%02x:%02x:%02x:%02x:%02x:%02x"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="p">]);</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">print_ip</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">pos</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%u.%u.%u.%u"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">]);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Кадр: %zu байтів</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">FRAME_SIZE</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Шар 2: Ethernet — 14 байтів</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"[Ethernet] 14 Б</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  куди (dst MAC):   "</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_mac</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">  звідки (src MAC): "</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_mac</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">  EtherType:        0x%04X (0x0800 = IPv4)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">be16</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">));</span>
+
+<span class="w">    </span><span class="c1">// Шар 3: IPv4 — довжина заголовка в полі IHL (у 4-байтових словах)</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">ip_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">14</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">ip_start</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">ip_header_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">FRAME</span><span class="p">[</span><span class="n">ip_start</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x0Fu</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"[IPv4] %u Б</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">ip_header_len</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  версія %u, загальна довжина %u, TTL %u, протокол %u (6 = TCP, 17 = UDP)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">version</span><span class="p">,</span>
+<span class="w">           </span><span class="n">be16</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">9</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  "</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_ip</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">12</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">" -&gt; "</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_ip</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Шар 4: TCP — довжина заголовка у старших 4 бітах байта 12</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">tcp_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ip_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ip_header_len</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">tcp_header_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">FRAME</span><span class="p">[</span><span class="n">tcp_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">12</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4u</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">tcp_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">13</span><span class="p">];</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"[TCP] %u Б (20 + 12 опцій)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">tcp_header_len</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  порт %u -&gt; порт %u, прапорці:%s%s%s%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">be16</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="n">tcp_start</span><span class="p">),</span><span class="w"> </span><span class="n">be16</span><span class="p">(</span><span class="n">FRAME</span><span class="p">,</span><span class="w"> </span><span class="n">tcp_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span>
+<span class="w">           </span><span class="p">(</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x02</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" SYN"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x10</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" ACK"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x08</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" PSH"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">,</span>
+<span class="w">           </span><span class="p">(</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x01</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" FIN"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Шар 7: дані застосунку — MAVLink 2</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">data_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tcp_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tcp_header_len</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">data_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FRAME_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">data_start</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">msgid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">7</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">9</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"[MAVLink] %zu Б</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">data_len</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  старт 0x%02X (MAVLink 2), довжина корисних даних %u, sysid %u, msgid %u (GLOBAL_POSITION_INT)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="p">],</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">FRAME</span><span class="p">[</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="p">],</span><span class="w"> </span><span class="n">msgid</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">headers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FRAME_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">data_len</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Заголовки: %zu байтів, корисні дані: %zu байтів (%zu%% кадру)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">headers</span><span class="p">,</span><span class="w"> </span><span class="n">data_len</span><span class="p">,</span>
+<span class="w">           </span><span class="n">data_len</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">FRAME_SIZE</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Той самий пакет по UDP: %zu Б замість %zu Б</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">data_len</span><span class="p">,</span><span class="w"> </span><span class="n">FRAME_SIZE</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Кадр: 106 байтів
+
+[Ethernet] 14 Б
+  куди (dst MAC):   00:00:00:00:00:00
+  звідки (src MAC): 00:00:00:00:00:00
+  EtherType:        0x0800 (0x0800 = IPv4)
+[IPv4] 20 Б
+  версія 4, загальна довжина 92, TTL 64, протокол 6 (6 = TCP, 17 = UDP)
+  127.0.0.1 -&gt; 127.0.0.1
+[TCP] 32 Б (20 + 12 опцій)
+  порт 5760 -&gt; порт 43774, прапорці: ACK PSH
+[MAVLink] 40 Б
+  старт 0xFD (MAVLink 2), довжина корисних даних 28, sysid 1, msgid 33 (GLOBAL_POSITION_INT)
+
+Заголовки: 66 байтів, корисні дані: 40 байтів (37% кадру)
+Той самий пакет по UDP: 82 Б замість 106 Б
+</code></pre></div>
+
+<p>TCP-заголовок тут 32 байти: Linux додає 12 байтів опцій (часові мітки). MAVLink: 10 байтів
+заголовка + 28 даних + 2 CRC = 40.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Плутати IP-адресу і порт</td>
+<td>«Підключаюсь до 5760» — куди?</td>
+<td>завжди пара: <code>127.0.0.1:5760</code></td>
+</tr>
+<tr>
+<td>Чекати від TCP меж повідомлень</td>
+<td><code>recv</code> повернув пів пакета або два разом</td>
+<td>шукай початок пакета (<code>0xFD</code>, <code>0xAA 0x55</code>), збирай потік у буфер</td>
+</tr>
+<tr>
+<td>Підключати UDP-клієнт до TCP-порту</td>
+<td>тиша, з'єднання немає</td>
+<td>перевір транспорт: SITL 5760 — TCP, 14550 — UDP</td>
+</tr>
+<tr>
+<td>Думати, що MAC діє «в інтернеті»</td>
+<td>шукати MAC віддаленого сервера</td>
+<td>MAC — тільки в межах свого сегмента, далі — IP</td>
+</tr>
+<tr>
+<td>Записувати числа в пакет як є (little-endian)</td>
+<td>приймач на іншій стороні бачить «дивні» числа</td>
+<td>мережевий порядок: <code>htons</code> / <code>htonl</code></td>
+</tr>
+<tr>
+<td><code>ping</code> працює — значить, програма працює</td>
+<td>порт закритий або програма не слухає</td>
+<td><code>ping</code> — тільки L3; перевір порт: <code>ss -tlnp</code> (<a href="03_ip_pidmerezhi.html">урок 3</a>)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson02/exercises.c</code>. Розбираємо справжній TCP-кадр і короткий UDP-кадр з padding.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>mac_to_string</code> — 6 байтів у вигляді <code>02:42:ac:11:00:0a</code> (<code>snprintf</code> з <code>%02x</code>)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>is_broadcast_mac</code> — чи це <code>ff:ff:ff:ff:ff:ff</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ether_type_name</code> — <code>0x0800</code> → <code>"IPv4"</code> тощо</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>parse_ipv4</code> — версія, довжина заголовка, TTL, протокол, адреси (у структуру через вказівник)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>frame_size</code> — розмір кадру для TCP/UDP з урахуванням мінімуму 60 байтів</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>extract_payload</code> — знайти дані застосунку крізь усі заголовки (зміщення і довжина), відкинути padding</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>На якому шарі працює комутатор, а на якому маршрутизатор? Які адреси вони читають?
+ <br />
+<details><summary>Відповідь</summary>Комутатор — L2, читає MAC-адреси. Маршрутизатор — L3, читає IP-адреси.</details></p>
+</li>
+<li>
+<p>Чому відеопотік з камери дрона зазвичай шлють по UDP, а не TCP?
+ <br />
+<details><summary>Відповідь</summary>Застарілий кадр не потрібен: краще пропустити його й показати свіжий. TCP затримав би весь потік, чекаючи повтору втраченого шматка.</details></p>
+</li>
+<li>
+<p>Що таке інкапсуляція?
+ <br />
+<details><summary>Відповідь</summary>Кожен шар додає свій заголовок до даних шару вище: MAVLink → TCP-сегмент → IP-пакет → Ethernet-кадр. Приймач знімає заголовки у зворотному порядку.</details></p>
+</li>
+<li>
+<p>Що означають SYN, SYN+ACK, ACK на початку TCP-з'єднання?
+ <br />
+<details><summary>Відповідь</summary>Трикрокове рукостискання: клієнт просить з'єднання, сервер погоджується і підтверджує, клієнт підтверджує. Після цього обидві сторони знають початкові номери seq і можна слати дані.</details></p>
+</li>
+<li>
+<p>Пакет пройшов через 3 маршрутизатори. Яким буде TTL, якщо відправник поставив 64?
+ <br />
+<details><summary>Відповідь</summary>61: кожен маршрутизатор зменшує TTL на 1.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Шари: L2 Ethernet (MAC), L3 IP (адреси), L4 TCP/UDP (порти), L7 застосунок (MAVLink).</li>
+<li>Інкапсуляція: дані загортаються в заголовки; на 40 байтів MAVLink — 66 байтів заголовків TCP/IP/Ethernet.</li>
+<li>TCP — з'єднання, гарантія і порядок, але потік без меж повідомлень; UDP — швидко, просто, без гарантій.</li>
+<li>Числа в заголовках — big-endian (мережевий порядок).</li>
+<li>SITL → Mission Planner: MAVLink у TCP 5760 через <code>127.0.0.1</code>; по радіо той самий MAVLink іде без IP.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="01_linux_pohlybleno.html">← Урок 1. Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</a><a class="next" href="03_ip_pidmerezhi.html">Урок 3. IP-адреси і підмережі →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "02", "title": "Урок 2. Мережі: основи", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-encapsulation.js" defer></script>
+</body>
+</html>

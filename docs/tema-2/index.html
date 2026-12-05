@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 2. Алгоритми, структури даних і математика · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_shvydkist_o_notaciya.html"><span class="nav-num">1</span><span class="nav-name">Швидкість алгоритму: рахуємо кроки (O-нотація)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_masyvy_poshuk.html"><span class="nav-num">2</span><span class="nav-name">Масиви: пошук, сума, мінімум і максимум</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_sortuvannya_binarnyi_poshuk.html"><span class="nav-num">3</span><span class="nav-name">Сортування та бінарний пошук</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_stek_cherga_kilcevyi_bufer.html"><span class="nav-num">4</span><span class="nav-name">Стек, черга, кільцевий буфер</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_slovnyky_hesh.html"><span class="nav-num">5</span><span class="nav-name">Словники і хеш-таблиці</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_grafy_bfs.html"><span class="nav-num">6</span><span class="nav-name">Карта як граф, пошук шляху в обхід перешкод (BFS)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_filtraciya_syhnaliv.html"><span class="nav-num">7</span><span class="nav-name">Фільтрація сигналів датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_koordynaty.html"><span class="nav-num">8</span><span class="nav-name">Вектори та координатні системи, широта і довгота</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_vidstan_shvydkist.html"><span class="nav-num">9</span><span class="nav-name">Відстань між точками, швидкість, траєкторія</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_bity.html"><span class="nav-num">10</span><span class="nav-name">Робота з бітами та типи фіксованого розміру</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <h1>Тема 2. Алгоритми, структури даних і математика</h1><div class="topic-progress"></div><h2 id="uroky-interaktyv">Уроки</h2><ol class="lesson-cards"><li data-lesson="01"><a href="01_shvydkist_o_notaciya.html"><span class="card-num">1</span><span class="card-name">Швидкість алгоритму: рахуємо кроки (O-нотація)</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_masyvy_poshuk.html"><span class="card-num">2</span><span class="card-name">Масиви: пошук, сума, мінімум і максимум</span><span class="card-hours">аудиторія 3 год · самостійно 5 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_sortuvannya_binarnyi_poshuk.html"><span class="card-num">3</span><span class="card-name">Сортування та бінарний пошук</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_stek_cherga_kilcevyi_bufer.html"><span class="card-num">4</span><span class="card-name">Стек, черга, кільцевий буфер</span><span class="card-hours">аудиторія 5 год · самостійно 7 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_slovnyky_hesh.html"><span class="card-num">5</span><span class="card-name">Словники і хеш-таблиці</span><span class="card-hours">аудиторія 3 год · самостійно 5 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_grafy_bfs.html"><span class="card-num">6</span><span class="card-name">Карта як граф, пошук шляху в обхід перешкод (BFS)</span><span class="card-hours">аудиторія 5 год · самостійно 8 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_filtraciya_syhnaliv.html"><span class="card-num">7</span><span class="card-name">Фільтрація сигналів датчиків</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_koordynaty.html"><span class="card-num">8</span><span class="card-name">Вектори та координатні системи, широта і довгота</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_vidstan_shvydkist.html"><span class="card-num">9</span><span class="card-name">Відстань між точками, швидкість, траєкторія</span><span class="card-hours">аудиторія 3 год · самостійно 5 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_bity.html"><span class="card-num">10</span><span class="card-name">Робота з бітами та типи фіксованого розміру</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li></ol><p>У темі 1 ти навчився писати програми на C. Тепер навчимося писати їх <strong>правильно для заліза</strong>: швидко, без зайвої пам'яті і з потрібною математикою. Це рівно той набір, який щодня використовує embedded-розробник у дронобудуванні, без академічної теорії.</p>
+<p>Що буде в темі:</p>
+<ul>
+<li>як оцінити, чи встигне код у цикл керування мікроконтролера (O-нотація), і як виміряти час;</li>
+<li>пошук, сортування (<code>qsort</code>, <code>bsearch</code>, вказівники на функції) і структури даних — від масиву до кільцевого буфера без <code>malloc</code>;</li>
+<li>власна хеш-таблиця для параметрів автопілота;</li>
+<li>пошук шляху на карті в обхід заборонених зон (BFS) — основа підсумкового проєкту курсу;</li>
+<li>фільтри для «шумних» датчиків;</li>
+<li>координати, GPS, відстані, курс і швидкість;</li>
+<li>біти, прапорці, пакування телеметрії в байти з контрольною сумою.</li>
+</ul>
+<p>Усі приклади — про дрони, датчики, телеметрію і навігацію. Уся пам'ять у структурах цієї теми — фіксованого розміру: так пишуть прошивки, і цей код без змін переїде на мікроконтролер у темі 3.</p>
+<h2 id="уроки">Уроки</h2>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Урок</th>
+<th>Аудиторія</th>
+<th>Самостійно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="01_shvydkist_o_notaciya.html">Швидкість алгоритму: рахуємо кроки (O-нотація)</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="02_masyvy_poshuk.html">Масиви: пошук, сума, мінімум і максимум</a></td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="03_sortuvannya_binarnyi_poshuk.html">Сортування та бінарний пошук</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="04_stek_cherga_kilcevyi_bufer.html">Стек, черга, кільцевий буфер</a></td>
+<td>5</td>
+<td>7</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="05_slovnyky_hesh.html">Словники і хеш-таблиці</a></td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="06_grafy_bfs.html">Карта як граф, пошук шляху в обхід перешкод (BFS)</a></td>
+<td>5</td>
+<td>8</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="07_filtraciya_syhnaliv.html">Фільтрація сигналів датчиків</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="08_koordynaty.html">Вектори та координатні системи, широта і довгота</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="09_vidstan_shvydkist.html">Відстань між точками, швидкість, траєкторія</a></td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="10_bity.html">Робота з бітами та типи фіксованого розміру</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Разом</strong></td>
+<td><strong>36</strong></td>
+<td><strong>54</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="що-потрібно">Що потрібно</h2>
+<ul>
+<li>Пройдена <a href="../tema-1/index.html">тема 1</a>: змінні, цикли, функції, масиви і рядки <code>char[]</code>, <code>struct</code> і модулі <code>.h/.c</code>, вказівники, <code>malloc</code>/<code>free</code>, Make/CMake.</li>
+<li>Компілятор C у терміналі: на Windows — у WSL Ubuntu, на macOS і Linux — системний <code>gcc</code> (на macOS це clang, команди ті самі).</li>
+<li>Жодних додаткових бібліотек: лише стандартна бібліотека C (<code>stdio.h</code>, <code>stdlib.h</code>, <code>string.h</code>, <code>stdint.h</code>, <code>stdbool.h</code>, <code>math.h</code>) і <code>clock_gettime</code> з POSIX в уроці 1.</li>
+</ul>
+<h2 id="структура-папки">Структура папки</h2>
+<div class="hl"><pre><span></span><code class="language-text">tema-2-algorytmy/
+├── README.md                    цей файл
+├── 01_shvydkist_o_notaciya.md   ...  10_bity.md   уроки
+└── code/
+    ├── lesson01/
+    │   ├── example.c            приклад з уроку
+    │   └── exercises.c          вправи з автоперевіркою
+    ├── lesson02/
+    └── ...
+</code></pre></div>
+
+<h2 id="як-працювати-з-уроком">Як працювати з уроком</h2>
+<ol>
+<li>Прочитай урок до розділу «Запусти приклад».</li>
+<li>Збери й запусти приклад, порівняй вивід з блоком «Що маєш побачити»:</li>
+</ol>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-2-algorytmy/code/lesson04
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div>
+
+<ol start="3">
+<li>Поекспериментуй: зміни дані в <code>example.c</code>, передбач результат, перевір.</li>
+<li>Пройди «Типові помилки» і «Перевір себе».</li>
+</ol>
+<p>Ключ <code>-lm</code> підключає математичну бібліотеку (<code>sqrt</code>, <code>cos</code>, <code>atan2</code>). Він потрібен в уроках 7–9, але не заважає й в інших — пиши його завжди, у кінці команди.</p>
+<h2 id="як-працювати-з-вправами">Як працювати з вправами</h2>
+<p>Кожен <code>exercises.c</code> містить 5–6 вправ (функцій з позначкою <code>/* TODO */</code>) і автоперевірку в <code>main()</code>. Файл одразу компілюється і запускається — просто показує, що ще не зроблено:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-2-algorytmy/code/lesson02
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">[FAIL] 1: середнє 12.6/12.4/12.2 = 12.4
+[FAIL] 1: порожній масив -&gt; 0
+[FAIL] 1: один елемент
+...
+Ще є над чим попрацювати: 19
+</code></pre></div>
+
+<p>Порядок роботи:</p>
+<ol>
+<li>Прочитай коментар над функцією — там умова і підказки.</li>
+<li>Видали заглушку (рядки <code>(void)x;</code> і <code>return ...;</code> під <code>/* TODO */</code>) і напиши свій код.</li>
+<li>Збери й запусти знову. Мета — усі рядки <code>[OK]</code> і повідомлення <code>Усе зроблено!</code>. Програма тоді завершується з кодом 0 (<code>echo $?</code> покаже <code>0</code>), інакше — з кодом 1.</li>
+<li>Збирай <strong>з <code>-Wall -Wextra</code></strong> і виправляй кожне попередження: у прошивці попередження часто означає справжню помилку.</li>
+</ol>
+<p>Деякі <code>[OK]</code> можуть з'явитися ще до того, як ти щось написав: заглушка випадково дає правильну відповідь для крайнього випадку. Це нормально — дивись на всі перевірки вправи разом.</p>
+<p>Складність вправ: ★ — розминка за матеріалом уроку, ★★ — треба подумати і врахувати крайні випадки, ★★★ — об'єднує кілька ідей уроку.</p>
+<p>Перевірки навмисно ловлять типові помилки: порожній масив (<code>NULL, 0</code>), межі діапазонів, нулі, від'ємні числа, переповнення буфера. Якщо <code>[FAIL]</code> — читай назву перевірки: вона підказує, який випадок не врахований.</p>
+<p>Порада: якщо програма падає або поводиться дивно, збери її з перевіркою пам'яті — вона одразу покаже вихід за межі масиву:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-g<span class="w"> </span>-fsanitize<span class="o">=</span>address,undefined<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<h2 id="звязок-з-іншими-темами">Зв'язок з іншими темами</h2>
+<ul>
+<li>Кільцевий буфер і буфер UART (урок 4) та фільтри (урок 7) переїдуть на мікроконтролер у темі 3: прийом UART, обробка BMP280 і MPU-6050.</li>
+<li>Біти, маски і регістри (урок 10) — основа роботи з периферією STM32 у темі 3.</li>
+<li>Хеш-таблиця параметрів (урок 5), координати, відстані, курс (уроки 8–9) і пакети з CRC (урок 10) знадобляться в темі 4: MAVLink, параметри, телеметрія, маршрути і геозони.</li>
+<li>BFS на сітці з <code>Cell{row, col}</code> (урок 6) разом з переведенням клітинок у GPS (урок 8) — серце підсумкового проєкту «автономна місія в обхід заборонених зон».</li>
+</ul>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-2", "id": "index", "title": "Тема 2. Алгоритми, структури даних і математика", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+
+</body>
+</html>

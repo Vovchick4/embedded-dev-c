@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 4. Комутація і VLAN (Switching) · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html" aria-current="page"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 4</span> Комутація і VLAN (Switching)</h1><p class="lesson-meta">Тема 5 · аудиторія 4 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson04" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/04_komutaciya_vlan.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>як працює комутатор: MAC-таблиця, навчання, розсилка (flooding);</li>
+<li>домен широкомовлення і домен колізій;</li>
+<li>VLAN 802.1Q: тег у кадрі, access- і trunk-порти; навіщо STP;</li>
+<li>як читати конфігурацію комутатора (Cisco-подібний CLI);</li>
+<li>лабораторна: «мережа дрона» в Linux з network namespaces, veth і bridge.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>На борту великого дрона і на наземному пункті стоїть маленький Ethernet-комутатор: до нього
+підключені польотний контролер, companion, камера, радіомодем. Відео з камери — це десятки
+мегабіт, і якщо воно в тому ж широкомовному домені, що й керування, будь-яка «буря» broadcast-кадрів
+б'є по телеметрії. VLAN розділяє одну фізичну мережу на кілька логічних. Вимога роботодавця
+<strong>Switching</strong> — саме про це: налаштувати порти, VLAN, знайти петлю.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="хаб-і-комутатор">Хаб і комутатор</h3>
+<p><strong>Хаб</strong> (concentrator, зараз майже не трапляється) — «дурний» повторювач: кадр з одного порту копіює
+на всі інші. <strong>Комутатор</strong> (switch) — розумний: дивиться на MAC-адресу отримувача і шле кадр <strong>тільки</strong>
+в потрібний порт. Аналогія: хаб — гучномовець у під'їзді, комутатор — листоноша, що знає, хто
+в якій квартирі.</p>
+<h3 id="mac-таблиця-як-комутатор-вчиться">MAC-таблиця: як комутатор вчиться</h3>
+<p>Комутатор нічого не знає наперед. Для кожного кадру:</p>
+<ol>
+<li><strong>Навчання:</strong> запам'ятовує «MAC відправника живе за портом, звідки прийшов кадр».</li>
+<li><strong>Пересилання:</strong> шукає MAC отримувача в таблиці.
+   - знайшов → шле тільки в той порт (якщо це той самий порт, звідки прийшов, — відкидає);
+   - не знайшов або це broadcast <code>ff:ff:ff:ff:ff:ff</code> → <strong>flooding</strong>: шле у всі порти, крім вхідного.</li>
+<li><strong>Старіння:</strong> запис забувається, якщо пристрій мовчить (типово 300 с) — пристрій могли переключити.</li>
+</ol>
+<div class="hl"><pre><span></span><code class="language-text">         ┌─────────────── комутатор ───────────────┐
+         │  MAC-таблиця:                            │
+         │   02:..:01 → порт 1                      │
+         │   02:..:02 → порт 2                      │
+         │  порт 1    порт 2    порт 3    порт 4    │
+         └────┬─────────┬─────────┬─────────┬───────┘
+              │         │         │         │
+          станція   польотний   камера   відео-
+           (GCS)    контролер            приймач
+</code></pre></div>
+
+<h3 id="домен-широкомовлення-і-домен-колізій">Домен широкомовлення і домен колізій</h3>
+<ul>
+<li><strong>Домен широкомовлення</strong> (broadcast domain) — усі пристрої, які отримають broadcast-кадр (ARP,
+  DHCP). Комутатор його <strong>не</strong> розділяє: усі його порти — один домен. Розділяють VLAN і маршрутизатор.</li>
+<li><strong>Домен колізій</strong> — пристрої, чиї передачі можуть зіткнутися. У хабі — усі; у комутаторі кожен
+  порт окремий, а в повному дуплексі (сучасний Ethernet) колізій немає взагалі. Якщо в статистиці
+  порту ростуть <em>collisions</em> — найімовірніше, розбіжність дуплексу (один бік half, інший full).</li>
+</ul>
+<h3 id="vlan-8021q">VLAN 802.1Q</h3><div class="widget" data-widget="t5-switch-vlan"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>VLAN</strong> (Virtual LAN) — логічна мережа всередині комутатора. Порти різних VLAN поводяться так,
+ніби це різні комутатори: кадр з VLAN 10 ніколи не потрапить у порт VLAN 20 (тільки через
+маршрутизатор, L3).</p>
+<p>Коли кадри кількох VLAN ідуть <strong>одним кабелем</strong> між комутаторами, у кожен вставляється 4-байтовий
+<strong>тег 802.1Q</strong> після MAC-адрес:</p>
+<div class="hl"><pre><span></span><code class="language-text">без тегу:  │ MAC куди 6 │ MAC звідки 6 │ EtherType 2 │ дані ...
+з тегом:   │ MAC куди 6 │ MAC звідки 6 │ 0x8100 │ TCI │ EtherType 2 │ дані ...
+                                        TPID 2 Б  2 Б
+TCI (16 біт):  PCP 3 біти (пріоритет 0..7) │ DEI 1 біт │ VID 12 біт (номер VLAN 1..4094)
+</code></pre></div>
+
+<p>Номер VLAN — 12 біт, але 0 і 4095 зарезервовані, тож корисних — 1…4094. PCP дає пріоритет:
+телеметрію можна позначити вищим пріоритетом, ніж відео.</p>
+<table>
+<thead>
+<tr>
+<th>Тип порту</th>
+<th>Що проходить</th>
+<th>Тег на виході</th>
+<th>Куди підключають</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>access</strong></td>
+<td>один VLAN</td>
+<td>без тегу (пристрій нічого не знає про VLAN)</td>
+<td>кінцевий пристрій: камера, ПК</td>
+</tr>
+<tr>
+<td><strong>trunk</strong></td>
+<td>кілька VLAN (список allowed)</td>
+<td>з тегом; <strong>native VLAN</strong> — без тегу</td>
+<td>інший комутатор, роутер, сервер з VLAN-інтерфейсами</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stp-навіщо">STP: навіщо</h3>
+<p>Якщо двома кабелями з'єднати два комутатори (або випадково замкнути порт сам на себе), broadcast
+почне ходити по колу без кінця: TTL на L2 немає. Це <strong>broadcast storm</strong> — мережа «лягає» за секунди.
+<strong>STP</strong> (Spanning Tree Protocol, швидша версія — RSTP) знаходить петлі й <strong>блокує</strong> зайві порти,
+залишаючи дерево без кілець; якщо основний кабель обірвався — розблоковує запасний. Ознака
+проблеми з петлею: світлодіоди всіх портів блимають безперервно, <code>ping</code> втрачає пакети.</p>
+<h3 id="читаємо-конфігурацію-комутатора">Читаємо конфігурацію комутатора</h3>
+<p>Більшість керованих комутаторів мають CLI, схожий на Cisco IOS. Зараз тільки <strong>читаємо</strong>:</p>
+<div class="hl"><pre><span></span><code class="language-text">vlan 10
+ name CONTROL                          ! VLAN керування
+vlan 20
+ name VIDEO                            ! VLAN відео
+!
+interface GigabitEthernet0/1
+ description GCS-laptop
+ switchport mode access                ! access-порт
+ switchport access vlan 10             ! у VLAN 10
+!
+interface GigabitEthernet0/3
+ description camera
+ switchport mode access
+ switchport access vlan 20
+!
+interface GigabitEthernet0/24
+ description uplink-to-radio-modem
+ switchport mode trunk                 ! trunk: кілька VLAN одним кабелем
+ switchport trunk allowed vlan 10,20   ! пропускати тільки 10 і 20
+ switchport trunk native vlan 99       ! кадри без тегу — це VLAN 99
+!
+spanning-tree mode rapid-pvst          ! RSTP окремо для кожного VLAN
+</code></pre></div>
+
+<p>Команди перегляду: <code>show vlan brief</code> (які порти в яких VLAN), <code>show mac address-table</code>
+(MAC-таблиця), <code>show interfaces status</code>, <code>show spanning-tree</code>. <code>!</code> — коментар.</p>
+<h3 id="комутатор-у-linux-bridge">Комутатор у Linux: bridge</h3>
+<p>Linux сам уміє бути комутатором: <strong>bridge</strong> — програмний комутатор у ядрі. Для лабораторної
+ще два інструменти:</p>
+<ul>
+<li><strong>network namespace</strong> (netns) — окрема «копія» мережі в ядрі: свої інтерфейси, адреси, маршрути.
+  Для мережі це ніби окремий комп'ютер, хоча процеси ті самі.</li>
+<li><strong>veth</strong> — пара віртуальних інтерфейсів, з'єднаних «кабелем»: що ввійшло в один кінець, вийшло з іншого.</li>
+</ul>
+<div class="hl"><pre><span></span><code class="language-text"> ns gcs            ns sw (комутатор)                    ns fc
+┌────────┐       ┌───────────────────────────┐        ┌────────┐
+│ eth0   ├───────┤veth-gcs   br0    veth-fc  ├────────┤ eth0   │
+│10.10.0.1│      │           │               │        │10.10.0.2│
+└────────┘       │        veth-cam           │        └────────┘
+                 └───────────┬───────────────┘
+                         ┌───┴────┐ ns cam
+                         │ eth0   │ 10.10.0.3
+                         └────────┘
+</code></pre></div>
+
+<p>Основні команди (усі з <code>sudo</code>; скрипт <code>lab_switch.sh</code> робить це за тебе):</p>
+<div class="hl"><pre><span></span><code class="language-bash">ip<span class="w"> </span>netns<span class="w"> </span>add<span class="w"> </span>sw<span class="w">                                   </span><span class="c1"># створити namespace</span>
+ip<span class="w"> </span>-n<span class="w"> </span>sw<span class="w"> </span>link<span class="w"> </span>add<span class="w"> </span>br0<span class="w"> </span><span class="nb">type</span><span class="w"> </span>bridge<span class="w">                 </span><span class="c1"># bridge усередині sw</span>
+ip<span class="w"> </span>link<span class="w"> </span>add<span class="w"> </span>veth-gcs<span class="w"> </span><span class="nb">type</span><span class="w"> </span>veth<span class="w"> </span>peer<span class="w"> </span>name<span class="w"> </span>eth0<span class="w"> </span>netns<span class="w"> </span>gcs<span class="w">   </span><span class="c1"># кабель: один кінець одразу в gcs</span>
+ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>veth-gcs<span class="w"> </span>netns<span class="w"> </span>sw<span class="w">                     </span><span class="c1"># другий кінець — у комутатор</span>
+ip<span class="w"> </span>-n<span class="w"> </span>sw<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>veth-gcs<span class="w"> </span>master<span class="w"> </span>br0<span class="w">             </span><span class="c1"># «встромити» в bridge</span>
+ip<span class="w"> </span>-n<span class="w"> </span>gcs<span class="w"> </span>addr<span class="w"> </span>add<span class="w"> </span><span class="m">10</span>.10.0.1/24<span class="w"> </span>dev<span class="w"> </span>eth0<span class="w">          </span><span class="c1"># адреса вузла</span>
+ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span><span class="m">10</span>.10.0.2<span class="w">                  </span><span class="c1"># виконати команду всередині gcs</span>
+ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sw<span class="w"> </span>bridge<span class="w"> </span>fdb<span class="w"> </span>show<span class="w">                  </span><span class="c1"># MAC-таблиця bridge</span>
+</code></pre></div>
+
+<p>VLAN на bridge (аналог access-портів):</p>
+<div class="hl"><pre><span></span><code class="language-bash">ip<span class="w"> </span>-n<span class="w"> </span>sw<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>br0<span class="w"> </span><span class="nb">type</span><span class="w"> </span>bridge<span class="w"> </span>vlan_filtering<span class="w"> </span><span class="m">1</span>
+ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sw<span class="w"> </span>bridge<span class="w"> </span>vlan<span class="w"> </span>del<span class="w"> </span>dev<span class="w"> </span>veth-gcs<span class="w"> </span>vid<span class="w"> </span><span class="m">1</span><span class="w">              </span><span class="c1"># прибрати VLAN 1 за замовчуванням</span>
+ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sw<span class="w"> </span>bridge<span class="w"> </span>vlan<span class="w"> </span>add<span class="w"> </span>dev<span class="w"> </span>veth-gcs<span class="w"> </span>vid<span class="w"> </span><span class="m">10</span><span class="w"> </span>pvid<span class="w"> </span>untagged<span class="w">   </span><span class="c1"># access VLAN 10</span>
+ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sw<span class="w"> </span>bridge<span class="w"> </span>vlan<span class="w"> </span>show
+</code></pre></div>
+
+<p>Trunk-інтерфейс з тегом на кінцевому вузлі (для довідки): <code>ip link add link eth0 name eth0.10 type vlan id 10</code>.</p>
+<p><strong>Платформи.</strong> Потрібен Linux-ядро: <strong>Linux</strong> або <strong>WSL2</strong> (з <code>sudo</code>). На <strong>macOS</strong> network namespaces
+немає — роби лабораторну в Linux-віртуалці (UTM, Multipass, VirtualBox з Ubuntu) або розбери її
+за виводом у цьому уроці (теорію й вправи на C можна робити на macOS як завжди). Деякі ядра
+(частина WSL-збірок, контейнери) не мають VLAN-фільтрації на bridge — тоді є крок <code>vlan-alt</code>.</p>
+<p><strong>Безпека:</strong> лабораторна живе тільки у своїх namespaces і не чіпає твій Wi-Fi/Ethernet. Не виконуй
+ці команди без <code>-n</code>/<code>netns exec</code> на робочому комп'ютері чи сервері.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<h3 id="1-модель-комутатора-на-c">1. Модель комутатора на C</h3>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson04
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="c1">// Урок 4. Комутатор, що вчиться: MAC-таблиця і VLAN.</span>
+<span class="c1">// Порти 1, 2 — VLAN 10 (керування: станція, польотний контролер),</span>
+<span class="c1">// порти 3, 4 — VLAN 20 (відео: камера, відеоприймач).</span>
+<span class="c1">// Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cp">#define MAX_PORTS 8</span>
+<span class="cp">#define MAX_ENTRIES 32</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">BROADCAST</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ff:ff:ff:ff:ff:ff"</span><span class="p">;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">vlan</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">mac</span><span class="p">[</span><span class="mi">18</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">MacEntry</span><span class="p">;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">port_vlan</span><span class="p">[</span><span class="n">MAX_PORTS</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span><span class="w">  </span><span class="c1">// VLAN кожного порту; 0 — порт не використовується</span>
+<span class="w">    </span><span class="n">MacEntry</span><span class="w"> </span><span class="n">table</span><span class="p">[</span><span class="n">MAX_ENTRIES</span><span class="p">];</span><span class="w">   </span><span class="c1">// вивчені адреси: (VLAN, MAC) -&gt; порт</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">entries</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Switch</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">switch_init</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">sw</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">switch_add_port</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">vlan</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">port_vlan</span><span class="p">[</span><span class="n">port</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vlan</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Знайти запис (vlan, mac) у таблиці; немає — NULL.</span>
+<span class="k">static</span><span class="w"> </span><span class="n">MacEntry</span><span class="w"> </span><span class="o">*</span><span class="nf">switch_find</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">vlan</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">mac</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">entries</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">vlan</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">strcmp</span><span class="p">(</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">mac</span><span class="p">,</span><span class="w"> </span><span class="n">mac</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Кадр прийшов на in_port. Записує в out порти, куди його відправити; повертає їх кількість.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">switch_receive</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">in_port</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">MAX_PORTS</span><span class="p">])</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">port_vlan</span><span class="p">[</span><span class="n">in_port</span><span class="p">];</span>
+
+<span class="w">    </span><span class="n">MacEntry</span><span class="w"> </span><span class="o">*</span><span class="n">learned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">switch_find</span><span class="p">(</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="n">vlan</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">);</span><span class="w">  </span><span class="c1">// 1. вчимося: src живе за портом in_port</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">learned</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">entries</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">MAX_ENTRIES</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">learned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">entries</span><span class="o">++</span><span class="p">];</span>
+<span class="w">        </span><span class="n">learned</span><span class="o">-&gt;</span><span class="n">vlan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vlan</span><span class="p">;</span>
+<span class="w">        </span><span class="n">snprintf</span><span class="p">(</span><span class="n">learned</span><span class="o">-&gt;</span><span class="n">mac</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">learned</span><span class="o">-&gt;</span><span class="n">mac</span><span class="p">),</span><span class="w"> </span><span class="s">"%s"</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">learned</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">learned</span><span class="o">-&gt;</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in_port</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">MacEntry</span><span class="w"> </span><span class="o">*</span><span class="n">known</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">switch_find</span><span class="p">(</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="n">vlan</span><span class="p">,</span><span class="w"> </span><span class="n">dst</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="n">BROADCAST</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">known</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// 2. адресат відомий — тільки туди</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">known</span><span class="o">-&gt;</span><span class="n">port</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">in_port</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">  </span><span class="c1">// адресат за тим самим портом — кадр не потрібен</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">known</span><span class="o">-&gt;</span><span class="n">port</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">  </span><span class="c1">// 3. невідомий або broadcast — усім портам ЦЬОГО VLAN, крім вхідного</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">MAX_PORTS</span><span class="p">;</span><span class="w"> </span><span class="n">port</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">port</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">in_port</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">port_vlan</span><span class="p">[</span><span class="n">port</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">vlan</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">out</span><span class="p">[</span><span class="n">count</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">port</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">compare_entries</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MacEntry</span><span class="w"> </span><span class="o">*</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MacEntry</span><span class="w"> </span><span class="o">*</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="o">-&gt;</span><span class="n">vlan</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">y</span><span class="o">-&gt;</span><span class="n">vlan</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="o">-&gt;</span><span class="n">vlan</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">y</span><span class="o">-&gt;</span><span class="n">vlan</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">strcmp</span><span class="p">(</span><span class="n">x</span><span class="o">-&gt;</span><span class="n">mac</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="o">-&gt;</span><span class="n">mac</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">switch_print_table</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">qsort</span><span class="p">(</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="p">)</span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">entries</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">MacEntry</span><span class="p">),</span><span class="w"> </span><span class="n">compare_entries</span><span class="p">);</span><span class="w">  </span><span class="c1">// за VLAN, потім за MAC</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"MAC-таблиця:</span><span class="se">\n</span><span class="s">  VLAN  MAC                 порт</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">entries</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"  %d    %s   %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">vlan</span><span class="p">,</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">mac</span><span class="p">,</span><span class="w"> </span><span class="n">sw</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">port</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">send_frame</span><span class="p">(</span><span class="n">Switch</span><span class="w"> </span><span class="o">*</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">what</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">in_port</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">MAX_PORTS</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">switch_receive</span><span class="p">(</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="n">in_port</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s (порт %d) -&gt; "</span><span class="p">,</span><span class="w"> </span><span class="n">what</span><span class="p">,</span><span class="w"> </span><span class="n">in_port</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"нікуди"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s%d"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">GCS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"02:00:00:00:00:01"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">FC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"02:00:00:00:00:02"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">CAM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"02:00:00:00:00:03"</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">VRX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"02:00:00:00:00:04"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">Switch</span><span class="w"> </span><span class="n">sw</span><span class="p">;</span>
+<span class="w">    </span><span class="n">switch_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_add_port</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_add_port</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_add_port</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_add_port</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_add_port</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w">  </span><span class="c1">// вільний порт у VLAN 10</span>
+
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"станція -&gt; контролер (перший кадр)"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">GCS</span><span class="p">,</span><span class="w"> </span><span class="n">FC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"контролер -&gt; станція (відповідь)  "</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">FC</span><span class="p">,</span><span class="w"> </span><span class="n">GCS</span><span class="p">);</span>
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"станція -&gt; контролер (знову)      "</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">GCS</span><span class="p">,</span><span class="w"> </span><span class="n">FC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"камера -&gt; broadcast (ARP)         "</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">CAM</span><span class="p">,</span><span class="w"> </span><span class="n">BROADCAST</span><span class="p">);</span>
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"відеоприймач -&gt; камера            "</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">VRX</span><span class="p">,</span><span class="w"> </span><span class="n">CAM</span><span class="p">);</span>
+<span class="w">    </span><span class="n">send_frame</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">,</span><span class="w"> </span><span class="s">"станція -&gt; камера (інший VLAN!)   "</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">GCS</span><span class="p">,</span><span class="w"> </span><span class="n">CAM</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">switch_print_table</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sw</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">станція -&gt; контролер (перший кадр) (порт 1) -&gt; 2, 5
+контролер -&gt; станція (відповідь)   (порт 2) -&gt; 1
+станція -&gt; контролер (знову)       (порт 1) -&gt; 2
+камера -&gt; broadcast (ARP)          (порт 3) -&gt; 4
+відеоприймач -&gt; камера             (порт 4) -&gt; 3
+станція -&gt; камера (інший VLAN!)    (порт 1) -&gt; 2, 5
+
+MAC-таблиця:
+  VLAN  MAC                 порт
+  10    02:00:00:00:00:01   1
+  10    02:00:00:00:00:02   2
+  20    02:00:00:00:00:03   3
+  20    02:00:00:00:00:04   4
+</code></pre></div>
+
+<p>Перший кадр розсилається (контролер ще невідомий), після відповіді — іде точно в порт 2.
+Broadcast камери не виходить за VLAN 20. Станція не дістає камеру: у VLAN 10 її MAC невідомий,
+і кадр ніколи не потрапить у порти VLAN 20.</p>
+<h3 id="2-лабораторна-в-linux-wsl">2. Лабораторна в Linux / WSL</h3>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>./lab_switch.sh<span class="w"> </span>up
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">10</span>.10.0.2
+sudo<span class="w"> </span>./lab_switch.sh<span class="w"> </span>status
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (MAC-адреси й номери інтерфейсів у тебе інші):</p>
+<div class="hl"><pre><span></span><code class="language-text">Готово: gcs 10.10.0.1, fc 10.10.0.2, cam 10.10.0.3 — усі в br0
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+64 bytes from 10.10.0.2: icmp_seq=1 ttl=64 time=0.055 ms
+64 bytes from 10.10.0.2: icmp_seq=2 ttl=64 time=0.058 ms
+...
+== порти комутатора
+11: veth-gcs@br0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 master br0 state forwarding priority 32 cost 2
+12: veth-fc@br0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 master br0 state forwarding priority 32 cost 2
+13: veth-cam@br0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 master br0 state forwarding priority 32 cost 2
+== MAC-таблиця (вивчені адреси)
+9a:be:a6:38:85:78 dev veth-gcs master br0
+26:c4:1d:50:d7:bf dev veth-fc master br0
+e2:8f:ca:0e:a5:42 dev veth-cam master br0
+</code></pre></div>
+
+<p><code>state forwarding</code> — порт пересилає кадри (це стан з автомата STP; у Linux bridge сам STP
+за замовчуванням вимкнений, вмикається <code>ip link set br0 type bridge stp_state 1</code>). Подивись, як комутатор вчиться: у другому
+терміналі запусти <code>sudo ip netns exec fc tcpdump -n -e -i eth0</code>, у першому —
+<code>sudo ip netns exec gcs ip neigh flush all</code> і <code>sudo ip netns exec gcs ping -c 1 10.10.0.2</code>:</p>
+<div class="hl"><pre><span></span><code class="language-text">6e:a2:2d:7e:ed:8b &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.10.0.2 tell 10.10.0.1, length 28
+7a:8d:6f:31:72:06 &gt; 6e:a2:2d:7e:ed:8b, ethertype ARP (0x0806), length 42: Reply 10.10.0.2 is-at 7a:8d:6f:31:72:06, length 28
+6e:a2:2d:7e:ed:8b &gt; 7a:8d:6f:31:72:06, ethertype IPv4 (0x0800), length 98: 10.10.0.1 &gt; 10.10.0.2: ICMP echo request, id 966, seq 1, length 64
+7a:8d:6f:31:72:06 &gt; 6e:a2:2d:7e:ed:8b, ethertype IPv4 (0x0800), length 98: 10.10.0.2 &gt; 10.10.0.1: ICMP echo reply, id 966, seq 1, length 64
+</code></pre></div>
+
+<p>Тепер розділи камеру в інший VLAN:</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>./lab_switch.sh<span class="w"> </span>vlan<span class="w">          </span><span class="c1"># якщо ядро не вміє — скрипт підкаже vlan-alt</span>
+sudo<span class="w"> </span>./lab_switch.sh<span class="w"> </span>vlan-alt<span class="w">      </span><span class="c1"># тільки якщо попередня команда не спрацювала</span>
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span>-W<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>.10.0.3
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">10</span>.10.0.2
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> до камери — <code>100% packet loss</code>, до контролера — як і раніше <code>0% packet loss</code>:</p>
+<div class="hl"><pre><span></span><code class="language-text">--- 10.10.0.3 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1013ms
+</code></pre></div>
+
+<p>Варіант <code>vlan-alt</code> робить те саме іншим способом: переносить порт камери в окремий bridge <code>br20</code>
+(два окремі комутатори = два домени широкомовлення — саме те, що дає VLAN). Наприкінці прибери все:</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>./lab_switch.sh<span class="w"> </span>down
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Порти пристроїв у різних VLAN, «а адреси з однієї мережі»</td>
+<td><code>ping</code> не проходить, ARP без відповіді</td>
+<td><code>show vlan brief</code> / <code>bridge vlan show</code>: обидва порти в одному VLAN</td>
+</tr>
+<tr>
+<td>VLAN не дозволений на trunk (<code>allowed vlan</code>)</td>
+<td>з одного комутатора працює, через uplink — ні</td>
+<td>додай VLAN у список allowed з обох боків</td>
+</tr>
+<tr>
+<td>Різний native VLAN на двох кінцях trunk</td>
+<td>кадри без тегу «перескакують» між VLAN</td>
+<td>однаковий native VLAN, краще невикористовуваний (99)</td>
+</tr>
+<tr>
+<td>Другий кабель між комутаторами без STP</td>
+<td>broadcast storm, мережа лягає</td>
+<td>STP/RSTP увімкнений; петлі прибрати</td>
+</tr>
+<tr>
+<td>Забули <code>ip link set ... up</code> на veth або bridge</td>
+<td><code>ping</code> мовчить, інтерфейс <code>DOWN</code> у <code>ip -br link</code></td>
+<td>підняти обидва кінці і bridge</td>
+</tr>
+<tr>
+<td>Лабораторна команда без <code>netns exec</code></td>
+<td>змінив адреси свого справжнього інтерфейсу</td>
+<td>завжди <code>ip -n &lt;ns&gt;</code> / <code>ip netns exec &lt;ns&gt;</code>; якщо зламав — перезавантаж WSL/ПК</td>
+</tr>
+<tr>
+<td>Чекати, що VLAN захищає «як фаєрвол»</td>
+<td>пристрій з доступом до trunk бачить усі VLAN</td>
+<td>VLAN — розділення, а не захист; фізичний доступ контролюй окремо</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<h3 id="код-exercisesc">Код (exercises.c)</h3>
+<p>Файл: <code>code/lesson04/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>mac_table_learn</code> / <code>mac_table_lookup</code> — MAC-таблиця (масив у структурі)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>forward</code> — рішення комутатора: розсилка, точна доставка, відкидання</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>parse_vlan_tag</code> — дістати VID і PCP з тегу 802.1Q</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>add_vlan_tag</code> — вставити тег (новий кадр у вихідний буфер) із перевіркою меж</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>strip_vlan_tag</code> — прибрати тег</td>
+<td>★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>egress</code> — вихід кадру з access- і trunk-порту з native VLAN</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<h3 id="лабораторна-linux-wsl">Лабораторна (Linux / WSL)</h3>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Пройди лабораторну з розділу «Запусти приклад»; збережи виводи в <code>lab04.txt</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Додай четвертий вузол <code>vrx</code> (відеоприймач, 10.10.0.4) у VLAN 20 і перевір, що він пінгує камеру, але не станцію</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Зніми <code>tcpdump -e</code> на <code>veth-cam</code> у namespace <code>sw</code> під час <code>ping</code> від gcs до fc: чи бачить камера ці кадри? А ARP-запити до розділення VLAN? Поясни</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Що робить комутатор з кадром, MAC отримувача якого немає в таблиці?
+ <br />
+<details><summary>Відповідь</summary>Розсилає (flooding) у всі порти того ж VLAN, крім вхідного. Коли отримувач відповість, комутатор вивчить його порт.</details></p>
+</li>
+<li>
+<p>Чим access-порт відрізняється від trunk?
+ <br />
+<details><summary>Відповідь</summary>Access належить одному VLAN і віддає кадри без тегу — для кінцевих пристроїв. Trunk переносить кілька VLAN одним кабелем, позначаючи кадри тегом 802.1Q (крім native VLAN).</details></p>
+</li>
+<li>
+<p>Скільки VLAN можна створити за 802.1Q і чому?
+ <br />
+<details><summary>Відповідь</summary>4094: VID займає 12 біт (0–4095), значення 0 і 4095 зарезервовані.</details></p>
+</li>
+<li>
+<p>Навіщо STP, якщо без нього «все працює»?
+ <br />
+<details><summary>Відповідь</summary>Без нього будь-яка петля (зайвий кабель) викликає broadcast storm: кадри ходять по колу без кінця, бо на L2 немає TTL. STP блокує зайві шляхи і вмикає їх при обриві основного.</details></p>
+</li>
+<li>
+<p>Пристрої в одному комутаторі, але в різних VLAN. Як їм поспілкуватися?
+ <br />
+<details><summary>Відповідь</summary>Тільки через маршрутизатор (L3): у кожного VLAN своя підмережа і шлюз (наступний урок).</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Комутатор вчиться MAC → порт з адрес відправників; невідоме і broadcast розсилає у свій VLAN.</li>
+<li>Один комутатор = один домен широкомовлення; VLAN ділить його на кілька.</li>
+<li>Тег 802.1Q: <code>0x8100</code> + PCP (3 біти) + DEI + VID (12 біт); access — без тегу, trunk — з тегами.</li>
+<li>STP прибирає петлі, без нього — broadcast storm.</li>
+<li>Linux: <code>bridge</code> + <code>veth</code> + <code>netns</code> — повноцінна лабораторія комутації на одному ПК.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="03_ip_pidmerezhi.html">← Урок 3. IP-адреси і підмережі</a><a class="next" href="05_marshrutyzaciya.html">Урок 5. Маршрутизація (Routing) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "04", "title": "Урок 4. Комутація і VLAN (Switching)", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-switch-vlan.js" defer></script>
+</body>
+</html>

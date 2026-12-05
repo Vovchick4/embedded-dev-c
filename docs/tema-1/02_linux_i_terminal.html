@@ -6,6 +6,7 @@
 <title>Урок 2. Linux і термінал · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 2</span> Linux і термінал</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson02" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/02_linux_i_terminal.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -42,7 +43,7 @@ Git — працюють з терміналу. Бортовий комп'юте
 <p>Аналогія: графічний інтерфейс — як меню в кафе з картинками, термінал — як розмова з
 кухарем напряму. Довше вчитися, але можна замовити що завгодно і набагато швидше.</p>
 <p>Команда складається з імені, ключів (опцій) і аргументів:</p>
-<div class="hl"><pre><span></span><code>ls   -l   /home
+<div class="hl"><pre><span></span><code class="language-text">ls   -l   /home
  |    |     |
  |    |     +-- аргумент: з чим працювати
  |    +-------- ключ: як саме (тут: детально)
@@ -55,13 +56,13 @@ Git — працюють з терміналу. Бортовий комп'юте
 <code>git</code> (<a href="12_git.html">урок 12</a>) і редактор коду VS Code.</p>
 <p><strong>Windows (через WSL).</strong> WSL (Windows Subsystem for Linux) — справжній Linux усередині Windows.
 Відкрий PowerShell <strong>від імені адміністратора</strong> і виконай:</p>
-<div class="hl"><pre><span></span><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span>
+<div class="hl"><pre><span></span><code class="language-powershell"><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span>
 </code></pre></div>
 
 <p>Перезавантаж комп'ютер. Після перезавантаження відкриється вікно Ubuntu: придумай ім'я
 користувача (латиницею, малими літерами) і пароль. Пароль під час введення не відображається
 — це нормально. Далі в терміналі Ubuntu:</p>
-<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>apt<span class="w"> </span>update
 sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>build-essential<span class="w"> </span>clang<span class="w"> </span>gdb<span class="w"> </span>cmake<span class="w"> </span>git<span class="w"> </span>valgrind
 </code></pre></div>
 
@@ -103,18 +104,18 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 <p><strong>Linux (Ubuntu / Debian).</strong> Ті самі дві команди <code>apt</code>, що й для WSL.</p>
 <p><strong>macOS.</strong> Відкрий програму "Термінал" і встанови інструменти розробника Apple (там є
 компілятор <code>clang</code>, який також відгукується на ім'я <code>gcc</code>, <code>make</code> і відлагоджувач <code>lldb</code>):</p>
-<div class="hl"><pre><span></span><code>xcode-select<span class="w"> </span>--install
+<div class="hl"><pre><span></span><code class="language-bash">xcode-select<span class="w"> </span>--install
 </code></pre></div>
 
 <p>Потім встанови менеджер пакетів Homebrew (команда з сайту brew.sh) і через нього решту:</p>
-<div class="hl"><pre><span></span><code>/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="k">)</span><span class="s2">"</span>
+<div class="hl"><pre><span></span><code class="language-bash">/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="k">)</span><span class="s2">"</span>
 brew<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>git
 </code></pre></div>
 
 <p>На macOS замість <code>gdb</code> використовуємо <code>lldb</code> (таблиця відповідностей — в уроці 11), а <code>valgrind</code>
 не працює — його заміняють санітайзери.</p>
 <p><strong>Перевір, що все встановилось</strong> (на будь-якій системі):</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>--version
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>--version
 clang<span class="w"> </span>--version
 make<span class="w"> </span>--version
 cmake<span class="w"> </span>--version
@@ -151,7 +152,7 @@ git<span class="w"> </span>--version
 <h3 id="файлова-система-і-шляхи">Файлова система і шляхи</h3>
 <p>У Linux усі файли лежать в одному дереві, що починається з кореня <code>/</code> (у Windows є окремі
 диски <code>C:</code>, <code>D:</code>, у Linux — ні).</p>
-<div class="hl"><pre><span></span><code>/                      корінь
+<div class="hl"><pre><span></span><code class="language-text">/                      корінь
 ├── home/
 │   └── oleh/          твоя домашня папка, скорочено ~
 │       ├── embedded-dev-c/
@@ -265,7 +266,7 @@ git<span class="w"> </span>--version
 <p>Коли ти пишеш <code>grep ERROR flight.log</code>, програма <code>grep</code> (до речі, написана на C) отримує два
 аргументи: <code>ERROR</code> і <code>flight.log</code>. Твої програми теж можуть їх отримувати — через параметри
 функції <code>main</code>:</p>
-<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span>
 </code></pre></div>
 
 <ul>
@@ -305,7 +306,7 @@ git<span class="w"> </span>--version
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
 <p>Спершу отримай файли курсу (якщо ще ні — викладач дасть посилання; про <code>git clone</code> детально в
 <a href="12_git.html">уроці 12</a>):</p>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>~
 git<span class="w"> </span>clone<span class="w"> </span>&lt;посилання-на-репозиторій-курсу&gt;<span class="w"> </span>embedded-dev-c
 <span class="nb">cd</span><span class="w"> </span>embedded-dev-c/tema-1-c/code/lesson02
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example
@@ -313,7 +314,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </code></pre></div>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>Програма запущена як: ./example
+<div class="hl"><pre><span></span><code class="language-text">Програма запущена як: ./example
 Кількість аргументів: 2
   аргумент 1: telemetry.csv
   аргумент 2: --verbose
@@ -322,12 +323,12 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </code></pre></div>
 
 <p>Тепер запусти без аргументів і подивись код повернення (<code>$?</code> — код останньої команди):</p>
-<div class="hl"><pre><span></span><code>./example
+<div class="hl"><pre><span></span><code class="language-bash">./example
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
 </code></pre></div>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>Програма запущена як: ./example
+<div class="hl"><pre><span></span><code class="language-text">Програма запущена як: ./example
 Кількість аргументів: 0
 Підказка: спробуй ./example telemetry.csv --verbose
 1
@@ -499,7 +500,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </tr>
 </tbody>
 </table>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
 </section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
@@ -545,6 +546,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "02", "title": "Урок 2. Linux і термінал", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/terminal-sim.js" defer></script>
 </body>
 </html>

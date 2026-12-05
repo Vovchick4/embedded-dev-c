@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 9. Тестування та безпека: автотести в SITL, failsafe · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html" aria-current="page"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 9</span> Тестування та безпека: автотести в SITL, failsafe</h1><p class="lesson-meta">Тема 4 · аудиторія 3 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson09" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/09_testuvannya_bezpeka.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Pre-arm checks: що перевіряє автопілот перед увімкненням моторів.</li>
+<li>Failsafe-и ArduPilot: батарея, втрата GCS, втрата пульта, EKF, геозона.</li>
+<li>Автоматичний тест на C у SITL: сценарій → перевірка кінцевого стану → код виходу 0/1.</li>
+<li>Як «розрядити батарею» і «вимкнути GPS» у симуляторі параметрами <code>SIM_*</code>.</li>
+<li>Журнали польоту (<code>.bin</code>) і HIL на реальному дроні — лише на стенді без пропелерів.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>У MilTech і взагалі в авіації код, який «працює в мене», нікого не цікавить. Цікавить: як ти
+<strong>довів</strong>, що він працює, і що станеться, коли щось піде не так. Автоматичні тести в SITL
+запускаються після кожної зміни коду (CI, тема 5) — і ловлять помилки до того, як дрон підніметься
+в повітря. Failsafe-и — відповідь на питання «а якщо зник зв'язок / сіла батарея / зник GPS?».
+Це і є Test Automation з вимог партнера, тільки засобами C.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="pre-arm-checks">Pre-arm checks</h3>
+<p>Перед ARM автопілот перевіряє десятки умов (<code>ARMING_CHECK = 1</code> — усі). Якщо щось не так, ARM
+відхилено (COMMAND_ACK з <code>FAILED</code>/<code>DENIED</code>), а в STATUSTEXT — причина:</p>
+<table>
+<thead>
+<tr>
+<th>Повідомлення (приклад)</th>
+<th>Що не так</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreArm: Need 3D Fix</code></td>
+<td>GPS ще не має фіксу</td>
+</tr>
+<tr>
+<td><code>PreArm: EKF3 waiting for GPS config data</code></td>
+<td>EKF ще не готовий (перші 30–60 с)</td>
+</tr>
+<tr>
+<td><code>PreArm: Compass not calibrated</code></td>
+<td>не відкалібровано компас (справжній дрон)</td>
+</tr>
+<tr>
+<td><code>PreArm: RC not calibrated</code></td>
+<td>не відкалібровано пульт</td>
+</tr>
+<tr>
+<td><code>PreArm: Battery below minimum arming voltage</code></td>
+<td>батарея розряджена</td>
+</tr>
+<tr>
+<td><code>PreArm: Fence: vehicle outside fence</code></td>
+<td>дрон за межею геозони</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ніколи не вимикай <code>ARMING_CHECK</code>, щоб «швидше злетіти».</strong> Кожна перевірка колись урятувала дрон.
+У програмі це видно як відмову ARM — тому ARM із повторами (урок 5), а <code>drone.c</code> друкує STATUSTEXT.</p>
+<h3 id="failsafe-и-ardupilot">Failsafe-и ArduPilot</h3><div class="widget" data-widget="t4-failsafe-sim"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Failsafe</strong> — автоматична реакція на небезпечну ситуацію. Працює на борту, без участі GCS і програм.</p>
+<table>
+<thead>
+<tr>
+<th>Що сталося</th>
+<th>Параметри</th>
+<th>Типова дія</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Низький заряд</td>
+<td><code>BATT_LOW_VOLT</code>, <code>BATT_LOW_MAH</code>, <code>BATT_LOW_TIMER</code>, <code>BATT_FS_LOW_ACT</code></td>
+<td>2 — RTL</td>
+</tr>
+<tr>
+<td>Критичний заряд</td>
+<td><code>BATT_CRT_VOLT</code>, <code>BATT_CRT_MAH</code>, <code>BATT_FS_CRT_ACT</code></td>
+<td>1 — LAND</td>
+</tr>
+<tr>
+<td>Втрата зв'язку з GCS</td>
+<td><code>FS_GCS_ENABLE</code>, <code>FS_GCS_TIMEOUT</code> (с)</td>
+<td>1 — RTL</td>
+</tr>
+<tr>
+<td>Втрата сигналу пульта</td>
+<td><code>FS_THR_ENABLE</code>, <code>FS_THR_VALUE</code> (мкс)</td>
+<td>1 — RTL</td>
+</tr>
+<tr>
+<td>EKF «не впевнений» у позиції (наприклад, зник GPS)</td>
+<td><code>FS_EKF_ACTION</code>, <code>FS_EKF_THRESH</code></td>
+<td>1 — LAND</td>
+</tr>
+<tr>
+<td>Порушення геозони</td>
+<td><code>FENCE_ACTION</code></td>
+<td>1 — RTL або LAND</td>
+</tr>
+</tbody>
+</table>
+<p>Логіка: <strong>якщо можна безпечно повернутися — RTL; якщо ні — LAND на місці.</strong>
+Без GPS RTL неможливий (дрон не знає, де дім), тому EKF failsafe — LAND.</p>
+<p>Нюанс GCS failsafe: ArduPilot стежить за HEARTBEAT від наземної станції з sysid <code>SYSID_MYGCS</code>
+(за замовчуванням 255 — Mission Planner). Наша програма має sysid 245, тому сама вона цей failsafe
+«не тримає». Якщо на справжньому дроні наземна станція — твоя програма, налаштуй це явно.</p>
+<h3 id="автоматичний-тест-у-sitl">Автоматичний тест у SITL</h3>
+<p>Тест — програма, яка:
+1. <strong>готує</strong> стан (підключитися, дочекатися EKF, налаштувати параметри);
+2. <strong>виконує сценарій</strong> (зліт → точка → RTL);
+3. <strong>перевіряє результат</strong> (сів не далі 5 м від дому, мотори вимкнено);
+4. <strong>повертає код виходу</strong>: <code>0</code> — пройдено, <code>1</code> — ні.</p>
+<p>Код виходу дозволяє запускати тест зі скриптів, CTest і CI:</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson09_sitl_test<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"МОЖНА ЗЛИВАТИ"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"ЗЛАМАНО"</span>
+ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span>-R<span class="w"> </span>sitl<span class="w">            </span><span class="c1"># той самий тест, зареєстрований у CMakeLists.txt</span>
+</code></pre></div>
+
+<p>Головне з <code>code/src/lesson09_sitl_test.c</code> — звіт як масив кроків:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">Step</span><span class="p">;</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Step</span><span class="w"> </span><span class="n">steps</span><span class="p">[</span><span class="n">MAX_STEPS</span><span class="p">];</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">Report</span><span class="p">;</span>
+
+<span class="cm">/* add_step повертає ok — зручно ланцюжком: перший провал зупиняє сценарій */</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">add_step</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">,</span><span class="w"> </span><span class="s">"EKF дав позицію"</span><span class="p">,</span><span class="w"> </span><span class="n">drone_wait_position</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">))</span><span class="w"> </span><span class="o">||</span>
+<span class="w">    </span><span class="o">!</span><span class="n">add_step</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">,</span><span class="w"> </span><span class="s">"режим GUIDED"</span><span class="p">,</span><span class="w"> </span><span class="n">drone_set_mode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">COPTER_GUIDED</span><span class="p">,</span><span class="w"> </span><span class="mi">3000</span><span class="p">))</span><span class="w"> </span><span class="o">||</span>
+<span class="w">    </span><span class="o">!</span><span class="n">add_step</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">,</span><span class="w"> </span><span class="s">"ARM"</span><span class="p">,</span><span class="w"> </span><span class="n">drone_arm</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">3000</span><span class="p">))</span><span class="w"> </span><span class="o">||</span>
+<span class="w">    </span><span class="o">!</span><span class="n">add_step</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">,</span><span class="w"> </span><span class="s">"зліт на 10 м"</span><span class="p">,</span><span class="w"> </span><span class="n">drone_takeoff</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0f</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">)))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* прибрати за собою: якщо мотори крутяться — сісти */</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">print_report</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">);</span><span class="w">            </span><span class="cm">/* друкує [OK]/[FAIL], повертає 0 або 1 */</span>
+<span class="p">}</span>
+<span class="p">...</span>
+<span class="n">add_step</span><span class="p">(</span><span class="o">&amp;</span><span class="n">report</span><span class="p">,</span><span class="w"> </span><span class="s">"сів не далі 5 м від дому"</span><span class="p">,</span><span class="w"> </span><span class="n">landed_near_home</span><span class="p">(</span><span class="n">err</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">armed</span><span class="p">,</span><span class="w"> </span><span class="mf">5.0</span><span class="p">));</span>
+</code></pre></div>
+
+<p><code>||</code> у C обчислюється зліва направо і зупиняється на першому <code>true</code> — тут: на першому проваленому
+кроці (<code>!add_step(...)</code> = true). Логіку перевірки (<code>landed_near_home</code>) винесено в окрему функцію без
+MAVLink — її перевіряє вправа 1 за мілісекунди, без симулятора. Головний прийом:
+<strong>чим більше логіки в чистих функціях, тим більше можна перевірити без SITL.</strong></p>
+<p>Правила хорошого тесту:
+- кожне очікування має <strong>тайм-аут</strong> — тест не може «висіти» вічно;
+- після тесту він <strong>прибирає за собою</strong> (посадка, повернення параметрів);
+- тест <strong>детермінований</strong>: однаковий результат при кожному запуску (чистий старт — <code>WIPE=1</code>);
+- перевіряємо <strong>кінцевий</strong> стан, а не лише «команду прийнято».</p>
+<p>ArduPilot має власну велику систему тестів <code>Tools/autotest/</code> — сотні сценаріїв на кожну зміну коду.
+Наш тест — маленька модель того самого підходу.</p>
+<h3 id="сценарій-battery-сідає-батарея">Сценарій <code>--battery</code>: «сідає батарея»</h3>
+<div class="hl"><pre><span></span><code class="language-text"> налаштувати: BATT_FS_LOW_ACT = 2 (RTL), BATT_LOW_VOLT = 10.5 В
+ «розрядити»: SIM_BATT_VOLTAGE = 10.0 В
+ чекати:      автопілот САМ перейде в RTL (через BATT_LOW_TIMER, ~10 с), сяде біля дому
+ прибрати:    повернути всі три параметри як були
+</code></pre></div>
+
+<p>Перевіряємо не свою програму, а <strong>налаштування дрона</strong>: чи справді failsafe налаштовано і спрацює.</p>
+<h3 id="сценарій-gps-loss-зник-gps">Сценарій <code>--gps-loss</code>: «зник GPS»</h3>
+<p>У SITL: <code>SIM_GPS1_ENABLE = 0</code> (у старих версіях — <code>SIM_GPS_DISABLE = 1</code>; тест пробує обидва). Що
+відбувається: EKF якийсь час тримає позицію за IMU, потім GCS пише <code>GPS 1: no data</code> / <code>EKF variance</code>,
+спрацьовує <code>FS_EKF_ACTION</code> — LAND, дрон сідає без утримання позиції (зносить вітром). Тест перевіряє,
+що автопілот <strong>сам</strong> перейшов у LAND і сів, а потім вмикає GPS назад.</p>
+<h3 id="журнали-польоту">Журнали польоту</h3>
+<ul>
+<li><strong>DataFlash <code>.bin</code></strong> — журнал на борту (у SITL — <code>~/sitl-copter/logs/00000001.BIN</code>). Там усе:
+  GPS, батарея, режими, помилки, вібрації.</li>
+<li><strong>Telemetry <code>.tlog</code></strong> — що бачила наземна станція (Mission Planner пише сам).</li>
+<li><strong>CSV з Raspberry Pi</strong> — журнал проєкту <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/realnyi-dron/README.md" target="_blank" rel="noopener">«Реальний дрон»</a>.</li>
+</ul>
+<p>Mission Planner → <strong>Flight Data</strong> → <strong>DataFlash Logs</strong> → <strong>Review a Log</strong> → <code>.bin</code> → галочки
+<code>GPS.Alt</code>, <code>BAT.Volt</code>, <code>MODE</code>, <code>ERR</code>. Логи — головний інструмент розбору будь-якого інциденту.</p>
+<h3 id="hil-на-реальному-дроні-лише-стенд">HIL на реальному дроні — лише стенд</h3>
+<p>Hardware-in-the-loop: справжній контролер і Raspberry Pi, справжній UART, але <strong>без пропелерів</strong>:
+перевіряєш, що програма бачить HEARTBEAT, телеметрію, режими; що журнал пишеться; що перемикач
+пульта змінює режим, а програма це помічає. ARM на стенді — лише без пропелерів і з дрона, закріпленого
+на столі. Програми, що злітають (уроки 5, 6, 9), на реальному дроні запускаються тільки після SITL,
+на полігоні, з пілотом з пультом напоготові — і рішення про такий політ ухвалює керівник польотів, а не програміст.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Сценарій 1 — RTL і точність посадки:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run.sh<span class="w"> </span>lesson09_sitl_test
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"код виходу: </span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (вивід з імітатора з <code>--speedup 5</code>; у SITL рядків більше, а відстань — 0.2–1 м):</p>
+<div class="hl"><pre><span></span><code class="language-text">Автопілот знайдено (sysid 1)
+Чекаю позицію від EKF ...
+  [автопілот] Arming motors
+ARM: успішно (спроба 1)
+Злітаю на 10.0 м ...
+  висота 0.0 м
+  висота 10.0 м
+Висоту 10.0 м досягнуто.
+  до точки 40.0 м, висота 10.0 м
+  до точки 0.0 м, висота 10.0 м
+  висота 10.0 м, режим RTL
+  висота 15.0 м, режим RTL
+  ...
+  [автопілот] Land complete
+  [автопілот] Disarming motors
+Мотори вимкнено (DISARM).
+Відстань від дому після посадки: 0.0 м
+
+===== ЗВІТ ТЕСТУ =====
+[OK]   підключення до автопілота
+[OK]   EKF дав позицію
+[OK]   режим GUIDED
+[OK]   ARM
+[OK]   зліт на 10 м
+[OK]   політ до точки 40 м на північ
+[OK]   режим RTL
+[OK]   сів і вимкнув мотори
+[OK]   сів не далі 5 м від дому
+ТЕСТ ПРОЙДЕНО
+код виходу: 0
+</code></pre></div>
+
+<p>Сценарій 2 — батарея (вивід з імітатора, скорочено):</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson09_sitl_test<span class="w"> </span>--battery
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">«Розряджаємо» батарею: SIM_BATT_VOLTAGE = 10.0 В ...
+   0 с: режим GUIDED, висота 10.0 м
+   1 с: режим GUIDED, висота 10.0 м
+   2 с: режим GUIDED, висота 10.0 м
+  [автопілот] Battery 1 is low 10.00V used 83 mAh
+   3 с: режим RTL, висота 15.0 м
+  ...
+[OK]   прочитано BATT_FS_LOW_ACT, BATT_LOW_VOLT, SIM_BATT_VOLTAGE
+[OK]   failsafe батареї налаштовано: &lt; 10.5 В -&gt; RTL
+[OK]   напругу знижено (SIM_BATT_VOLTAGE = 10.0)
+[OK]   автопілот сам увімкнув RTL
+[OK]   сів і вимкнув мотори
+[OK]   сів не далі 5 м від дому
+ТЕСТ ПРОЙДЕНО
+</code></pre></div>
+
+<p>У SITL між зниженням напруги і RTL мине ~10 с (<code>BATT_LOW_TIMER</code>), текст повідомлення може відрізнятися.</p>
+<p>Сценарій 3 — <code>--gps-loss</code> працює <strong>лише в справжньому SITL</strong>: імітатор курсу GPS не моделює, і тест
+чесно провалюється з поясненням (а дрон сідає):</p>
+<div class="hl"><pre><span></span><code class="language-text">Вимикаю GPS у симуляторі (SIM_GPS_DISABLE) ...
+Параметра немає: цей сценарій працює лише в справжньому SITL.
+...
+[FAIL] GPS вимкнено в симуляторі (SIM_GPS*)
+ТЕСТ ПРОВАЛЕНО
+</code></pre></div>
+
+<p>Без автопілота тест провалюється на першому кроці з кодом виходу 1:</p>
+<div class="hl"><pre><span></span><code class="language-text">Не вдалося підключитися до 127.0.0.1:5762: Connection refused
+Автопілот не знайдено. Чи запущено SITL?
+
+===== ЗВІТ ТЕСТУ =====
+[FAIL] підключення до автопілота
+ТЕСТ ПРОВАЛЕНО
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Тест без тайм-аутів</td>
+<td>Тест «висить» годинами, CI зависає</td>
+<td>Кожен цикл очікування — з обмеженням часу</td>
+</tr>
+<tr>
+<td>Тест не прибирає за собою</td>
+<td>Наступний запуск стартує з «розрядженою батареєю»</td>
+<td>Повертай параметри; на старті приводь стан до відомого</td>
+</tr>
+<tr>
+<td>Вимкнули <code>ARMING_CHECK</code> для швидкості</td>
+<td>Зліт з непрацюючим датчиком</td>
+<td>Ніколи. Чекай, поки перевірки пройдуть</td>
+</tr>
+<tr>
+<td>Чекали, що без GPS спрацює RTL</td>
+<td>Дрон «не повертається»</td>
+<td>Без GPS — LAND. RTL потребує позиції</td>
+</tr>
+<tr>
+<td><code>BATT_LOW_VOLT = 0</code> (вимкнено) і чекають failsafe</td>
+<td>Батарея «сіла», а дрон летить далі</td>
+<td>Налаштуй пороги і дію (<code>BATT_FS_LOW_ACT</code>)</td>
+</tr>
+<tr>
+<td>Розраховують, що програма «тримає» GCS failsafe</td>
+<td>Втрата програми не викликає RTL</td>
+<td><code>SYSID_MYGCS</code> = 255 за замовчуванням; налаштуй або тримай GCS на зв'язку</td>
+</tr>
+<tr>
+<td>Перевіряли лише «зліт вдався»</td>
+<td>Помилка в посадці не помічена</td>
+<td>Перевіряй <strong>кінцевий</strong> стан: де сів, чи вимкнув мотори</td>
+</tr>
+<tr>
+<td>Сценарій зльоту запустили на справжньому дроні «перевірити»</td>
+<td>Неконтрольований політ</td>
+<td>HIL — лише стенд без пропелерів; політ — полігон, пілот, дозволи</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Код: <code>code/exercises/lesson09_exercises.c</code>. SITL-вправи — у копії <code>src/lesson09_sitl_test.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>landed_near_home</code> — критерій проходження тесту (невідома відстань — провал)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>failsafe_action</code> — вибір дії <code>enum</code> за станом (порядок правил, батарея -1)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>preflight_ok</code> — чекліст, масив непройдених, порожній чекліст</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>max_distance_from_home</code> — аналіз треку після польоту</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>modes_in_order</code> — перевірка послідовності режимів у журналі</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SITL: додай у <code>lesson09_sitl_test</code> перевірку з вправи 5: зібрати журнал <code>custom_mode</code> під час польоту і перевірити GUIDED → RTL</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SITL: запусти <code>--gps-loss</code> із <code>SIM_WIND_SPD = 6</code>; у DataFlash-лозі знайди момент переходу в LAND і на скільки метрів знесло дрон</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому при втраті GPS ArduPilot сідає, а не повертається додому?</li>
+</ol>
+<details><summary>Відповідь</summary>Для RTL треба знати свою позицію і напрямок до дому. Без GPS EKF втрачає позицію, тому безпечніше сісти на місці (FS_EKF_ACTION = LAND).</details>
+
+<ol start="2">
+<li>Навіщо тесту код виходу 0/1, якщо він і так друкує звіт?</li>
+</ol>
+<details><summary>Відповідь</summary>Код виходу читають скрипти, CTest і CI: `&&`, `||`, автоматичні перевірки комітів. Текст читає людина, код — машина.</details>
+
+<ol start="3">
+<li>Чому <code>landed_near_home</code> винесено в окрему функцію?</li>
+</ol>
+<details><summary>Відповідь</summary>Щоб перевірити логіку без дрона і симулятора — швидким модульним тестом. У SITL перевіряємо інтеграцію, а логіку — окремо.</details>
+
+<ol start="4">
+<li>Що можна і чого не можна робити з реальним дроном на стенді?</li>
+</ol>
+<details><summary>Відповідь</summary>Можна: перевіряти зв'язок, телеметрію, журнал, перемикання режимів, Motor Test — без пропелерів, з закріпленим дроном. Не можна: запускати сценарії зльоту з пропелерами в приміщенні чи без пілота.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Pre-arm checks не вимикаємо; відмова ARM — сигнал зачекати або виправити (причина — у STATUSTEXT).</li>
+<li>Failsafe-и: батарея (<code>BATT_FS_*</code>), GCS (<code>FS_GCS_ENABLE</code>), пульт (<code>FS_THR_ENABLE</code>), EKF (<code>FS_EKF_ACTION</code>), геозона.</li>
+<li>Тест у SITL: сценарій → кінцевий стан → код виходу 0/1; усі очікування з тайм-аутом; прибрати за собою.</li>
+<li><code>SIM_BATT_VOLTAGE</code> — «розрядити» батарею, <code>SIM_GPS1_ENABLE</code> — «вимкнути» GPS (лише SITL).</li>
+<li>Реальний дрон: HIL лише на стенді без пропелерів; польоти — полігон, пілот, дозволи.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="08_elektronika_drona_i_raspberry_pi.html">← Урок 8. Електроніка дрона і Raspberry Pi</a><a class="next" href="10_pidsumkovyi_proekt.html">Урок 10. Підсумковий проєкт →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "09", "title": "Урок 9. Тестування та безпека: автотести в SITL, failsafe", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-failsafe-sim.js" defer></script>
+</body>
+</html>

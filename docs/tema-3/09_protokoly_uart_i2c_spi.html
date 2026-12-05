@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 9. Протоколи UART, I2C, SPI: підключення датчиків · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html" aria-current="page"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 9</span> Протоколи UART, I2C, SPI: підключення датчиків</h1><p class="lesson-meta">Тема 3 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson09" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/09_protokoly_uart_i2c_spi.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Чим відрізняються UART, I2C і SPI і де кожен стоїть у дроні.</li>
+<li>UART у HAL: USART2 (консоль через ST-LINK) і USART1 для зовнішнього модуля, <code>HAL_UART_Transmit</code> /
+  <code>HAL_UART_Receive</code>, адаптер CP2102.</li>
+<li>I2C у HAL: I2C1 на D14/D15, адреса «зі зсувом», <code>HAL_I2C_IsDeviceReady</code> (сканер), <code>HAL_I2C_Mem_Read</code> / <code>Mem_Write</code>.</li>
+<li>SPI у HAL: SPI1, ручний CS, <code>HAL_SPI_TransmitReceive</code>, конфлікт SCK з LD2.</li>
+<li>Як «побачити» протокол логічним аналізатором у PulseView.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Польотний контролер — це «вузол» з десятком шин: GPS і телеметрійний модем — на UART, компас і
+барометр — на I2C, IMU — на SPI. Коли «не бачить компас», інженер підтримки першим ділом сканує
+I2C і дивиться логічним аналізатором, чи є ACK. У вимогах партнера курсу — Debugging / Troubleshooting:
+цей урок — його практична основа для заліза.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="порівняння">Порівняння</h3><div class="widget" data-widget="t3-protocol-wave"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>UART</th>
+<th>I2C</th>
+<th>SPI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Дроти</td>
+<td>TX, RX (+ GND)</td>
+<td>SDA, SCL (+ GND)</td>
+<td>SCK, MOSI, MISO, CS (+ GND)</td>
+</tr>
+<tr>
+<td>Тактування</td>
+<td>немає, обидва знають швидкість (бод)</td>
+<td>є (SCL)</td>
+<td>є (SCK)</td>
+</tr>
+<tr>
+<td>Пристроїв на лінії</td>
+<td>2 (точка-точка)</td>
+<td>до ~100, у кожного адреса</td>
+<td>багато, у кожного свій CS</td>
+</tr>
+<tr>
+<td>Типова швидкість</td>
+<td>9600–921600 біт/с</td>
+<td>100 / 400 кГц</td>
+<td>1–20 МГц</td>
+</tr>
+<tr>
+<td>Підтяжки</td>
+<td>не потрібні</td>
+<td><strong>потрібні</strong> (4.7–10 кОм)</td>
+<td>не потрібні</td>
+</tr>
+<tr>
+<td>У дроні</td>
+<td>GPS, модем, приймач RC, companion</td>
+<td>барометр, компас, дисплей</td>
+<td>IMU, Flash, OSD</td>
+</tr>
+<tr>
+<td>На Nucleo (курс)</td>
+<td>USART2 (ST-LINK), USART1 PA9/PA10</td>
+<td>I2C1 PB8/PB9 (D15/D14)</td>
+<td>SPI1 PA5/PA6/PA7 (D13/D12/D11)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="uart">UART</h3>
+<p>Асинхронний: окремої лінії тактування немає, тому <strong>швидкість у обох сторін має збігатися</strong>.
+TX одного — до RX іншого (хрест-навхрест), обов'язково спільний GND.</p>
+<div class="hl"><pre><span></span><code class="language-text">  Nucleo                 Пристрій
+   TX  ────────────────►  RX
+   RX  ◄────────────────  TX
+   GND ─────────────────  GND
+</code></pre></div>
+
+<p>Кадр 8N1: стартовий біт 0, 8 бітів даних (молодшим уперед), стоповий біт 1. Лінія у спокої — HIGH.</p>
+<div class="hl"><pre><span></span><code class="language-text"> спокій ──┐    ┌────┐                        ┌────┐    ┌────── спокій
+          │    │    │                        │    │    │
+          └────┘    └────────────────────────┘    └────┘
+          ст   b0   b1   b2   b3   b4   b5   b6   b7   стоп
+          0    1    0    0    0    0    0    1    0    1       ('A' = 0x41)
+</code></pre></div>
+
+<p><strong>UART-и Nucleo-F446RE у курсі:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Блок</th>
+<th>Піни</th>
+<th>AF</th>
+<th>Призначення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USART2</td>
+<td>PA2 (TX), PA3 (RX)</td>
+<td><code>GPIO_AF7_USART2</code></td>
+<td>консоль, віртуальний COM-порт ST-LINK (<code>board.c</code>)</td>
+</tr>
+<tr>
+<td>USART1</td>
+<td>PA9 = D8 (TX), PA10 = D2 (RX)</td>
+<td><code>GPIO_AF7_USART1</code></td>
+<td>GPS або CP2102 (уроки 9, 10, 14)</td>
+</tr>
+<tr>
+<td>UART4</td>
+<td>PA0 = A0 (TX), PA1 = A1 (RX)</td>
+<td><code>GPIO_AF8_UART4</code></td>
+<td>GPS у міні-проєкті (урок 14)</td>
+</tr>
+<tr>
+<td>USART6</td>
+<td>PC6 (TX), PC7 (RX) — роз'єм Morpho</td>
+<td><code>GPIO_AF8_USART6</code></td>
+<td>запасний (PC7 = D9 зайнятий сервоприводом)</td>
+</tr>
+</tbody>
+</table>
+<p>Налаштування USART1 — як USART2 в уроці 3, лише інші піни, AF і ручка (<code>examples/uart_bridge.c</code>):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">UART_HandleTypeDef</span><span class="w"> </span><span class="n">huart1</span><span class="p">;</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">USART1</span><span class="p">;</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">BaudRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9600</span><span class="p">;</span><span class="w">                  </span><span class="cm">/* NEO-M8N за замовчуванням */</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">WordLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_WORDLENGTH_8B</span><span class="p">;</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">StopBits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_STOPBITS_1</span><span class="p">;</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Parity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_PARITY_NONE</span><span class="p">;</span>
+<span class="n">huart1</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_MODE_TX_RX</span><span class="p">;</span>
+<span class="n">HAL_UART_Init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">);</span>
+
+<span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">HAL_UART_Receive</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HAL_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="cm">/* тайм-аут 0: «є байт — бери, немає — далі» */</span>
+<span class="w">    </span><span class="n">HAL_UART_Transmit</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart2</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w">              </span><span class="cm">/* переслати в консоль */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>HAL_UART_Receive</code> з тайм-аутом 0 — опитування (polling). Апаратний буфер UART — <strong>один байт</strong>: якщо
+головний цикл не забрав його до приходу наступного, байт втрачено (помилка переповнення ORE). На 9600
+бод байт приходить раз на ~1 мс — простий цикл встигає. На 115200 і з довгими <code>printf</code> — ні; тоді
+приймають по перериванню в кільцевий буфер (<a href="10_datchyky.html">урок 10</a>).</p>
+<p><strong>Адаптер CP2102</strong> — USB-UART «перехідник»: на ПК з'являється ще один порт (<code>/dev/ttyUSB0</code> у Linux,
+<code>/dev/cu.SLAB_USBtoUART</code> або <code>/dev/cu.usbserial-XXXX</code> у macOS, <code>COMx</code> у Windows). Так з'єднується
+телеметрійний порт дрона з ноутбуком. Рівні CP2102 — 3.3 В, Nucleo-сумісні.</p>
+<h3 id="i2c">I2C</h3>
+<p>Дві лінії на всіх: SDA (дані) і SCL (такт). Ведучий (master, наш МК) звертається до пристрою за
+<strong>7-бітною адресою</strong>. Лінії — «відкритий стік»: пристрої лише притягують їх до 0, а до 1 їх тягнуть
+<strong>резистори підтяжки</strong>. На модулях MPU-6050, BMP280, QMC5883L вони вже стоять.</p>
+<div class="hl"><pre><span></span><code class="language-text">          3V3 ──┬─────────┬─────────┐
+               [R]       [R]        │ (підтяжки, вже на модулях)
+ D14 SDA ───────┴────┬────┼────┬────┼───── ...
+ D15 SCL ────────────┼────┴────┼────┴───── ...
+                 ┌───┴──┐  ┌───┴──┐
+                 │MPU   │  │BMP280│
+                 │0x68  │  │0x76  │
+                 └──────┘  └──────┘
+</code></pre></div>
+
+<p>Транзакція: START → байт адреси (<code>адреса &lt;&lt; 1 | R/W</code>) → пристрій відповідає ACK → байти даних → STOP.
+Якщо пристрою з такою адресою немає — NACK.</p>
+<p>Налаштування I2C1: піни PB8 (SCL) і PB9 (SDA) у режимі <strong><code>GPIO_MODE_AF_OD</code></strong> (відкритий стік!),
+<code>GPIO_AF4_I2C1</code>, потім <code>hi2c1.Init.ClockSpeed = 100000</code> і <code>HAL_I2C_Init(&amp;hi2c1)</code> (повний код — у
+<code>src/main.c</code> уроку).</p>
+<p><strong>Головна пастка HAL I2C: адресу передають ЗСУНУТОЮ на 1 біт вліво.</strong> MPU-6050 має адресу 0x68,
+а в HAL пишемо <code>0x68 &lt;&lt; 1</code> = 0xD0. Передаси 0x68 — HAL звернеться до пристрою 0x34, і отримаєш
+<code>HAL_ERROR</code> (NACK).</p>
+<table>
+<thead>
+<tr>
+<th>Функція HAL</th>
+<th>Що робить на шині</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HAL_I2C_IsDeviceReady(&amp;hi2c1, addr &lt;&lt; 1, trials, timeout)</code></td>
+<td>START, адреса, чи є ACK, STOP — для сканера</td>
+</tr>
+<tr>
+<td><code>HAL_I2C_Mem_Read(&amp;hi2c1, addr &lt;&lt; 1, reg, I2C_MEMADD_SIZE_8BIT, buf, n, timeout)</code></td>
+<td>START, адреса+W, номер регістра, repeated START, адреса+R, n байтів, STOP</td>
+</tr>
+<tr>
+<td><code>HAL_I2C_Mem_Write(&amp;hi2c1, addr &lt;&lt; 1, reg, I2C_MEMADD_SIZE_8BIT, buf, n, timeout)</code></td>
+<td>START, адреса+W, номер регістра, n байтів, STOP</td>
+</tr>
+<tr>
+<td><code>HAL_I2C_Master_Transmit</code> / <code>Master_Receive</code></td>
+<td>«сирі» байти без номера регістра</td>
+</tr>
+</tbody>
+</table>
+<p>Сканер — пробуємо всі адреси 1…126:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">addr</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">127</span><span class="p">;</span><span class="w"> </span><span class="n">addr</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">HAL_I2C_IsDeviceReady</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hi2c1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)(</span><span class="n">addr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HAL_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"  0x%02X  %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">device_name</span><span class="p">(</span><span class="n">addr</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Читання регістра ідентифікатора (так починаються всі драйвери уроку 10):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint8_t</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">HAL_I2C_Mem_Read</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hi2c1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x68</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x75</span><span class="p">,</span><span class="w"> </span><span class="n">I2C_MEMADD_SIZE_8BIT</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w">  </span><span class="cm">/* WHO_AM_I -&gt; 0x68 */</span>
+</code></pre></div>
+
+<p>Адреси нашого набору: MPU-6050 — 0x68 (0x69, якщо AD0 = 1), BMP280 — 0x76 або 0x77 (залежить від SDO),
+QMC5883L — 0x0D (HMC5883L — 0x1E), SSD1306 — 0x3C.</p>
+<h3 id="spi">SPI</h3>
+<p>Швидкий, повнодуплексний: за кожен такт SCK один біт іде з МК (MOSI), один — у МК (MISO).
+Пристрій «слухає», тільки коли його CS (chip select) = LOW.</p>
+<div class="hl"><pre><span></span><code class="language-text">  Nucleo                   Датчик
+  D13 SCK  (PA5) ───────►  SCK/SCL
+  D11 MOSI (PA7) ───────►  SDI/SDA
+  D12 MISO (PA6) ◄───────  SDO
+  D10 CS   (PB6) ───────►  CS/CSB     (для кожного пристрою — свій CS)
+</code></pre></div>
+
+<p>Налаштування (<code>examples/spi_bmp280_id.c</code>): PA5/PA6/PA7 — <code>GPIO_MODE_AF_PP</code>, <code>GPIO_AF5_SPI1</code>; CS — звичайний
+вихід GPIO, у спокої HIGH; <code>hspi1.Init</code>: <code>SPI_MODE_MASTER</code>, <code>SPI_DIRECTION_2LINES</code>, <code>SPI_DATASIZE_8BIT</code>,
+режим 0 (<code>SPI_POLARITY_LOW</code>, <code>SPI_PHASE_1EDGE</code>), <code>SPI_NSS_SOFT</code> (CS керуємо самі), <code>SPI_FIRSTBIT_MSB</code>
+і подільник частоти <code>SPI_BAUDRATEPRESCALER_128</code> (SPI1 на APB2: 84 МГц / 128 ≈ 656 кГц).</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint8_t</span><span class="w"> </span><span class="n">tx</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mh">0xD0</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">};</span><span class="w">   </span><span class="cm">/* «читати регістр 0xD0» + байт-заповнювач */</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="n">rx</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="n">HAL_GPIO_WritePin</span><span class="p">(</span><span class="n">GPIOB</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PIN_6</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PIN_RESET</span><span class="p">);</span><span class="w">   </span><span class="cm">/* CS = 0: вибрали датчик */</span>
+<span class="n">HAL_SPI_TransmitReceive</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hspi1</span><span class="p">,</span><span class="w"> </span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w">         </span><span class="cm">/* 2 байти туди і 2 назад одночасно */</span>
+<span class="n">HAL_GPIO_WritePin</span><span class="p">(</span><span class="n">GPIOB</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PIN_6</span><span class="p">,</span><span class="w"> </span><span class="n">GPIO_PIN_SET</span><span class="p">);</span><span class="w">     </span><span class="cm">/* CS = 1 */</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rx</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span><span class="w">                                     </span><span class="cm">/* rx[0] — сміття, поки йшла адреса */</span>
+</code></pre></div>
+
+<p><strong>Увага: PA5 — це і SCK SPI1, і світлодіод LD2.</strong> Коли PA5 віддано SPI, LD2 блиматиме під час обміну
+(це нормально), а керувати ним як GPIO не можна. Якщо LD2 потрібен — у SPI1 є інший варіант SCK:
+PB3 (D3), теж <code>GPIO_AF5_SPI1</code>.</p>
+<h3 id="логічний-аналізатор-і-pulseview">Логічний аналізатор і PulseView</h3>
+<p>Логічний аналізатор (8 каналів, 24 МГц) записує рівні на дротах, а програма <strong>PulseView</strong> (проєкт sigrok)
+показує їх і <strong>декодує</strong> протоколи — підписує байти, адреси, ACK/NACK.</p>
+<table>
+<thead>
+<tr>
+<th>Система</th>
+<th>Встановлення PulseView</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WSL / Linux</strong></td>
+<td><code>sudo apt install pulseview</code> (у WSL аналізатор треба прокинути через usbipd, як плату в уроці 3; простіше — Windows-версія)</td>
+</tr>
+<tr>
+<td><strong>macOS</strong></td>
+<td>завантаж .dmg з sigrok.org (розділ Downloads)</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>інсталятор з sigrok.org; драйвер для аналізатора ставиться утилітою Zadig (WinUSB) з комплекту</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Підключи GND аналізатора до GND Nucleo (<strong>обов'язково</strong>), канали CH0, CH1... — до сигналів.</li>
+<li>У PulseView обери пристрій <code>fx2lafw</code> (саме так визначаються дешеві 24 МГц аналізатори).</li>
+<li>Частота запису — щонайменше в 4–10 разів вища за швидкість сигналу: 1 МГц для UART 115200,
+   2–4 МГц для I2C 100 кГц, 8–24 МГц для SPI 656 кГц. Кількість відліків — 1–10 M.</li>
+<li>Натисни Run, потім додай декодер: UART (вкажи швидкість), I2C (SDA/SCL), SPI (CLK/MOSI/MISO/CS).</li>
+</ol>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p><strong>I2C-сканер</strong> (<code>src/main.c</code>). Підключи один або кілька модулів (при відключеному USB):
+VCC → 3V3, GND → GND, SDA → D14, SCL → D15.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson09
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (з MPU-6050 і BMP280 на шині), раз на 5 секунд:</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 9: I2C-сканер
+Сканую I2C...
+  0x68  MPU-6050 (IMU)
+  0x76  BMP280 (барометр, SDO=GND)
+Знайдено пристроїв: 2
+</code></pre></div>
+
+<p>Висмикни SDA — <code>Знайдено пристроїв: 0</code> і підказка перевірити дроти.</p>
+<p><strong>UART-міст</strong> (<code>examples/uart_bridge.c</code>, тимчасово заміни ним <code>src/main.c</code>): GPS TX → D2, GPS RX → D8,
+VCC → 3V3, GND → GND. У моніторі побачиш «сирі» NMEA-рядки раз на секунду, без фіксу приблизно так:</p>
+<div class="hl"><pre><span></span><code class="language-text">$GNRMC,,V,,,,,,,,,,N*4D
+$GNGGA,,,,,,0,00,99.99,,,,,,*56
+</code></pre></div>
+
+<p><strong>SPI</strong> (<code>examples/spi_bmp280_id.c</code>): 6-контактний модуль BMP280 за схемою з коментаря у файлі.
+Раз на секунду: <code>BMP280 chip id = 0x58 (OK)</code>.</p>
+<p><strong>Логічний аналізатор:</strong> запусти сканер, CH0 → SDA, CH1 → SCL, GND → GND, 4 МГц. У декодері I2C
+побачиш <code>Address write: 68</code>, <code>ACK</code> для існуючих пристроїв і <code>NACK</code> для решти.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UART: TX до TX, RX до RX</td>
+<td>Тиша</td>
+<td>Хрест-навхрест: TX → RX</td>
+</tr>
+<tr>
+<td>Різна швидкість UART</td>
+<td>Сміття замість тексту</td>
+<td>GPS NEO-M8N — 9600 за замовчуванням</td>
+</tr>
+<tr>
+<td>I2C: адреса без зсуву (<code>0x68</code> замість <code>0x68 &lt;&lt; 1</code>)</td>
+<td>Сканер нічого не знаходить, <code>HAL_ERROR</code></td>
+<td>HAL чекає 8-бітний формат: <code>addr &lt;&lt; 1</code></td>
+</tr>
+<tr>
+<td>I2C: піни в <code>GPIO_MODE_AF_PP</code> замість <code>AF_OD</code></td>
+<td>Шина не працює або конфлікт рівнів</td>
+<td>Для I2C — відкритий стік</td>
+</tr>
+<tr>
+<td>I2C: переплутані SDA і SCL</td>
+<td>Сканер нічого не знаходить</td>
+<td>D14 = SDA, D15 = SCL</td>
+</tr>
+<tr>
+<td>I2C: модуль на 5 В з підтяжками до 5 В</td>
+<td>Ризик для пінів Nucleo</td>
+<td>Живи модулі від 3V3</td>
+</tr>
+<tr>
+<td>SPI: забули CS або він HIGH</td>
+<td>Датчик мовчить (0xFF або 0x00)</td>
+<td>CS = LOW на час обміну</td>
+</tr>
+<tr>
+<td>SPI: керують LD2, коли PA5 віддано SPI</td>
+<td>LD2 «не слухається», обмін ламається</td>
+<td>Не чіпай PA5 або переведи SCK на PB3</td>
+</tr>
+<tr>
+<td>Немає спільного GND з аналізатором/модулем</td>
+<td>Сміття в декодері</td>
+<td>Спершу GND</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson09/exercises.c</code>. Додатково на платі: доповни сканер — для знайдених 0x68 і 0x76
+прочитай <code>HAL_I2C_Mem_Read</code> регістри WHO_AM_I (0x75) і chip id (0xD0) і надрукуй їх.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Байт адреси I2C на дроті</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Перший байт SPI-команди (читання/запис)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Два байти big-endian → <code>int16_t</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Кадр UART 8N1 бітами</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Збирач рядків з UART з захистом від переповнення</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Подільник частоти SPI для датчика</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому в <code>HAL_I2C_Mem_Read</code> для MPU-6050 передають <code>0xD0</code>, а не <code>0x68</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>HAL чекає адресу у 8-бітному форматі, вже зсунуту на 1 біт вліво (молодший біт — R/W, його HAL підставить сам). 0x68 << 1 = 0xD0.</details>
+
+<ol start="2">
+<li>Скільки дротів потрібно для трьох датчиків на SPI і на I2C?</li>
+</ol>
+<details><summary>Відповідь</summary>SPI: SCK, MOSI, MISO спільні + 3 окремі CS = 6 (+GND). I2C: SDA і SCL для всіх = 2 (+GND).</details>
+
+<ol start="3">
+<li>Чому <code>HAL_UART_Receive</code> у циклі опитування може губити байти?</li>
+</ol>
+<details><summary>Відповідь</summary>У UART апаратний буфер на один байт. Якщо програма зайнята (наприклад, `printf` на кілька мілісекунд) і не забрала байт до приходу наступного, станеться переповнення і байт загубиться. Рішення — прийом по перериванню або DMA.</details>
+
+<ol start="4">
+<li>Чому LD2 блимає, коли працює SPI1?</li>
+</ol>
+<details><summary>Відповідь</summary>PA5 одночасно SCK SPI1 і пін світлодіода LD2. Імпульси тактування видно як блимання.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>UART: 2 дроти хрест-навхрест, однакова швидкість; USART2 — консоль, USART1 (D8/D2) — зовнішній модуль.</li>
+<li>I2C: SDA/SCL, <code>AF_OD</code> + підтяжки, адреса в HAL — <code>addr &lt;&lt; 1</code>; сканер = <code>HAL_I2C_IsDeviceReady</code>.</li>
+<li>Регістри датчиків: <code>HAL_I2C_Mem_Read</code> / <code>HAL_I2C_Mem_Write</code>.</li>
+<li>SPI: SCK/MOSI/MISO + CS вручну, <code>HAL_SPI_TransmitReceive</code>; PA5 = SCK = LD2.</li>
+<li>Логічний аналізатор + PulseView показують, що реально йде по дроту.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="08_registry.html">← Урок 8. Регістри мікроконтролера, бітові операції</a><a class="next" href="10_datchyky.html">Урок 10. Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "09", "title": "Урок 9. Протоколи UART, I2C, SPI: підключення датчиків", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-protocol-wave.js" defer></script>
+</body>
+</html>

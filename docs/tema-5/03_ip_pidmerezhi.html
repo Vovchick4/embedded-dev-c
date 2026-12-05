@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 3. IP-адреси і підмережі · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html" aria-current="page"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 3</span> IP-адреси і підмережі</h1><p class="lesson-meta">Тема 5 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson03" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/03_ip_pidmerezhi.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>IPv4-адреса як 32-бітне число, маска, запис CIDR (<code>/26</code>);</li>
+<li>як порахувати адресу мережі, broadcast, діапазон і кількість хостів; приватні діапазони; шлюз;</li>
+<li>допоміжні протоколи: ARP, DHCP, DNS;</li>
+<li>команди діагностики: <code>ip addr</code>, <code>ip route</code>, <code>ping</code>, <code>traceroute</code>/<code>tracepath</code>, <code>ss</code>, <code>nslookup</code>/<code>dig</code>;</li>
+<li>калькулятор підмереж на C — бітові операції з <a href="../tema-2/10_bity.html">теми 2</a>.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Бортова мережа дрона — це маленька локальна мережа: польотний контролер з Ethernet, companion
+(Raspberry Pi), камера, радіомодем з IP-інтерфейсом. Кожному треба дати адресу так, щоб вони
+бачили одне одного, а наземна станція бачила їх через модем. Найчастіша причина «не пінгується»
+на стенді — дві адреси в різних підмережах або неправильна маска. Задачу «порахуй підмережу» на
+співбесіді Support/Network-ролей дають майже завжди.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="ipv4-адреса-це-32-бітне-число">IPv4-адреса — це 32-бітне число</h3>
+<p><code>192.168.10.37</code> — чотири байти (<strong>октети</strong>), записані десятковими числами через крапку:</p>
+<div class="hl"><pre><span></span><code class="language-text">192      .168      .10       .37
+11000000  10101000  00001010  00100101     = одне число uint32_t: 0xC0A80A25
+</code></pre></div>
+
+<p>Адреса має дві частини: <strong>мережа</strong> (номер вулиці) і <strong>хост</strong> (номер будинку на вулиці). Де
+закінчується одна і починається інша, каже <strong>маска</strong>.</p>
+<h3 id="маска-і-cidr">Маска і CIDR</h3><div class="widget" data-widget="t5-subnet-calc"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p><strong>Маска</strong> — 32 біти: спершу одиниці (частина мережі), потім нулі (частина хоста).
+<strong>CIDR-запис</strong> <code>/26</code> — просто кількість одиниць у масці.</p>
+<div class="hl"><pre><span></span><code class="language-text">/26 = 11111111.11111111.11111111.11000000 = 255.255.255.192
+      └──────────── 26 одиниць ──────────┘└┘ 6 біт на хости → 2^6 = 64 адреси в блоці
+</code></pre></div>
+
+<p>Розрахунок для <code>192.168.10.37/26</code> — тільки <code>&amp;</code>, <code>|</code>, <code>~</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Що</th>
+<th>Як</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>адреса мережі</td>
+<td><code>ip &amp; mask</code> (обнулити біти хоста)</td>
+<td>192.168.10.0</td>
+</tr>
+<tr>
+<td>broadcast</td>
+<td><code>network \| ~mask</code> (усі біти хоста = 1)</td>
+<td>192.168.10.63</td>
+</tr>
+<tr>
+<td>перший хост</td>
+<td><code>network + 1</code></td>
+<td>192.168.10.1</td>
+</tr>
+<tr>
+<td>останній хост</td>
+<td><code>broadcast - 1</code></td>
+<td>192.168.10.62</td>
+</tr>
+<tr>
+<td>кількість хостів</td>
+<td><code>2^(32 - prefix) - 2</code></td>
+<td>62</td>
+</tr>
+</tbody>
+</table>
+<p>Мінус 2 — бо адреса мережі (усі біти хоста 0) і broadcast (усі 1) пристроям не дають.</p>
+<table>
+<thead>
+<tr>
+<th>Префікс</th>
+<th>Маска</th>
+<th>Адрес у блоці</th>
+<th>Хостів</th>
+<th>Типово</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/8</td>
+<td>255.0.0.0</td>
+<td>16 777 216</td>
+<td>16 777 214</td>
+<td>великі мережі</td>
+</tr>
+<tr>
+<td>/16</td>
+<td>255.255.0.0</td>
+<td>65 536</td>
+<td>65 534</td>
+<td>кампус</td>
+</tr>
+<tr>
+<td>/24</td>
+<td>255.255.255.0</td>
+<td>256</td>
+<td>254</td>
+<td>домашній роутер, стенд</td>
+</tr>
+<tr>
+<td>/26</td>
+<td>255.255.255.192</td>
+<td>64</td>
+<td>62</td>
+<td>сегмент</td>
+</tr>
+<tr>
+<td>/29</td>
+<td>255.255.255.248</td>
+<td>8</td>
+<td>6</td>
+<td>бортова мережа з кількох вузлів</td>
+</tr>
+<tr>
+<td>/30</td>
+<td>255.255.255.252</td>
+<td>4</td>
+<td>2</td>
+<td>канал між двома роутерами</td>
+</tr>
+<tr>
+<td>/32</td>
+<td>255.255.255.255</td>
+<td>1</td>
+<td>1</td>
+<td>одна конкретна адреса (у маршрутах)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Чи в одній мережі дві адреси?</strong> Порівняй <code>a &amp; mask</code> і <code>b &amp; mask</code>. Для <code>/26</code>: <code>.37</code> і <code>.20</code>
+— так (обидві в блоці 0–63), <code>.37</code> і <code>.70</code> — ні (<code>.70</code> у блоці 64–127), хоча «на око» схожі.</p>
+<h3 id="особливі-діапазони">Особливі діапазони</h3>
+<table>
+<thead>
+<tr>
+<th>Діапазон</th>
+<th>Що це</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td>
+<td><strong>приватні</strong>: всередині організацій, у інтернет напряму не маршрутизуються (через NAT, <a href="05_marshrutyzaciya.html">урок 5</a>)</td>
+</tr>
+<tr>
+<td>127.0.0.0/8</td>
+<td><strong>loopback</strong>: «я сам», <code>127.0.0.1</code> = цей комп'ютер (SITL слухає саме тут)</td>
+</tr>
+<tr>
+<td>169.254.0.0/16</td>
+<td>link-local: адреса, яку пристрій дав собі сам, бо DHCP не відповів (ознака проблеми!)</td>
+</tr>
+<tr>
+<td>0.0.0.0</td>
+<td>«усі мої адреси» (у сервері) або «будь-яка мережа» (у маршруті за замовчуванням)</td>
+</tr>
+</tbody>
+</table>
+<p><code>172.16.0.0/12</code> — це 172.16.0.0 … 172.31.255.255 (а не тільки 172.16.x.x).</p>
+<h3 id="шлюз-gateway">Шлюз (gateway)</h3>
+<p>Якщо адресат у <strong>моїй</strong> мережі — комп'ютер шле кадр напряму (дізнавшись MAC через ARP).
+Якщо в <strong>чужій</strong> — віддає пакет <strong>шлюзу</strong> (маршрутизатору), а той везе далі. Шлюз — завжди адреса
+з моєї ж мережі (зазвичай <code>.1</code>).</p>
+<div class="hl"><pre><span></span><code class="language-text"> 192.168.10.37/26 ── «.20? моя мережа, шлю напряму»
+        │
+        └─ «.70? не моя, віддаю шлюзу 192.168.10.1» ──► роутер ──► 192.168.10.64/26
+</code></pre></div>
+
+<h3 id="arp-ip-mac">ARP: IP → MAC</h3>
+<p>Щоб відправити кадр у своїй мережі, потрібен MAC отримувача. <strong>ARP</strong> питає всіх (broadcast):
+«у кого 10.10.0.2? скажіть 10.10.0.1». Власник відповідає особисто. Справжній вивід з лабораторної
+<a href="04_komutaciya_vlan.html">уроку 4</a>:</p>
+<div class="hl"><pre><span></span><code class="language-text">6e:a2:2d:7e:ed:8b &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.10.0.2 tell 10.10.0.1, length 28
+7a:8d:6f:31:72:06 &gt; 6e:a2:2d:7e:ed:8b, ethertype ARP (0x0806), length 42: Reply 10.10.0.2 is-at 7a:8d:6f:31:72:06, length 28
+</code></pre></div>
+
+<p>Відповідь кешується: <code>ip neigh</code> показує таблицю сусідів.</p>
+<h3 id="dhcp-адреса-автоматично">DHCP: адреса автоматично</h3>
+<p><strong>DHCP</strong> — сервер, що роздає адреси. Чотири кроки (<strong>DORA</strong>): клієнт кричить <em>Discover</em>
+(«є DHCP?»), сервер <em>Offer</em> («бери 192.168.1.37»), клієнт <em>Request</em> («беру»), сервер <em>Ack</em>
+(«твоя на 24 години, шлюз .1, DNS .1»). На борту дрона адреси зазвичай <strong>статичні</strong>: при
+перезавантаженні в полі DHCP-сервера може не бути, а наземна станція має знати адресу заздалегідь.</p>
+<h3 id="dns-імя-ip">DNS: ім'я → IP</h3>
+<p><strong>DNS</strong> перетворює <code>github.com</code> на IP-адресу. Комп'ютер питає DNS-сервер з <code>/etc/resolv.conf</code>.
+Свої імена без сервера — у файлі <code>/etc/hosts</code>:</p>
+<div class="hl"><pre><span></span><code class="language-text">192.168.1.50   companion
+</code></pre></div>
+
+<p>Після цього <code>ssh pi@companion</code> працює.</p>
+<h3 id="команди-діагностики">Команди діагностики</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Що показує</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip addr</code> (<code>ip a</code>), <code>ip -br addr</code></td>
+<td>інтерфейси і їхні адреси</td>
+</tr>
+<tr>
+<td><code>ip route</code></td>
+<td>таблицю маршрутів, шлюз за замовчуванням</td>
+</tr>
+<tr>
+<td><code>ip route get 192.168.10.70</code></td>
+<td>яким шляхом піде пакет до цієї адреси</td>
+</tr>
+<tr>
+<td><code>ip neigh</code></td>
+<td>ARP-таблиця: IP → MAC сусідів</td>
+</tr>
+<tr>
+<td><code>ping -c 3 IP</code></td>
+<td>чи відповідає вузол (ICMP, L3) і за скільки мс</td>
+</tr>
+<tr>
+<td><code>traceroute -n IP</code>, <code>tracepath -n IP</code></td>
+<td>через які маршрутизатори йде пакет (<a href="05_marshrutyzaciya.html">урок 5</a>)</td>
+</tr>
+<tr>
+<td><code>ss -tlnp</code></td>
+<td>хто <strong>слухає</strong> TCP-порти (t — TCP, l — listen, n — числа, p — процес)</td>
+</tr>
+<tr>
+<td><code>ss -ulnp</code> / <code>ss -tn</code></td>
+<td>слухачі UDP / встановлені TCP-з'єднання</td>
+</tr>
+<tr>
+<td><code>nslookup github.com</code>, <code>dig +short github.com</code></td>
+<td>DNS: яка IP в імені</td>
+</tr>
+</tbody>
+</table>
+<p>Справжній вивід на вузлі <code>192.168.10.37/26</code> зі шлюзом <code>192.168.10.1</code> (з лабораторного namespace,
+тому інтерфейсів лише два):</p>
+<div class="hl"><pre><span></span><code class="language-text">$ ip addr
+1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0@if2: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 66:2c:80:33:cc:b1 brd ff:ff:ff:ff:ff:ff link-netns gw
+    inet 192.168.10.37/26 scope global eth0
+       valid_lft forever preferred_lft forever
+
+$ ip route
+default via 192.168.10.1 dev eth0
+192.168.10.0/26 dev eth0 proto kernel scope link src 192.168.10.37
+
+$ ip route get 192.168.10.20
+192.168.10.20 dev eth0 src 192.168.10.37 uid 0         ← напряму
+    cache
+
+$ ip route get 192.168.10.70
+192.168.10.70 via 192.168.10.1 dev eth0 src 192.168.10.37 uid 0     ← через шлюз
+    cache
+
+$ ss -tlnp
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      5            0.0.0.0:8080      0.0.0.0:*    users:(("telemetry_srv",pid=1746,fd=3))
+</code></pre></div>
+
+<p>Читаємо: <code>UP</code> — інтерфейс увімкнений; <code>inet 192.168.10.37/26</code> — адреса і префікс; <code>link/ether</code> — MAC;
+<code>0.0.0.0:8080</code> — програма слухає порт 8080 на всіх адресах (<code>127.0.0.1:8080</code> — тільки локально).</p>
+<p><strong>Платформи:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>WSL / Linux</th>
+<th>macOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>адреси</td>
+<td><code>ip addr</code></td>
+<td><code>ifconfig</code></td>
+</tr>
+<tr>
+<td>маршрути</td>
+<td><code>ip route</code></td>
+<td><code>netstat -rn</code>, <code>route get 8.8.8.8</code></td>
+</tr>
+<tr>
+<td>порти</td>
+<td><code>ss -tlnp</code></td>
+<td><code>lsof -nP -iTCP -sTCP:LISTEN</code></td>
+</tr>
+<tr>
+<td>ARP</td>
+<td><code>ip neigh</code></td>
+<td><code>arp -a</code></td>
+</tr>
+<tr>
+<td>ping, traceroute, dig, nslookup</td>
+<td>так (<code>sudo apt install iputils-ping traceroute dnsutils</code>)</td>
+<td>вбудовані</td>
+</tr>
+</tbody>
+</table>
+<p>У WSL2 у Linux своя віртуальна мережа (адреса на кшталт <code>172.2x.x.x</code>, видно в <code>ip addr</code>), а
+Windows бачить її сервіси через <code>localhost</code> — тому Mission Planner підключається до <code>127.0.0.1:5760</code>.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson03
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="c1">// Урок 3. Підмережа "на пальцях": 192.168.10.37/26 у двійковому вигляді.</span>
+<span class="c1">// Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="c1">// IPv4-адреса — це просто 32-бітне число: 192.168.10.37 = (192 &lt;&lt; 24) | (168 &lt;&lt; 16) | (10 &lt;&lt; 8) | 37</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">make_ip</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">a</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">24</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">b</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">c</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Адреса текстом "a.b.c.d" у буфер out (щонайменше 16 байтів).</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">to_dotted</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="mi">16</span><span class="p">])</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">snprintf</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="s">"%u.%u.%u.%u"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)(</span><span class="n">ip</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">24</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)((</span><span class="n">ip</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">),</span>
+<span class="w">             </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)((</span><span class="n">ip</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)(</span><span class="n">ip</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="c1">// 32 біти групами по 8, через крапку: 35 символів + '\0'.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">to_binary</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="mi">36</span><span class="p">])</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">31</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">out</span><span class="p">[</span><span class="n">pos</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">ip</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">bit</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="sc">'1'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="sc">'0'</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bit</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">out</span><span class="p">[</span><span class="n">pos</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'.'</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">out</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">row</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">binary</span><span class="p">[</span><span class="mi">36</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">dotted</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">(</span><span class="n">ip</span><span class="p">,</span><span class="w"> </span><span class="n">binary</span><span class="p">);</span>
+<span class="w">    </span><span class="n">to_dotted</span><span class="p">(</span><span class="n">ip</span><span class="p">,</span><span class="w"> </span><span class="n">dotted</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s %s  %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">binary</span><span class="p">,</span><span class="w"> </span><span class="n">dotted</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">37</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">26</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// маска: prefix одиниць зліва. Для prefix = 0 зсув на 32 — невизначена поведінка, тому окремо.</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="mi">32</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prefix</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">network</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span><span class="w">          </span><span class="c1">// обнулити біти хоста</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">broadcast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">network</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="o">~</span><span class="n">mask</span><span class="p">;</span><span class="w">  </span><span class="c1">// усі біти хоста = 1</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">          </span><span class="c1">// мінус адреса мережі і broadcast</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Адреса 192.168.10.37/%d</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">prefix</span><span class="p">);</span>
+<span class="w">    </span><span class="n">row</span><span class="p">(</span><span class="s">"адреса     "</span><span class="p">,</span><span class="w"> </span><span class="n">ip</span><span class="p">);</span>
+<span class="w">    </span><span class="n">row</span><span class="p">(</span><span class="s">"маска      "</span><span class="p">,</span><span class="w"> </span><span class="n">mask</span><span class="p">);</span>
+<span class="w">    </span><span class="n">row</span><span class="p">(</span><span class="s">"мережа  (&amp;)"</span><span class="p">,</span><span class="w"> </span><span class="n">network</span><span class="p">);</span>
+<span class="w">    </span><span class="n">row</span><span class="p">(</span><span class="s">"broadcast  "</span><span class="p">,</span><span class="w"> </span><span class="n">broadcast</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">first</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">last</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="n">to_dotted</span><span class="p">(</span><span class="n">network</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">);</span>
+<span class="w">    </span><span class="n">to_dotted</span><span class="p">(</span><span class="n">broadcast</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Діапазон хостів: %s - %s (%u адреси)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)</span><span class="n">hosts</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">others</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="n">make_ip</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">)};</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">char</span><span class="w"> </span><span class="n">text</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">        </span><span class="n">to_dotted</span><span class="p">(</span><span class="n">others</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">text</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">bool</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">others</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">mask</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">network</span><span class="p">;</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">" — та сама мережа: шлемо напряму"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">" — інша мережа: шлемо через шлюз"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Адреса 192.168.10.37/26
+
+адреса      11000000.10101000.00001010.00100101  192.168.10.37
+маска       11111111.11111111.11111111.11000000  255.255.255.192
+мережа  (&amp;) 11000000.10101000.00001010.00000000  192.168.10.0
+broadcast   11000000.10101000.00001010.00111111  192.168.10.63
+
+Діапазон хостів: 192.168.10.1 - 192.168.10.62 (62 адреси)
+
+192.168.10.20 — та сама мережа: шлемо напряму
+192.168.10.70 — інша мережа: шлемо через шлюз
+</code></pre></div>
+
+<p>Тепер на своєму комп'ютері: <code>ip -br addr</code> (macOS: <code>ifconfig</code>) — знайди свою адресу і префікс,
+порахуй вручну адресу мережі, broadcast і кількість хостів, перевір себе прикладом
+(зміни числа в <code>make_ip</code> і <code>prefix</code>).</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Різні маски на вузлах однієї мережі (<code>/24</code> і <code>/26</code>)</td>
+<td>один бачить іншого, а той його — ні</td>
+<td>однакова маска на всіх вузлах сегмента</td>
+</tr>
+<tr>
+<td>Дати пристрою адресу мережі <code>.0</code> або broadcast <code>.63</code></td>
+<td>пристрій «не працює» або ловить чужі пакети</td>
+<td>тільки адреси з діапазону хостів</td>
+</tr>
+<tr>
+<td>Шлюз не з власної підмережі</td>
+<td><code>Nexthop has invalid gateway</code> / немає зв'язку з іншими мережами</td>
+<td>шлюз — адреса роутера у ТВОЇЙ мережі</td>
+</tr>
+<tr>
+<td>Адреса 169.254.x.x</td>
+<td>немає зв'язку</td>
+<td>DHCP не відповів: перевір кабель, сервер, або задай статичну адресу</td>
+</tr>
+<tr>
+<td><code>0xFFFFFFFFu &lt;&lt; 32</code> для <code>/0</code> у C</td>
+<td>невизначена поведінка (undefined behaviour): на x86 маска стане не 0</td>
+<td>окремий випадок <code>prefix == 0</code></td>
+</tr>
+<tr>
+<td>Програма слухає <code>127.0.0.1</code>, а підключаються ззовні</td>
+<td><code>Connection refused</code></td>
+<td>слухати <code>0.0.0.0</code> або адресу інтерфейсу (обережно з безпекою!)</td>
+</tr>
+<tr>
+<td>Два пристрої з однаковою IP</td>
+<td>зв'язок «блимає»</td>
+<td>унікальні адреси; <code>ip neigh</code> покаже, що MAC для IP змінюється</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson03/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ip_to_string</code> — число → <code>"a.b.c.d"</code> у буфер</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>parse_ip</code> — рядок → число з перевіркою формату (результат через вказівник)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>parse_cidr</code> — розбір <code>"192.168.10.37/26"</code> (<code>strchr</code> знайде <code>/</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>calc_subnet</code> — маска, мережа, broadcast, діапазон і кількість хостів (з <code>/0</code>, <code>/31</code>, <code>/32</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>same_subnet</code> — чи в одній мережі дві адреси</td>
+<td>★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>is_private</code> — приватні діапазони</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>mask_to_prefix</code> — <code>255.255.255.192</code> → 26, «дірява» маска → -1</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<p>Додатково (без коду): бортова мережа має 5 вузлів, адреси з <code>10.20.0.0/24</code>. Підбери найменшу
+підмережу, у яку влізуть 5 вузлів і ще 2 запасні адреси, і випиши її адресу, маску і broadcast.</p>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Скільки хостів у мережі <code>/27</code> і яка маска?
+ <br />
+<details><summary>Відповідь</summary>32 адреси в блоці, 30 хостів; маска 255.255.255.224.</details></p>
+</li>
+<li>
+<p>Адреса <code>172.20.5.9</code> — приватна чи публічна?
+ <br />
+<details><summary>Відповідь</summary>Приватна: діапазон 172.16.0.0/12 охоплює 172.16.0.0–172.31.255.255.</details></p>
+</li>
+<li>
+<p>Вузли <code>10.0.0.130/25</code> і <code>10.0.0.100/25</code> — в одній мережі?
+ <br />
+<details><summary>Відповідь</summary>Ні. /25 ділить останній октет на 0–127 і 128–255: .100 у першій половині, .130 у другій.</details></p>
+</li>
+<li>
+<p>Навіщо ARP, якщо IP-адреса вже відома?
+ <br />
+<details><summary>Відповідь</summary>Кадр Ethernet доставляється за MAC-адресою. ARP знаходить MAC за IP у межах своєї мережі (або MAC шлюзу, якщо адресат в іншій мережі).</details></p>
+</li>
+<li>
+<p><code>ping 192.168.1.50</code> працює, а <code>ssh pi@companion</code> — ні: <code>Could not resolve hostname</code>. Що не так?
+ <br />
+<details><summary>Відповідь</summary>Мережа в порядку, не працює DNS-ім'я. Додай <code>192.168.1.50 companion</code> у <code>/etc/hosts</code> або користуйся IP.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>IPv4 = 32-бітне число; маска відділяє мережу від хоста; <code>/26</code> = 26 одиниць.</li>
+<li>Мережа <code>ip &amp; mask</code>, broadcast <code>network | ~mask</code>, хостів <code>2^(32-p) - 2</code>.</li>
+<li>Своя мережа — напряму (ARP дає MAC), чужа — через шлюз з власної мережі.</li>
+<li>Приватні: 10/8, 172.16/12, 192.168/16; <code>127.0.0.1</code> — цей комп'ютер; 169.254 — DHCP не відповів.</li>
+<li>Діагностика: <code>ip addr</code>, <code>ip route (get)</code>, <code>ip neigh</code>, <code>ping</code>, <code>ss -tlnp</code>, <code>dig</code>.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="02_merezhi_osnovy.html">← Урок 2. Мережі: основи</a><a class="next" href="04_komutaciya_vlan.html">Урок 4. Комутація і VLAN (Switching) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "03", "title": "Урок 3. IP-адреси і підмережі", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-subnet-calc.js" defer></script>
+</body>
+</html>

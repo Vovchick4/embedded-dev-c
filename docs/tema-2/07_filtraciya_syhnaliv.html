@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 7. Фільтрація сигналів датчиків · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_shvydkist_o_notaciya.html"><span class="nav-num">1</span><span class="nav-name">Швидкість алгоритму: рахуємо кроки (O-нотація)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_masyvy_poshuk.html"><span class="nav-num">2</span><span class="nav-name">Масиви: пошук, сума, мінімум і максимум</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_sortuvannya_binarnyi_poshuk.html"><span class="nav-num">3</span><span class="nav-name">Сортування та бінарний пошук</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_stek_cherga_kilcevyi_bufer.html"><span class="nav-num">4</span><span class="nav-name">Стек, черга, кільцевий буфер</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_slovnyky_hesh.html"><span class="nav-num">5</span><span class="nav-name">Словники і хеш-таблиці</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_grafy_bfs.html"><span class="nav-num">6</span><span class="nav-name">Карта як граф, пошук шляху в обхід перешкод (BFS)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_filtraciya_syhnaliv.html" aria-current="page"><span class="nav-num">7</span><span class="nav-name">Фільтрація сигналів датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_koordynaty.html"><span class="nav-num">8</span><span class="nav-name">Вектори та координатні системи, широта і довгота</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_vidstan_shvydkist.html"><span class="nav-num">9</span><span class="nav-name">Відстань між точками, швидкість, траєкторія</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_bity.html"><span class="nav-num">10</span><span class="nav-name">Робота з бітами та типи фіксованого розміру</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><h1><span class="lesson-num">Урок 7</span> Фільтрація сигналів датчиків</h1><p class="lesson-meta">Тема 2 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy/code/lesson07" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-2-algorytmy/07_filtraciya_syhnaliv.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке шум і глітч (викид) у даних датчика.</li>
+<li>Ковзне середнє через кільцевий буфер за O(1) — з поточною сумою.</li>
+<li>Медіанний фільтр — найкращий захист від одиничних викидів (копія вікна + сортування вставками).</li>
+<li>Експоненційне згладжування — фільтр з однією змінною пам'яті.</li>
+<li>Як обрати фільтр, чим платимо за згладжування (запізнення) і чому в прошивках <code>float</code>, а не <code>double</code>.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Жоден датчик не показує «чисту» правду. Барометр BMP280 на дроні, що висить нерухомо, видає 50.2, 49.8, 50.5... — це <strong>шум</strong>. Час від часу через порив вітру на отвір датчика чи заваду на шині I2C проскакує 95.0 — це <strong>глітч</strong>. Якщо віддати такі дані регулятору висоти напряму, дрон смикатиметься вгору-вниз, а глітч може спричинити різкий провал. Фільтри — перше, що стоїть між датчиком і логікою польоту. З реальним BMP280 ти працюватимеш у <a href="../tema-3/10_datchyky.html">темі 3, урок 10</a>.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="сигнал-шум-і-глітч">Сигнал, шум і глітч</h3>
+<div class="hl"><pre><span></span><code class="language-text">висота, м
+  95 |                 *                        &lt;- глітч (одиничний викид)
+     |
+     |
+  60 |                                        *
+  55 |                                    * *     &lt;- справжня зміна (набір висоти)
+  50 | * * * * * *       * * * *  *
+     +------------------------------------------&gt; час
+       ^^^^^^^^^^^ шум: дрібні коливання навколо 50
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Що</th>
+<th>Як виглядає</th>
+<th>Що з ним робити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Шум</td>
+<td>дрібні випадкові коливання</td>
+<td>усереднювати</td>
+</tr>
+<tr>
+<td>Глітч</td>
+<td>одиночне «дике» значення</td>
+<td>відкидати (медіана, перевірка стрибка)</td>
+</tr>
+<tr>
+<td>Справжня зміна</td>
+<td>значення стабільно рухається</td>
+<td>пропускати якомога швидше</td>
+</tr>
+</tbody>
+</table>
+<p>Мета фільтра: прибрати шум і глітчі, але не «проспати» справжню зміну.</p>
+<h3 id="фільтр-це-структура-зі-станом">Фільтр — це структура зі станом</h3>
+<p>Кожен фільтр пам'ятає щось про минулі виміри: вікно значень, суму, попередній результат. У C це оформлюють однаково:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">MovingAvg</span><span class="p">;</span><span class="w">        </span><span class="cm">/* стан фільтра */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">ma_init</span><span class="p">(</span><span class="n">MovingAvg</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">);</span><span class="w">               </span><span class="cm">/* почати з нуля */</span>
+<span class="kt">float</span><span class="w"> </span><span class="nf">ma_add</span><span class="p">(</span><span class="n">MovingAvg</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">);</span><span class="w">      </span><span class="cm">/* подати новий вимір, отримати відфільтрований */</span>
+</code></pre></div>
+
+<p>Таких фільтрів у програмі може бути скільки завгодно — по одній змінній <code>MovingAvg</code> на кожен датчик. Жодного <code>malloc</code>: розмір структури відомий під час компіляції.</p>
+<h3 id="чому-float-а-не-double">Чому <code>float</code>, а не <code>double</code></h3>
+<p>STM32F446 має апаратний блок для дробових чисел (FPU), але лише <strong>одинарної точності</strong> — <code>float</code> (4 байти, ~7 значущих цифр). Операції з <code>double</code> (8 байтів) він виконує програмно, у десятки разів повільніше. Точності <code>float</code> для висоти, напруги чи кутів більш ніж достатньо, тому фільтри в прошивках пишуть на <code>float</code>. Константи теж позначаємо літерою <code>f</code>: <code>0.3f</code>, <code>1.0f</code> — інакше <code>1.0</code> буде <code>double</code> і потягне за собою повільні обчислення.</p>
+<p>Наслідок для тестів: порівнюємо з допуском <code>1e-4f</code>, а не <code>1e-6</code> — сім цифр точності вже не дадуть шостого знака після коми в числі 70.0.</p>
+<h3 id="ковзне-середнє">Ковзне середнє</h3>
+<p>Середнє за останні N вимірів. Щойно приходить новий вимір, найстаріший «виходить» з вікна — вікно ковзає по сигналу:</p>
+<div class="hl"><pre><span></span><code class="language-text">сигнал:  50.2  49.8  50.5  50.1  49.7  50.3  95.0 ...
+         [-------- вікно 5 --------]               -&gt; середнє 50.1
+               [-------- вікно 5 --------]         -&gt; середнє 50.1
+                     [-------- вікно 5 --------]   -&gt; середнє 59.1 (глітч потрапив!)
+</code></pre></div>
+
+<p>Наївний спосіб — щоразу додавати N чисел у циклі: O(N) на вимір. Розумний — тримати <strong>поточну суму</strong>: відняти те, що вийшло, додати те, що прийшло. Це O(1), хоч вікно на 5, хоч на 500. А «останні N значень» — це в точності кільцевий буфер з <a href="04_stek_cherga_kilcevyi_bufer.html">уроку 4</a>:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#define AVG_N 5</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="n">AVG_N</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">head</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">MovingAvg</span><span class="p">;</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="nf">ma_add</span><span class="p">(</span><span class="n">MovingAvg</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">AVG_N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">];</span><span class="w">     </span><span class="cm">/* найстаріше виходить з вікна */</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">               </span><span class="cm">/* нове записуємо на його місце */</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">AVG_N</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Поки вікно не заповнилося (перші N − 1 вимірів), ділимо на <code>count</code>, а не на N, — інакше на старті середнє було б заниженим.</p>
+<p><strong>Мінус</strong>: глітч 95.0 «розмазується» на N вимірів — середнє скаче до 59 і тримається там, доки викид не вийде з вікна.</p>
+<blockquote>
+<p>Тонкість: за тисячі вимірів у <code>sum</code> накопичуються дрібні похибки округлення <code>float</code>. У довгоживучих прошивках суму час від часу перераховують наново або тримають у цілих числах (наприклад, висоту в сантиметрах як <code>int32_t</code>).</p>
+</blockquote>
+<h3 id="медіана-середній-за-рангом">Медіана — «середній за рангом»</h3>
+<p><strong>Медіана</strong> — значення, яке стоїть посередині, якщо всі виміри відсортувати:</p>
+<div class="hl"><pre><span></span><code class="language-text">вікно:         50.1  49.7  50.3  95.0  50.0
+відсортоване:  49.7  50.0 [50.1] 50.3  95.0
+                           ^ медіана = 50.1
+середнє:       59.0   &lt;- глітч потягнув середнє вгору
+</code></pre></div>
+
+<p>Один викид опиняється на краю відсортованого списку і на медіану <strong>не впливає взагалі</strong>. Медіана з вікном 5 витримує до 2 глітчів підряд.</p>
+<p>Для парної кількості медіана — середнє двох центральних: <code>{1, 2, 3, 4}</code> → (2 + 3) / 2 = 2.5.</p>
+<p>Сортувати сам кільцевий буфер не можна: зламається порядок «від найстарішого до найновішого». Тому копіюємо вікно в локальний масив (<code>memcpy</code>) і сортуємо копію вставками (<a href="03_sortuvannya_binarnyi_poshuk.html">урок 3</a>): мало коду, без динамічної пам'яті.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">float</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">MED_N</span><span class="p">];</span>
+<span class="n">memcpy</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">tmp</span><span class="p">));</span><span class="w">   </span><span class="cm">/* копія, оригінал не чіпаємо */</span>
+<span class="cm">/* ...сортування вставками перших count елементів... */</span>
+<span class="k">return</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">];</span><span class="w">           </span><span class="cm">/* середній (для непарного count) */</span>
+</code></pre></div>
+
+<p><strong>Мінус</strong>: сортування вікна дорожче за O(1) (для N = 5 — до ~10 порівнянь, дрібниця). І медіана не так добре згладжує дрібний шум, як середнє.</p>
+<h3 id="експоненційне-згладжування-ema">Експоненційне згладжування (EMA)</h3>
+<p>Найдешевший фільтр: пам'ятає <strong>одне</strong> число — попередній результат.</p>
+<div class="hl"><pre><span></span><code class="language-text">нове = alpha * вимір + (1 - alpha) * попереднє
+</code></pre></div>
+
+<p><code>alpha</code> — від 0 до 1, «наскільки довіряємо новому виміру»:</p>
+<table>
+<thead>
+<tr>
+<th>alpha</th>
+<th>Поведінка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>фільтра немає, вихід = вхід</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>швидко реагує, згладжує слабко</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>сильно згладжує, але повільно реагує</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">alpha</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">first</span><span class="p">;</span><span class="w">     </span><span class="cm">/* перше значення беремо як є */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">ExpSmoother</span><span class="p">;</span>
+
+<span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">alpha</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">alpha</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Аналогія: настрій команди. Одна погана новина трохи псує настрій (alpha), але загалом він визначається тим, що було раніше (1 − alpha). Старі значення «забуваються» поступово, експоненційно — звідси назва.</p>
+<p>Пам'ять — 12 байтів, час — O(1). Тому EMA дуже люблять у прошивках: фільтр для потенціометра, для напруги батареї, для «шумного» гіроскопа. Глітчі EMA теж розмазує, але слабше, ніж середнє.</p>
+<h3 id="запізнення-ціна-згладжування">Запізнення — ціна згладжування</h3><div class="widget" data-widget="t2-signal-filter"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Будь-який фільтр бачить минуле, тому відстає від реальності. Подивись на кроки 10–14 у виводі прикладу: дрон уже на 60 м, а фільтри показують 55–57. Що сильніше згладжування — то більше запізнення. Регулятор, що отримує запізнілі дані, реагує пізно — тому вікно не роблять «про запас» великим.</p>
+<h3 id="що-обрати">Що обрати</h3>
+<table>
+<thead>
+<tr>
+<th>Фільтр</th>
+<th>Шум</th>
+<th>Глітчі</th>
+<th>Запізнення</th>
+<th>Пам'ять</th>
+<th>Час</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ковзне середнє N</td>
+<td>добре</td>
+<td>погано (розмазує)</td>
+<td>~N/2 вимірів</td>
+<td>N значень</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>Медіана N</td>
+<td>середньо</td>
+<td><strong>відмінно</strong></td>
+<td>~N/2 вимірів</td>
+<td>N значень</td>
+<td>O(N²) для малого N</td>
+</tr>
+<tr>
+<td>EMA</td>
+<td>добре</td>
+<td>погано</td>
+<td>залежить від alpha</td>
+<td>1 значення</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>На практиці фільтри ставлять ланцюжком: спершу медіана 3–5 прибирає глітчі, потім EMA або середнє згладжує шум.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-2-algorytmy/code/lesson07
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 7. Фільтрація сигналів датчиків</span>
+<span class="cm"> * Збірка: gcc -std=c11 -Wall -Wextra example.c -o example -lm &amp;&amp; ./example</span>
+<span class="cm"> */</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cm">/* ---------- Ковзне середнє: O(1) на значення завдяки поточній сумі ---------- */</span>
+<span class="cp">#define AVG_N 5</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="n">AVG_N</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">head</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">MovingAvg</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">ma_init</span><span class="p">(</span><span class="n">MovingAvg</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">f</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="nf">ma_add</span><span class="p">(</span><span class="n">MovingAvg</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">AVG_N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">];</span><span class="w"> </span><span class="cm">/* найстаріше значення виходить з вікна */</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">           </span><span class="cm">/* нове записуємо на його місце */</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">AVG_N</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* ---------- Медіана: копія вікна + сортування вставками ---------- */</span>
+<span class="cp">#define MED_N 5</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="n">MED_N</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">head</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">MedianFilter</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">med_init</span><span class="p">(</span><span class="n">MedianFilter</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">f</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="nf">med_add</span><span class="p">(</span><span class="n">MedianFilter</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">head</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">MED_N</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">MED_N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">MED_N</span><span class="p">];</span>
+<span class="w">    </span><span class="n">memcpy</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">tmp</span><span class="p">));</span><span class="w"> </span><span class="cm">/* копія: порядок у кільцевому буфері не чіпаємо */</span>
+<span class="w">    </span><span class="cm">/* поки вікно не заповнене, дані лежать у перших count комірках — сортуємо лише їх */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">cur</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">j</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">cur</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">tmp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">j</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+<span class="w">            </span><span class="n">j</span><span class="o">--</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">tmp</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cur</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">tmp</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tmp</span><span class="p">[</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">])</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0f</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* ---------- Експоненційне згладжування: одна змінна пам'яті ---------- */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">alpha</span><span class="p">;</span><span class="w"> </span><span class="cm">/* 0..1: наскільки довіряємо новому виміру */</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">ExpSmoother</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">ema_init</span><span class="p">(</span><span class="n">ExpSmoother</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">alpha</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">alpha</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">    </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="nf">ema_add</span><span class="p">(</span><span class="n">ExpSmoother</span><span class="w"> </span><span class="o">*</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="o">-&gt;</span><span class="n">first</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="cm">/* перше значення беремо як є */</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">alpha</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">alpha</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">f</span><span class="o">-&gt;</span><span class="n">value</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Висота з барометра, м: дрон висить на 50 м, на кроці 6 — глітч, з кроку 10 — набір висоти */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">raw</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">50.2f</span><span class="p">,</span><span class="w"> </span><span class="mf">49.8f</span><span class="p">,</span><span class="w"> </span><span class="mf">50.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">50.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">49.7f</span><span class="p">,</span><span class="w"> </span><span class="mf">50.3f</span><span class="p">,</span><span class="w"> </span><span class="mf">95.0f</span><span class="p">,</span><span class="w"> </span><span class="mf">50.0f</span><span class="p">,</span>
+<span class="w">                         </span><span class="mf">49.9f</span><span class="p">,</span><span class="w"> </span><span class="mf">50.4f</span><span class="p">,</span><span class="w"> </span><span class="mf">52.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">54.0f</span><span class="p">,</span><span class="w"> </span><span class="mf">55.8f</span><span class="p">,</span><span class="w"> </span><span class="mf">58.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">};</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)(</span><span class="k">sizeof</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="mi">0</span><span class="p">]));</span>
+
+<span class="w">    </span><span class="n">MovingAvg</span><span class="w"> </span><span class="n">avg</span><span class="p">;</span>
+<span class="w">    </span><span class="n">MedianFilter</span><span class="w"> </span><span class="n">med</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ExpSmoother</span><span class="w"> </span><span class="n">ema</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ma_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">avg</span><span class="p">);</span>
+<span class="w">    </span><span class="n">med_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">med</span><span class="p">);</span>
+<span class="w">    </span><span class="n">ema_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ema</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3f</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">" i   raw    avg5   med5   ema</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"%2d%7.1f%7.1f%7.1f%7.1f%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ma_add</span><span class="p">(</span><span class="o">&amp;</span><span class="n">avg</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">med_add</span><span class="p">(</span><span class="o">&amp;</span><span class="n">med</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">),</span>
+<span class="w">               </span><span class="n">ema_add</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ema</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"   &lt;- глітч"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Пам'ять фільтрів: avg5 = %d байт, med5 = %d байт, ema = %d байт</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">avg</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">med</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">ema</span><span class="p">));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p>Програма пропускає «шумну» висоту з глітчем на кроці 6 і набором висоти з кроку 10 через три фільтри: середнє з вікном 5, медіану з вікном 5 і EMA з alpha = 0.3.</p>
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text"> i   raw    avg5   med5   ema
+ 0   50.2   50.2   50.2   50.2
+ 1   49.8   50.0   50.0   50.1
+ 2   50.5   50.2   50.2   50.2
+ 3   50.1   50.2   50.2   50.2
+ 4   49.7   50.1   50.1   50.0
+ 5   50.3   50.1   50.1   50.1
+ 6   95.0   59.1   50.3   63.6   &lt;- глітч
+ 7   50.0   59.0   50.1   59.5
+ 8   49.9   59.0   50.0   56.6
+ 9   50.4   59.1   50.3   54.8
+10   52.1   59.5   50.4   54.0
+11   54.0   51.3   50.4   54.0
+12   55.8   52.4   52.1   54.5
+13   58.1   54.1   54.0   55.6
+14   60.0   56.0   55.8   56.9
+
+Пам'ять фільтрів: avg5 = 32 байт, med5 = 28 байт, ema = 12 байт
+</code></pre></div>
+
+<p>Що видно:</p>
+<ul>
+<li><strong>Медіана</strong> взагалі не помітила глітч (50.3 замість 95.0).</li>
+<li><strong>Середнє</strong> 5 кроків поспіль показує «зайві» 9 метрів — доки 95.0 не вийде з вікна.</li>
+<li><strong>EMA</strong> стрибнула до 63.6 і поступово «забуває» глітч.</li>
+<li>На наборі висоти (кроки 10–14) усі три фільтри відстають від сирих даних.</li>
+<li>Усі три фільтри разом займають 72 байти пам'яті.</li>
+</ul>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ділити суму на N, поки вікно не заповнене</td>
+<td>Перші значення занижені (на старті «висота» 10 м замість 50)</td>
+<td>Ділити на <code>count</code></td>
+</tr>
+<tr>
+<td>Перераховувати суму вікна циклом на кожен вимір</td>
+<td>O(N) замість O(1), гальмує на МК</td>
+<td>Тримати <code>sum</code>: мінус старе, плюс нове</td>
+</tr>
+<tr>
+<td>Сортувати сам буфер для медіани</td>
+<td>Ламається порядок кільцевого буфера</td>
+<td>Сортувати копію (<code>memcpy</code> у локальний масив)</td>
+</tr>
+<tr>
+<td>Ковзне середнє проти глітчів</td>
+<td>Викид розмазується на N вимірів</td>
+<td>Медіана або відкидання стрибків</td>
+</tr>
+<tr>
+<td>Занадто велике вікно / мала alpha</td>
+<td>Сильне запізнення, регулятор «запізнюється»</td>
+<td>Підбирати мінімально достатнє згладжування</td>
+</tr>
+<tr>
+<td>Ініціалізувати EMA нулем</td>
+<td>Перші виміри «повзуть» від 0 до 50</td>
+<td>Перше значення брати як є (<code>first</code>)</td>
+</tr>
+<tr>
+<td><code>0.3</code> замість <code>0.3f</code> у прошивці</td>
+<td>Обчислення в <code>double</code>, програмні й повільні</td>
+<td>Суфікс <code>f</code> у константах <code>float</code></td>
+</tr>
+<tr>
+<td>Забути <code>ma_init</code> / <code>memset</code></td>
+<td>У <code>sum</code> і <code>count</code> сміття, фільтр бреше з першого виміру</td>
+<td>Ініціалізуй структуру перед використанням</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson07/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ma_add</code> — ковзне середнє за O(1) з поточною сумою</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>median</code> — медіана набору (парна/непарна кількість, порожній), оригінал не змінювати</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>median_filter3</code> — медіанний фільтр з вікном 3 для всього сигналу</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>exp_smooth</code> — експоненційне згладжування сигналу</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>reject_spikes</code> — відкидання стрибків, більших за <code>max_jump</code>, з підрахунком відкинутих</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому медіана краще за середнє справляється з одиничним глітчем?</li>
+</ol>
+<details><summary>Відповідь</summary>Після сортування викид опиняється на краю, а медіана бере середній елемент — викид на неї не впливає. Середнє ж додає викид у суму.</details>
+
+<ol start="2">
+<li>Вікно ковзного середнього — 4, у ньому 10, 20, 30, 40, сума 100. Прийшло 50. Яка нова сума і середнє, якщо рахувати за O(1)?</li>
+</ol>
+<details><summary>Відповідь</summary>Сума = 100 − 10 + 50 = 140, середнє = 140 / 4 = 35.</details>
+
+<ol start="3">
+<li>EMA з alpha = 0.2, попереднє значення 50, новий вимір 60. Який результат?</li>
+</ol>
+<details><summary>Відповідь</summary>0.2 × 60 + 0.8 × 50 = 12 + 40 = 52.</details>
+
+<ol start="4">
+<li>Чому фільтри в прошивці STM32F4 пишуть на <code>float</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>FPU цього мікроконтролера апаратно рахує лише одинарну точність. <code>double</code> обчислюється програмно і в десятки разів повільніше, а точності <code>float</code> для датчиків вистачає.</details>
+
+<ol start="5">
+<li>Чим платимо за сильніше згладжування?</li>
+</ol>
+<details><summary>Відповідь</summary>Запізненням: відфільтроване значення пізніше реагує на справжні зміни.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Шум усереднюємо, глітчі відкидаємо, справжні зміни намагаємося не затримати.</li>
+<li>Фільтр — <code>struct</code> зі станом + функції <code>*_init</code> і <code>*_add</code>; без <code>malloc</code>, на <code>float</code>.</li>
+<li>Ковзне середнє: кільцевий буфер + поточна сума = O(1).</li>
+<li>Медіана — найкращий захист від одиничних викидів; сортуємо копію вікна вставками.</li>
+<li>EMA: <code>alpha * x + (1 - alpha) * prev</code>, пам'ять — одне число; будь-який фільтр додає запізнення.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="06_grafy_bfs.html">← Урок 6. Карта як граф, пошук шляху в обхід перешкод (BFS)</a><a class="next" href="08_koordynaty.html">Урок 8. Вектори та координатні системи, широта і довгота →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-2", "id": "07", "title": "Урок 7. Фільтрація сигналів датчиків", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t2-signal-filter.js" defer></script>
+</body>
+</html>

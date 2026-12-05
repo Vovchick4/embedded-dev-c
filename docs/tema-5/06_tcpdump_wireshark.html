@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 6. tcpdump і Wireshark · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html" aria-current="page"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 6</span> tcpdump і Wireshark</h1><p class="lesson-meta">Тема 5 · аудиторія 5 год · самостійно 7 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson06" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/06_tcpdump_wireshark.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>захоплювати трафік <code>tcpdump</code>: інтерфейси (<code>lo</code> для SITL), фільтри BPF, запис і читання <code>.pcap</code>;</li>
+<li>аналізувати в Wireshark: display-фільтри, Follow TCP Stream, рукостискання, ретрансміти;</li>
+<li>бачити MAVLink у сирих байтах: <code>0xFD</code> / <code>0xFE</code>, довжина, msgid;</li>
+<li>згенерувати Wireshark-дисектор MAVLink утилітою mavgen і підключити його;</li>
+<li>прочитати <code>.pcap</code> своєю програмою на C.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>«Mission Planner не бачить дрон», «телеметрія приходить з затримкою», «команда не виконується» —
+без захоплення трафіку це вгадування. З <code>tcpdump</code> за хвилину видно: чи є з'єднання, хто перший
+замовк, чи є повтори, які повідомлення реально летять. Файл <code>.pcap</code> прикладають до тікета
+(<a href="08_bag_trekinh.html">урок 8</a>) — і розробник бачить проблему, не маючи твого стенда. tcpdump/Wireshark —
+обов'язкова вимога для всіх трьох ролей.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="tcpdump-і-wireshark-хто-що-робить">tcpdump і Wireshark: хто що робить</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>tcpdump</th>
+<th>Wireshark</th>
+<th>tshark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Інтерфейс</td>
+<td>термінал</td>
+<td>графічний</td>
+<td>термінал</td>
+</tr>
+<tr>
+<td>Де</td>
+<td>є на будь-якому Linux-сервері, Pi, у WSL</td>
+<td>на ноутбуці інженера</td>
+<td>там, де Wireshark</td>
+</tr>
+<tr>
+<td>Сильна сторона</td>
+<td>швидко зняти трафік на віддаленому вузлі</td>
+<td>розбір протоколів, графіки, потоки</td>
+<td>ті самі дисектори, що й Wireshark, у скриптах</td>
+</tr>
+</tbody>
+</table>
+<p>Типовий робочий процес: <strong>знімаєш</strong> <code>tcpdump -w</code> на борту/сервері → копіюєш <code>scp</code> → <strong>аналізуєш</strong> у Wireshark.</p>
+<p>Встановлення: WSL/Linux — <code>sudo apt install tcpdump wireshark tshark</code>; macOS — <code>tcpdump</code> вбудований,
+Wireshark — з wireshark.org або <code>brew install --cask wireshark</code>. У WSL зручно знімати <code>tcpdump</code>, а
+відкривати файл у Wireshark для Windows.</p>
+<h3 id="інтерфейси">Інтерфейси</h3>
+<div class="hl"><pre><span></span><code class="language-bash">tcpdump<span class="w"> </span>-D<span class="w">            </span><span class="c1"># список інтерфейсів</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">1.eth0 [Up, Running, Connected]
+2.any (Pseudo-device that captures on all interfaces) [Up, Running]
+3.lo [Up, Running, Loopback]
+...
+</code></pre></div>
+
+<p>SITL і наша програма спілкуються через <code>127.0.0.1</code>, тобто через <strong>loopback</strong>: на Linux/WSL це <code>lo</code>,
+на macOS — <code>lo0</code>. Трафік до радіомодема чи Pi — через <code>eth0</code>/<code>wlan0</code>. Найчастіша помилка —
+знімати не на тому інтерфейсі й бачити «нічого».</p>
+<h3 id="основні-ключі-tcpdump">Основні ключі tcpdump</h3>
+<table>
+<thead>
+<tr>
+<th>Ключ</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-i lo</code></td>
+<td>інтерфейс</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>не перетворювати адреси й порти в імена (швидше і зрозуміліше)</td>
+</tr>
+<tr>
+<td><code>-c 20</code></td>
+<td>зупинитись після 20 пакетів</td>
+</tr>
+<tr>
+<td><code>-w file.pcap</code></td>
+<td>записати у файл (сирі пакети, для Wireshark)</td>
+</tr>
+<tr>
+<td><code>-r file.pcap</code></td>
+<td>прочитати з файлу замість інтерфейсу</td>
+</tr>
+<tr>
+<td><code>-X</code></td>
+<td>показати вміст у hex і ASCII</td>
+</tr>
+<tr>
+<td><code>-A</code></td>
+<td>тільки ASCII (для текстових протоколів)</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>показати MAC-адреси (L2)</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>більше деталей заголовків</td>
+</tr>
+</tbody>
+</table>
+<p><code>tcpdump</code> потребує прав root: <code>sudo tcpdump ...</code>. Пишучи файл, на Ubuntu він скидає права до
+користувача <code>tcpdump</code>, тому пиши в <code>/tmp</code>: <code>-w /tmp/sitl.pcap</code>, а потім копіюй куди треба.</p>
+<h3 id="фільтри-захоплення-bpf">Фільтри захоплення (BPF)</h3>
+<p>Фільтр у кінці команди відбирає пакети <strong>ще в ядрі</strong> — у файл потрапить тільки потрібне.</p>
+<table>
+<thead>
+<tr>
+<th>Фільтр</th>
+<th>Що ловить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcp port 5760</code></td>
+<td>TCP з портом 5760 у будь-якому напрямку (SITL ↔ наземна станція)</td>
+</tr>
+<tr>
+<td><code>udp port 14550</code></td>
+<td>MAVLink по UDP</td>
+</tr>
+<tr>
+<td><code>host 192.168.1.50</code></td>
+<td>усе з/до цієї адреси</td>
+</tr>
+<tr>
+<td><code>src host 10.20.0.5</code> / <code>dst port 22</code></td>
+<td>тільки звідти / тільки туди</td>
+</tr>
+<tr>
+<td><code>net 10.20.0.0/24</code></td>
+<td>уся підмережа</td>
+</tr>
+<tr>
+<td><code>icmp</code></td>
+<td>ping</td>
+</tr>
+<tr>
+<td><code>arp</code></td>
+<td>ARP-запити й відповіді</td>
+</tr>
+<tr>
+<td><code>tcp port 5760 and not tcp port 22</code></td>
+<td>поєднання: <code>and</code>, <code>or</code>, <code>not</code>, дужки</td>
+</tr>
+<tr>
+<td><code>'tcp[tcpflags] &amp; tcp-syn != 0'</code></td>
+<td>тільки пакети з SYN (початки з'єднань)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="знімаємо-трафік-sitl">Знімаємо трафік SITL</h3>
+<p>Терміналів три (зручно в <code>tmux</code>, <a href="01_linux_pohlybleno.html">урок 1</a>):</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="c1"># термінал 1 — захоплення</span>
+sudo<span class="w"> </span>tcpdump<span class="w"> </span>-i<span class="w"> </span>lo<span class="w"> </span>-n<span class="w"> </span>tcp<span class="w"> </span>port<span class="w"> </span><span class="m">5760</span><span class="w"> </span>-w<span class="w"> </span>/tmp/sitl.pcap
+<span class="c1"># термінал 2 — SITL (тема 4, урок 2), термінал 3 — наземна станція підключається до 5760</span>
+</code></pre></div>
+
+<p>Немає SITL під рукою (або ти на macOS без нього)? Не біда: файл <code>code/lesson06/sitl_mavlink.pcap</code> —
+уже готовий запис такої сесії, і весь урок можна пройти з ним. У записі «борт» слухає TCP 5760 і шле
+HEARTBEAT, SYS_STATUS (батарея) і GLOBAL_POSITION_INT, а «станція» підключається і шле свій HEARTBEAT —
+62 пакети, ~3 с. Свій запис знімеш тією самою командою, коли запустиш SITL з теми 4 (у WSL або Linux)
+і підключиш до нього Mission Planner.</p>
+<blockquote>
+<p>Для викладача: у <code>dlya-vykladacha/instrumenty/</code> лежить <code>mavlink_demo.py</code> — допоміжний генератор такого трафіку без
+ArduPilot (ним і знято <code>sitl_mavlink.pcap</code>). Слухачам він не потрібен.</p>
+</blockquote>
+<p>Почитаємо готовий запис:</p>
+<div class="hl"><pre><span></span><code class="language-bash">tcpdump<span class="w"> </span>-n<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-8
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">19:10:03.685186 IP 127.0.0.1.43774 &gt; 127.0.0.1.5760: Flags [S], seq 180013617, win 65495, options [mss 65495,sackOK,TS val 1055936481 ecr 0,nop,wscale 10], length 0
+19:10:03.685202 IP 127.0.0.1.5760 &gt; 127.0.0.1.43774: Flags [S.], seq 1427340383, ack 180013618, win 65483, options [mss 65495,sackOK,TS val 4041418463 ecr 1055936481,nop,wscale 10], length 0
+19:10:03.685215 IP 127.0.0.1.43774 &gt; 127.0.0.1.5760: Flags [.], ack 1, win 64, options [nop,nop,TS val 1055936481 ecr 4041418463], length 0
+19:10:03.685567 IP 127.0.0.1.43774 &gt; 127.0.0.1.5760: Flags [P.], seq 1:22, ack 1, win 64, options [nop,nop,TS val 1055936481 ecr 4041418463], length 21
+19:10:03.685584 IP 127.0.0.1.5760 &gt; 127.0.0.1.43774: Flags [.], ack 22, win 64, options [nop,nop,TS val 4041418463 ecr 1055936481], length 0
+19:10:03.685914 IP 127.0.0.1.5760 &gt; 127.0.0.1.43774: Flags [P.], seq 1:22, ack 22, win 64, options [nop,nop,TS val 4041418463 ecr 1055936481], length 21
+19:10:03.685938 IP 127.0.0.1.43774 &gt; 127.0.0.1.5760: Flags [.], ack 22, win 64, options [nop,nop,TS val 1055936481 ecr 4041418463], length 0
+19:10:03.686033 IP 127.0.0.1.5760 &gt; 127.0.0.1.43774: Flags [P.], seq 22:65, ack 22, win 64, options [nop,nop,TS val 4041418464 ecr 1055936481], length 43
+</code></pre></div>
+
+<p>Як читати: <code>час IP відправник.порт &gt; отримувач.порт: Flags [...]</code>. Прапорці: <code>S</code> SYN, <code>.</code> ACK,
+<code>P</code> PUSH (є дані), <code>F</code> FIN, <code>R</code> RST. Перші три рядки — рукостискання (<a href="02_merezhi_osnovy.html">урок 2</a>).
+<code>length 21</code> — 21 байт даних: рівно один MAVLink 2 HEARTBEAT (10 заголовок + 9 даних + 2 CRC).</p>
+<h3 id="mavlink-у-сирих-байтах">MAVLink у сирих байтах</h3>
+<div class="hl"><pre><span></span><code class="language-bash">tcpdump<span class="w"> </span>-n<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span>-X<span class="w"> </span><span class="s1">'tcp[tcpflags] &amp; tcp-push != 0'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-14
+</code></pre></div>
+
+<p>Фрагмент (пакет SYS_STATUS від борту, 43 байти даних):</p>
+<div class="hl"><pre><span></span><code class="language-text">19:10:03.686033 IP 127.0.0.1.5760 &gt; 127.0.0.1.43774: Flags [P.], seq 22:65, ack 22, win 64, ...
+    0x0000:  4500 005f 04a4 4000 4006 37f3 7f00 0001  E.._..@.@.7.....
+    0x0010:  7f00 0001 1680 aafe 5513 7c75 0aba ca47  ........U.|u...G
+    0x0020:  8018 0040 fe53 0000 0101 080a f0e3 26e0  ...@.S........&amp;.
+    0x0030:  3ef0 4fe1 fd1f 0000 0101 0101 0000 0000  &gt;.O.............
+    0x0040:  0000 0000 0000 0000 0000 f401 a230 f005  .............0..
+    0x0050:  0000 0000 0000 0000 0000 0000 5791 d3    ............W..
+</code></pre></div>
+
+<p><code>-X</code> показує з IP-заголовка (<code>45</code> = IPv4, 20 байтів). Після 20 байтів IP і 32 байтів TCP (з адреси
+<code>0x0034</code>) починається MAVLink:</p>
+<div class="hl"><pre><span></span><code class="language-text">fd  1f  00  00  01  01  01  01 00 00   00 00 ... a2 30 ...   57 91
+│   │   │   │   │   │   │   └──┬───┘   └── дані 31 Б ──┘     CRC
+│   │   │   │   │   │   │      msgid = 0x000001 = 1 (SYS_STATUS), 3 байти little-endian
+│   │   │   │   │   │   compid 1 (автопілот)
+│   │   │   │   │   sysid 1 (борт №1)
+│   │   │   │   seq 1 (номер повідомлення, 0..255 по колу)
+│   │   │   compat_flags
+│   │   incompat_flags (біт 0 = є підпис)
+│   len = 0x1f = 31 байт даних
+стартовий байт: 0xFD = MAVLink 2  (0xFE = MAVLink 1)
+</code></pre></div>
+
+<p>У даних <code>a2 30</code> — це <code>0x30a2</code> = 12450 мВ: напруга батареї 12.45 В (little-endian). Повний розмір
+повідомлення MAVLink 2: 10 + len + 2 (+13, якщо підписане); MAVLink 1: 6 + len + 2.</p>
+<p>Важливо: TCP — потік, тож в одному сегменті може бути кілька повідомлень або пів повідомлення.
+Розбирач шукає <code>0xFD</code>/<code>0xFE</code> і перевіряє CRC — як автомат з <a href="../tema-3/14_mini_proekt_telemetriya.html">теми 3, урок 14</a>.</p>
+<h3 id="wireshark-display-фільтри">Wireshark: display-фільтри</h3><div class="widget" data-widget="t5-packet-dissector"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Відкрий <code>sitl_mavlink.pcap</code> у Wireshark (File → Open). <strong>Display-фільтр</strong> (рядок угорі) лише
+ховає зайве у вже захопленому — синтаксис інший, ніж у BPF:</p>
+<table>
+<thead>
+<tr>
+<th>Display-фільтр</th>
+<th>Що показує</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcp.port == 5760</code></td>
+<td>трафік SITL</td>
+</tr>
+<tr>
+<td><code>ip.addr == 192.168.1.50</code></td>
+<td>з/до адреси</td>
+</tr>
+<tr>
+<td><code>tcp.flags.syn == 1</code></td>
+<td>початки з'єднань</td>
+</tr>
+<tr>
+<td><code>tcp.flags.reset == 1</code></td>
+<td>аварійні обриви (RST)</td>
+</tr>
+<tr>
+<td><code>tcp.analysis.retransmission</code></td>
+<td>повторні передачі</td>
+</tr>
+<tr>
+<td><code>tcp.len &gt; 0</code></td>
+<td>тільки сегменти з даними (без порожніх ACK)</td>
+</tr>
+<tr>
+<td><code>icmp \|\| arp</code></td>
+<td>ping і ARP</td>
+</tr>
+</tbody>
+</table>
+<p>Корисне меню:
+- <strong>Analyze → Follow → TCP Stream</strong> — весь діалог одного з'єднання підряд, кольорами сторін
+  (вибери <em>Show data as: Hex Dump</em>, щоб бачити MAVLink-байти);
+- <strong>Statistics → Conversations</strong> — хто з ким і скільки байтів;
+- <strong>Statistics → I/O Graphs</strong> — пакетів за секунду (видно, коли телеметрія «заїкається»).</p>
+<p>Те саме в терміналі через <code>tshark</code>:</p>
+<div class="hl"><pre><span></span><code class="language-bash">tshark<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s2">"tcp.flags.syn==1 || tcp.flags.reset==1"</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">    1   0.000000    127.0.0.1 → 127.0.0.1    TCP 74 43774 → 5760 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=1055936481 TSecr=0 WS=1024
+    2   0.000016    127.0.0.1 → 127.0.0.1    TCP 74 5760 → 43774 [SYN, ACK] Seq=0 Ack=1 Win=65483 Len=0 MSS=65495 SACK_PERM TSval=4041418463 TSecr=1055936481 WS=1024
+   62   3.017988    127.0.0.1 → 127.0.0.1    TCP 66 5760 → 43774 [RST, ACK] Seq=625 Ack=400 Win=65536 Len=0 TSval=4041421481 TSecr=1055938984
+</code></pre></div>
+
+<p>З'єднання завершилось <strong>RST</strong>, а не FIN: «борт» закрив сокет, коли в ньому лишались непрочитані
+дані. У тікеті це деталь, яку варто згадати.</p>
+<div class="hl"><pre><span></span><code class="language-bash">tshark<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span>-Y<span class="w"> </span>tcp.analysis.retransmission
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">   15   0.008906    127.0.0.1 → 127.0.0.1    TCP 87 [TCP Retransmission] 43774 → 5760 [PSH, ACK] Seq=64 Ack=105 Win=65536 Len=21 TSval=1055936490 TSecr=1055936482
+</code></pre></div>
+
+<p>Справжній <strong>ретрансміт</strong> навіть на <code>lo</code>: сегмент повторено через 8 мс. Поодинокі — норма, сотні за
+хвилину на радіоканалі — тікет «погана якість зв'язку».</p>
+<h3 id="дисектор-mavlink-для-wireshark">Дисектор MAVLink для Wireshark</h3>
+<p>Wireshark «з коробки» не знає MAVLink і показує просто <code>TCP ... Len=21</code>. Дисектор (розбирач) на
+Lua генерує утиліта <strong>mavgen</strong> — той самий генератор, яким зроблено MAVLink C library з
+<a href="../tema-4/03_mavlink_c.html">теми 4, уроку 3</a> (там <code>--lang=C</code>, тут <code>--lang=WLua</code>). mavgen написаний
+на Python, але програмувати на ньому не треба: це звичайна утиліта командного рядка, як <code>cmake</code>, і ставиться
+одним пакетом <code>pymavlink</code>. XML-описи повідомлень уже лежать усередині пакета:
+<code>pymavlink/dialects/v20/common.xml</code>, <code>ardupilotmega.xml</code> тощо.</p>
+<div class="hl"><pre><span></span><code class="language-bash">python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>~/mavenv<span class="w">                 </span><span class="c1"># окреме оточення для утиліти, щоб не чіпати системні пакети</span>
+<span class="nb">source</span><span class="w"> </span>~/mavenv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>pymavlink
+<span class="nv">XML</span><span class="o">=</span><span class="k">$(</span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pymavlink, os; print(os.path.join(os.path.dirname(pymavlink.__file__), 'dialects', 'v20', 'common.xml'))"</span><span class="k">)</span>
+python3<span class="w"> </span>-m<span class="w"> </span>pymavlink.tools.mavgen<span class="w"> </span>--lang<span class="o">=</span>WLua<span class="w"> </span>--wire-protocol<span class="o">=</span><span class="m">2</span>.0<span class="w"> </span>--output<span class="o">=</span>mavlink_2_common.lua<span class="w"> </span><span class="s2">"</span><span class="nv">$XML</span><span class="s2">"</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Found 210 MAVLink message types in 3 XML files
+Generating mavlink_2_common.lua
+Generating preamble
+Generating epilog
+Generated mavlink_2_common.lua OK
+</code></pre></div>
+
+<p>Рядок <code>XML=...</code> лише знаходить, де всередині встановленого пакета лежить <code>common.xml</code>. Готовий
+<code>mavlink_2_common.lua</code> можна й не генерувати самому — попроси у викладача. (Кількість повідомлень залежить від версії pymavlink.) Для ArduPilot краще взяти <code>ardupilotmega.xml</code>
+замість <code>common.xml</code> — у ньому ще й повідомлення, специфічні для ArduPilot. Якщо працюєш з репозиторієм
+mavlink (<code>git clone https://github.com/mavlink/mavlink</code>), шлях інший: <code>message_definitions/v1.0/common.xml</code>.</p>
+<p>Згенерований файл (~3 МБ) сам реєструє MAVLink на портах UDP 14550, 14580, 18570 і TCP 5760–5763.</p>
+<p><strong>Підключення до Wireshark:</strong>
+1. <strong>Help → About Wireshark → Folders</strong> — знайди рядок <strong>Personal Lua Plugins</strong> (на Linux і macOS
+   зазвичай <code>~/.local/lib/wireshark/plugins</code>, на Windows <code>%APPDATA%\Wireshark\plugins</code>). Папки може
+   ще не бути — створи.
+2. Скопіюй туди <code>mavlink_2_common.lua</code> (з WSL: <code>cp mavlink_2_common.lua /mnt/c/Users/&lt;ім'я&gt;/AppData/Roaming/Wireshark/plugins/</code>).
+3. <strong>Analyze → Reload Lua Plugins</strong> або перезапусти Wireshark.
+4. Фільтр <code>mavlink_proto</code> — тепер у колонці Protocol написано <strong>MAVLink 2.0</strong>, а в Info — назва повідомлення.</p>
+<p>Не запускай Wireshark через <code>sudo</code>: від root Lua-плагіни не завантажуються. На Ubuntu дозволь захоплення
+звичайному користувачу: <code>sudo dpkg-reconfigure wireshark-common</code> (відповісти <em>Yes</em>),
+<code>sudo usermod -aG wireshark $USER</code>, вийти й зайти знову.</p>
+<p>Те саме в tshark (без встановлення плагіна, звичайним користувачем):</p>
+<div class="hl"><pre><span></span><code class="language-bash">tshark<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span>-X<span class="w"> </span>lua_script:mavlink_2_common.lua<span class="w"> </span>-Y<span class="w"> </span>mavlink_proto<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">    4   0.000381    127.0.0.1 → 127.0.0.1    MAVLink 2.0 87 HEARTBEAT
+    6   0.000728    127.0.0.1 → 127.0.0.1    MAVLink 2.0 87 HEARTBEAT
+    8   0.000847    127.0.0.1 → 127.0.0.1    MAVLink 2.0 109 SYS_STATUS
+   10   0.000882    127.0.0.1 → 127.0.0.1    MAVLink 2.0 106 GLOBAL_POSITION_INT
+   12   0.001006    127.0.0.1 → 127.0.0.1    MAVLink 2.0 87 HEARTBEAT
+</code></pre></div>
+
+<p>Display-фільтри по полях MAVLink: <code>mavlink_proto.msgid == 33</code>, <code>mavlink_proto.sysid == 1</code>,
+<code>mavlink_proto.SYS_STATUS_voltage_battery &lt; 11000</code> (батарея нижче 11 В). Вивести поля таблицею:</p>
+<div class="hl"><pre><span></span><code class="language-bash">tshark<span class="w"> </span>-r<span class="w"> </span>sitl_mavlink.pcap<span class="w"> </span>-X<span class="w"> </span>lua_script:mavlink_2_common.lua<span class="w"> </span>-Y<span class="w"> </span><span class="s1">'mavlink_proto.msgid == 1'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">       </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>mavlink_proto.SYS_STATUS_voltage_battery<span class="w"> </span>-e<span class="w"> </span>mavlink_proto.SYS_STATUS_battery_remaining
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">8   12450   87
+18  12450   87
+27  12450   87
+...
+</code></pre></div>
+
+<h3 id="формат-pcap">Формат .pcap</h3>
+<p>Файл <code>.pcap</code> простий — його легко прочитати самому:</p>
+<div class="hl"><pre><span></span><code class="language-text">глобальний заголовок, 24 байти (зміщення: поле(розмір)):
+  0 magic(4) | 4 version_major(2) | 6 version_minor(2) | 8 thiszone(4) | 12 sigfigs(4) | 16 snaplen(4) | 20 linktype(4)
+
+далі для кожного пакета:
+  заголовок запису, 16 байтів:  0 ts_sec(4) | 4 ts_usec(4) | 8 incl_len(4) | 12 orig_len(4)
+  дані: incl_len байтів (кадр Ethernet: MAC, IP, TCP, MAVLink ...)
+</code></pre></div>
+
+<ul>
+<li>Заголовки pcap — у порядку байтів машини, що знімала (практично завжди <strong>little-endian</strong>): у файлі
+  перші байти <code>d4 c3 b2 a1</code> — це magic <code>0xa1b2c3d4</code>. Якщо прочитав <code>0xd4c3b2a1</code> — файл з big-endian машини.
+  <code>0xa1b23c4d</code> — час у наносекундах.</li>
+<li><code>incl_len</code> — скільки байтів збережено, <code>orig_len</code> — скільки було в мережі (менше, якщо обрізав snaplen).</li>
+<li><code>linktype</code> 1 — Ethernet (Linux <code>lo</code> теж), 0 — loopback macOS (<code>lo0</code>, 4 байти заголовка замість 14).</li>
+<li>Сучасний Wireshark за замовчуванням зберігає <strong>.pcapng</strong> — інший формат. Для вправ: File → Save As → <em>Wireshark/tcpdump - pcap</em>.</li>
+<li>Дані пакетів усередині — у мережевому порядку (big-endian), MAVLink — little-endian. Три різні порядки в одному файлі!</li>
+</ul>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p><code>example.c</code> читає <code>.pcap</code> (<code>fopen</code>/<code>fread</code> у буфер з <code>malloc</code>), рахує пакети і байти, дістає дані TCP і рахує MAVLink за msgid
+(перше повідомлення в кожному сегменті):</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson06
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example<span class="w"> </span>sitl_mavlink.pcap
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Файл: sitl_mavlink.pcap, 6180 байтів
+Версія 2.4, snaplen 262144, linktype 1 (1 = Ethernet, 0 = loopback macOS)
+Пакетів: 62, байтів у пакетах: 5164, тривалість ~3 с
+З даними (не порожні ACK): 38
+MAVLink 2 за msgid (перше повідомлення в кожному пакеті):
+  0 HEARTBEAT: 26
+  1 SYS_STATUS: 6
+  33 GLOBAL_POSITION_INT: 6
+</code></pre></div>
+
+<p>Перевірка: 24 + 62 × 16 + 5164 = 6180 — розмір файлу зійшовся. Wireshark нарахує HEARTBEAT <strong>25</strong>, а не
+26: ретрансміт (пакет 15) він не рахує вдруге, а наш простий лічильник — рахує. Такі розбіжності між
+інструментами і треба вміти пояснити.</p>
+<p>Тепер зніми свій файл зі справжнього SITL і запусти приклад на ньому.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Знімати на <code>eth0</code>, коли трафік іде через <code>127.0.0.1</code></td>
+<td>«0 packets captured»</td>
+<td><code>-i lo</code> (macOS <code>-i lo0</code>)</td>
+</tr>
+<tr>
+<td><code>tcpdump</code> без <code>sudo</code></td>
+<td><code>You don't have permission ...</code></td>
+<td><code>sudo tcpdump ...</code></td>
+</tr>
+<tr>
+<td><code>-w ~/sitl.pcap</code></td>
+<td><code>Permission denied</code> (tcpdump скидає права)</td>
+<td>пиши в <code>/tmp/sitl.pcap</code>, потім копіюй</td>
+</tr>
+<tr>
+<td>Плутати BPF і display-фільтр</td>
+<td><code>tcp port 5760</code> у Wireshark — помилка синтаксису</td>
+<td>BPF: <code>tcp port 5760</code>; display: <code>tcp.port == 5760</code></td>
+</tr>
+<tr>
+<td>Wireshark через <code>sudo</code></td>
+<td>Lua-дисектор не працює, ризики безпеки</td>
+<td>група <code>wireshark</code>, запуск звичайним користувачем</td>
+</tr>
+<tr>
+<td>Чекати 1 TCP-сегмент = 1 MAVLink</td>
+<td>розбір ламається на склеєних/розрізаних повідомленнях</td>
+<td>шукати <code>0xFD</code>/<code>0xFE</code> у потоці, збирати в буфер</td>
+</tr>
+<tr>
+<td>Відкрити <code>.pcapng</code> своєю програмою</td>
+<td>«Це не pcap»</td>
+<td>зберегти як pcap або <code>tcpdump -w</code></td>
+</tr>
+<tr>
+<td>Не перевірити <code>fopen</code> на <code>NULL</code> або читати поле за межами <code>incl_len</code></td>
+<td><code>Segmentation fault</code> на чужому чи обрізаному файлі</td>
+<td>перевіряй кожен вказівник і довжину перед читанням; збирай з <code>-fsanitize=address</code></td>
+</tr>
+<tr>
+<td>Знімати «все підряд» годину</td>
+<td>файл на гігабайти, нічого не знайти</td>
+<td>фільтр BPF + <code>-c</code> або ротація <code>-C</code>/<code>-G</code></td>
+</tr>
+<tr>
+<td>Захоплювати чужу мережу</td>
+<td>порушення закону і правил</td>
+<td>тільки свої інтерфейси, стенди і мережі, де маєш дозвіл</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<h3 id="код-exercisesc">Код (exercises.c)</h3>
+<p>Файл: <code>code/lesson06/exercises.c</code>, запускай з папки <code>code/lesson06</code> (вправа 6 читає <code>sitl_mavlink.pcap</code>).</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>read_u32le</code> — число з 4 байтів little-endian</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>parse_global_header</code> — magic (мікро-/наносекунди), версія, snaplen, linktype</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>read_packets</code> — усі записи в масив <code>Packet</code> (дані — вказівник усередину файлу), обрізаний останній відкинути</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>total_bytes</code> — сума байтів пакетів</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>find_mavlink</code> — усі msgid у потоці (MAVLink 1 і 2, підпис, сміття, обрізане повідомлення)</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>load_file</code> (<code>fopen</code>, <code>fseek</code>/<code>ftell</code>, <code>malloc</code>, <code>fread</code>) + перевірка на справжньому <code>sitl_mavlink.pcap</code>: 62 пакети, 5164 байти</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<h3 id="практика-з-інструментами">Практика з інструментами</h3>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>tcpdump -n -r sitl_mavlink.pcap</code> — знайди рукостискання і RST, випиши номери пакетів</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Згенеруй дисектор, підключи до Wireshark, відфільтруй <code>mavlink_proto.msgid == 33</code> і знайди висоту <code>relative_alt</code> в останньому пакеті</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Зніми власний запис SITL на 30 с з <code>-w /tmp/my.pcap</code>, у Wireshark побудуй I/O Graph з фільтром <code>mavlink_proto.msgid == 0</code>: скільки HEARTBEAT за секунду?</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Під час запису зупини «станцію» Ctrl+C. Знайди в записі, хто і як закрив з'єднання (FIN чи RST)</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Чим фільтр захоплення відрізняється від display-фільтра?
+ <br />
+<details><summary>Відповідь</summary>Фільтр захоплення (BPF, <code>tcp port 5760</code>) відбирає пакети ще під час запису — решта не потрапить у файл. Display-фільтр Wireshark (<code>tcp.port == 5760</code>) тільки ховає пакети при перегляді; файл не змінюється.</details></p>
+</li>
+<li>
+<p>Як за першим байтом даних відрізнити MAVLink 1 від MAVLink 2 і де шукати msgid?
+ <br />
+<details><summary>Відповідь</summary><code>0xFE</code> — MAVLink 1, msgid — 1 байт на зміщенні 5. <code>0xFD</code> — MAVLink 2, msgid — 3 байти little-endian на зміщеннях 7–9.</details></p>
+</li>
+<li>
+<p>Чому в <code>sitl_mavlink.pcap</code> 62 пакети, а MAVLink-повідомлень помітно менше?
+ <br />
+<details><summary>Відповідь</summary>Частина пакетів — службові TCP: рукостискання, порожні ACK-підтвердження, RST. Дані несуть тільки 38 сегментів.</details></p>
+</li>
+<li>
+<p>На якому інтерфейсі знімати трафік між SITL і Mission Planner у WSL?
+ <br />
+<details><summary>Відповідь</summary>На <code>lo</code> у WSL: SITL слухає <code>127.0.0.1:5760</code>, тому <code>sudo tcpdump -i lo -n tcp port 5760</code>.</details></p>
+</li>
+<li>
+<p>Що означає <code>[TCP Retransmission]</code> і коли це проблема?
+ <br />
+<details><summary>Відповідь</summary>Відправник не отримав вчасно підтвердження і повторив сегмент. Поодинокі повтори — норма; багато повторів означають втрати в каналі, перевантаження або проблему з обладнанням.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li><code>sudo tcpdump -i lo -n tcp port 5760 -w /tmp/sitl.pcap</code> — запис SITL; <code>-r</code> — читання; <code>-X</code> — байти.</li>
+<li>BPF (<code>tcp port 5760</code>) — при захопленні; display-фільтри (<code>tcp.port == 5760</code>) — у Wireshark.</li>
+<li>Follow TCP Stream, Conversations, <code>tcp.analysis.retransmission</code>, SYN/RST — головні інструменти діагностики.</li>
+<li>MAVLink: <code>0xFD</code> (v2: len, flags, seq, sysid, compid, msgid 3 Б) / <code>0xFE</code> (v1); дисектор — <code>mavgen --lang=WLua</code>.</li>
+<li><code>.pcap</code> = 24 байти заголовка + записи (16 байтів + дані), little-endian, magic <code>0xa1b2c3d4</code>.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="05_marshrutyzaciya.html">← Урок 5. Маршрутизація (Routing)</a><a class="next" href="07_sokety_c.html">Урок 7. Сокети POSIX на C →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "06", "title": "Урок 6. tcpdump і Wireshark", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-packet-dissector.js" defer></script>
+</body>
+</html>

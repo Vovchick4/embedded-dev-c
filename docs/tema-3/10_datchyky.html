@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 10. Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html" aria-current="page"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 10</span> Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</h1><p class="lesson-meta">Тема 3 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson10" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/10_datchyky.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Як написати маленький драйвер датчика на C поверх HAL I2C — без жодних бібліотек Arduino.</li>
+<li>MPU-6050: регістри <code>WHO_AM_I</code> (0x75), <code>PWR_MGMT_1</code> (0x6B), <code>ACCEL_XOUT_H</code> (0x3B), кути нахилу.</li>
+<li>BMP280: chip id (0xD0 = 0x58), калібрувальні коефіцієнти, цілочисельна компенсація за даташитом Bosch, висота.</li>
+<li>QMC5883L (0x0D): магнітне поле і курс.</li>
+<li>GPS NEO-M8N: власний парсер NMEA (<code>$GNRMC</code>, <code>$GNGGA</code>, контрольна сума) поверх прийому UART
+  по перериванню (<code>HAL_UART_Receive_IT</code> по одному байту) у кільцевий буфер.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Автопілот бачить світ лише через датчики: кути — з IMU, висоту — з барометра, курс — з компаса,
+координати — з GPS. ArduPilot має власні драйвери для кожного чипа (<code>AP_InertialSensor</code>, <code>AP_Baro</code>,
+<code>AP_Compass</code>, <code>AP_GPS</code>) — і влаштовані вони саме так, як ми сьогодні напишемо: прочитати ідентифікатор,
+налаштувати регістри, періодично читати «сирі» дані й перераховувати в фізичні величини. Хто вміє
+написати драйвер за даташитом, той вміє і полагодити чужий.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="датчики-нашого-набору">Датчики нашого набору</h3>
+<table>
+<thead>
+<tr>
+<th>Датчик</th>
+<th>Що міряє</th>
+<th>Інтерфейс / адреса</th>
+<th>Слабке місце</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPU-6050: акселерометр</td>
+<td>прискорення по X, Y, Z (включно з g)</td>
+<td>I2C 0x68</td>
+<td>вібрації від моторів</td>
+</tr>
+<tr>
+<td>MPU-6050: гіроскоп</td>
+<td>кутову швидкість, °/с</td>
+<td>(той самий чип)</td>
+<td>дрейф: інтеграл «пливе»</td>
+</tr>
+<tr>
+<td>BMP280</td>
+<td>тиск і температуру → висоту</td>
+<td>I2C 0x76 / 0x77</td>
+<td>вітер, сонце, обдув гвинтами</td>
+</tr>
+<tr>
+<td>QMC5883L</td>
+<td>магнітне поле Землі → курс</td>
+<td>I2C 0x0D</td>
+<td>залізо і струми поруч, потребує калібрування</td>
+</tr>
+<tr>
+<td>u-blox NEO-M8N</td>
+<td>координати, висоту, швидкість, час</td>
+<td>UART 9600</td>
+<td>1–10 Гц, кілька метрів похибки, немає сигналу в приміщенні</td>
+</tr>
+</tbody>
+</table>
+<p>Багато дешевих модулів з написом «HMC5883L» насправді мають чип QMC5883L (адреса 0x0D, а не 0x1E,
+і зовсім інші регістри). I2C-сканер з <a href="09_protokoly_uart_i2c_spi.html">уроку 9</a> швидко покаже, що в тебе.</p>
+<h3 id="як-влаштований-драйвер">Як влаштований драйвер</h3>
+<p>Кожен драйвер у <code>code/lesson10/</code> — пара файлів <code>.h</code> + <code>.c</code> (модулі з <a href="../tema-1/09_struktury_i_moduli.html">теми 1, урок 9</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Що всередині</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mpu6050.h/.c</code></td>
+<td><code>mpu6050_init()</code>, <code>mpu6050_read()</code>, чиста функція <code>mpu6050_parse()</code></td>
+</tr>
+<tr>
+<td><code>bmp280.h/.c</code></td>
+<td><code>bmp280_init()</code>, <code>bmp280_read()</code>, чисті <code>bmp280_parse_calib()</code>, <code>bmp280_compensate_t/_p()</code></td>
+</tr>
+<tr>
+<td><code>qmc5883l.h/.c</code></td>
+<td><code>qmc5883l_init()</code>, <code>qmc5883l_read()</code></td>
+</tr>
+<tr>
+<td><code>nmea.h/.c</code></td>
+<td>збирач рядків і парсер NMEA — чистий C, без HAL</td>
+</tr>
+<tr>
+<td><code>ringbuf.h/.c</code></td>
+<td>кільцевий буфер байтів для прийому UART</td>
+</tr>
+<tr>
+<td><code>sensors_bus.h/.c</code></td>
+<td>налаштування I2C1 і USART1, обробник переривання USART1</td>
+</tr>
+</tbody>
+</table>
+<p>Правило: усе, що можна, — <strong>чисті функції</strong> без HAL (розбір байтів, формули). Їх легко перевірити на
+ПК (вправи), а HAL-частина лишається тонкою: прочитати байти — віддати чистій функції.
+Кожна функція з I/O повертає <code>HAL_StatusTypeDef</code>, і <code>main.c</code> знає, чи датчик живий.</p>
+<h3 id="mpu-6050-imu">MPU-6050: IMU</h3>
+<p>Регістри з документа «MPU-6000/MPU-6050 Register Map» (InvenSense):</p>
+<table>
+<thead>
+<tr>
+<th>Регістр</th>
+<th>Адреса</th>
+<th>Що робимо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHO_AM_I</code></td>
+<td>0x75</td>
+<td>читаємо: має бути <strong>0x68</strong> (MPU-6500 відповість 0x70 — схожий, але інший чип)</td>
+</tr>
+<tr>
+<td><code>PWR_MGMT_1</code></td>
+<td>0x6B</td>
+<td>після ввімкнення чип <strong>спить</strong> (біт SLEEP = 1); пишемо 0x01: прокинутись, такт від гіроскопа</td>
+</tr>
+<tr>
+<td><code>CONFIG</code></td>
+<td>0x1A</td>
+<td>0x03 — вбудований цифровий фільтр ~44 Гц</td>
+</tr>
+<tr>
+<td><code>GYRO_CONFIG</code> / <code>ACCEL_CONFIG</code></td>
+<td>0x1B / 0x1C</td>
+<td>0x00 — діапазони ±250 °/с і ±2 g</td>
+</tr>
+<tr>
+<td><code>ACCEL_XOUT_H</code></td>
+<td>0x3B</td>
+<td>звідси 14 байтів одним читанням: AX, AY, AZ, TEMP, GX, GY, GZ</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint8_t</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">14</span><span class="p">];</span>
+<span class="n">HAL_I2C_Mem_Read</span><span class="p">(</span><span class="n">hi2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x68</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x3B</span><span class="p">,</span><span class="w"> </span><span class="n">I2C_MEMADD_SIZE_8BIT</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+<span class="kt">int16_t</span><span class="w"> </span><span class="n">ax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">int16_t</span><span class="p">)((</span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span><span class="w">   </span><span class="cm">/* СТАРШИЙ байт першим (big-endian) */</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">ax_g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ax</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">16384.0f</span><span class="p">;</span><span class="w">                       </span><span class="cm">/* ±2 g: 16384 одиниць = 1 g */</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">gz_dps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gz</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">131.0f</span><span class="p">;</span><span class="w">                       </span><span class="cm">/* ±250 °/с: 131 одиниця = 1 °/с */</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">temp_c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">340.0f</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">36.53f</span><span class="p">;</span><span class="w">            </span><span class="cm">/* формула з документа Register Map */</span>
+</code></pre></div>
+
+<p>Читати всі 14 байтів одним запитом важливо: чип гарантує, що вони з одного моменту вимірювання.</p>
+<h3 id="акселерометр-кути-нахилу">Акселерометр: кути нахилу</h3>
+<p>Коли дрон висить нерухомо, акселерометр міряє тільки силу тяжіння — вектор g «вниз». За тим, як цей
+вектор розподілився між осями, знаходимо нахил:</p>
+<div class="hl"><pre><span></span><code class="language-text"> roll  (крен)   = atan2(ay, az)
+ pitch (тангаж) = atan2(-ax, sqrt(ay² + az²))
+</code></pre></div>
+
+<p><code>atan2f</code> повертає радіани; × 57.3 → градуси. Курс (yaw) акселерометр не бачить. У польоті прискорення
+від руху і вібрації змішуються з g, тому кути «шумлять»; гіроскоп навпаки — плавний, але дрейфує.
+Їх поєднують (комплементарний фільтр, EKF) — це вже тема польотних алгоритмів.</p>
+<p>На Cortex-M4F <code>float</code> (і <code>sinf</code>, <code>atan2f</code>, <code>sqrtf</code>) рахує апаратний FPU. А от <code>double</code> — програмно і в
+десятки разів повільніше: у прошивках пиши <code>1.0f</code>, <code>atan2f</code>, а не <code>1.0</code>, <code>atan2</code>.</p>
+<h3 id="bmp280-барометр-і-компенсація">BMP280: барометр і компенсація</h3>
+<p>BMP280 видає «сирі» 20-бітні <code>adc_T</code> і <code>adc_P</code>, які самі по собі нічого не означають: кожен чип на
+заводі виміряли і записали в нього <strong>12 калібрувальних коефіцієнтів</strong> (регістри 0x88..0x9F, по 2 байти,
+<strong>молодший першим</strong>): <code>dig_T1</code> (unsigned), <code>dig_T2</code>, <code>dig_T3</code>, <code>dig_P1</code> (unsigned), <code>dig_P2</code>..<code>dig_P9</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Регістр</th>
+<th>Адреса</th>
+<th>Що робимо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>0xD0</td>
+<td>має бути <strong>0x58</strong> (0x60 — BME280, 0x55 — BMP180)</td>
+</tr>
+<tr>
+<td>калібрування</td>
+<td>0x88..0x9F</td>
+<td>читаємо 24 байти один раз при старті</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>0xF5</td>
+<td>0x10: фільтр IIR ×16</td>
+</tr>
+<tr>
+<td><code>ctrl_meas</code></td>
+<td>0xF4</td>
+<td>0x57: oversampling T ×2, P ×16, режим normal (вимірює безперервно)</td>
+</tr>
+<tr>
+<td>дані</td>
+<td>0xF7..0xFC</td>
+<td>6 байтів: тиск (msb, lsb, xlsb), температура (msb, lsb, xlsb)</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int32_t</span><span class="w"> </span><span class="n">adc_p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 20 бітів */</span>
+</code></pre></div>
+
+<p>Формули компенсації — з даташиту Bosch BMP280 (розділ «Compensation formula», цілочисельна версія;
+для тиску — 64-бітна). Спершу температура, бо вона дає <code>t_fine</code>, потрібну для тиску:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int32_t</span><span class="w"> </span><span class="n">var1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(((</span><span class="n">adc_t</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">((</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">T1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">T2</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">11</span><span class="p">;</span>
+<span class="kt">int32_t</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">adc_t</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">T1</span><span class="p">;</span>
+<span class="kt">int32_t</span><span class="w"> </span><span class="n">var2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(((</span><span class="n">d</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">T3</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">14</span><span class="p">;</span>
+<span class="o">*</span><span class="n">t_fine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">var1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">var2</span><span class="p">;</span>
+<span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">t_fine</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">128</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w">          </span><span class="cm">/* соті °C: 2508 = 25.08 °C */</span>
+</code></pre></div>
+
+<p>Тиск рахується в <code>int64_t</code> і виходить у форматі Q24.8 — Па × 256 (повний код у <code>bmp280.c</code>).
+Одна деталь мови C: у даташиті написано <code>(var1 * P5) &lt;&lt; 17</code>, але <strong>зсув вліво від'ємного числа в C —
+невизначена поведінка</strong>. Тому ми пишемо <code>var1 * P5 * 131072</code> (131072 = 2¹⁷) — результат той самий,
+а санітайзер не свариться. Перевірка — приклад із даташиту (вправа 7): температура 25.08 °C, тиск
+≈ 100653 Па.</p>
+<p>Висота — барометрична формула відносно тиску p0 у точці старту:</p>
+<div class="hl"><pre><span></span><code class="language-text"> h = 44330 * (1 - (p / p0)^(1 / 5.255))   ≈ 8.4 м на 1 гПа біля землі
+</code></pre></div>
+
+<p>Абсолютна висота з барометра неточна (погода змінює тиск на десятки гПа), тому дрон міряє висоту
+<strong>відносно точки зльоту</strong>: p0 запам'ятовують перед стартом (у прикладі — середнє з 10 вимірювань).</p>
+<h3 id="qmc5883l-магнітометр-і-курс">QMC5883L: магнітометр і курс</h3>
+<table>
+<thead>
+<tr>
+<th>Регістр</th>
+<th>Адреса</th>
+<th>Що робимо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>дані</td>
+<td>0x00..0x05</td>
+<td>X, Y, Z по 2 байти, <strong>молодший першим</strong> (на відміну від MPU-6050!)</td>
+</tr>
+<tr>
+<td>статус</td>
+<td>0x06</td>
+<td>біт 0 DRDY — нові дані готові</td>
+</tr>
+<tr>
+<td><code>CTRL1</code></td>
+<td>0x09</td>
+<td>0x1D: неперервний режим, 200 Гц, діапазон 8 Гс, OSR 512</td>
+</tr>
+<tr>
+<td><code>SET/RESET</code></td>
+<td>0x0B</td>
+<td>рекомендовано записати 0x01</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-text"> heading = atan2(y, x) + схилення,   нормалізувати в 0…360°
+</code></pre></div>
+
+<p>Магнітне схилення для України ≈ +7…+9°. Формула працює, лише якщо модуль лежить <strong>горизонтально</strong>.
+Без калібрування курс може помилятися на десятки градусів: тримай модуль подалі від заліза, магнітів,
+дротів живлення моторів.</p>
+<h3 id="gps-і-nmea">GPS і NMEA</h3><div class="widget" data-widget="t3-nmea-parser"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Модуль NEO-M8N щосекунди шле по UART (9600 бод) текстові рядки стандарту <strong>NMEA 0183</strong>:</p>
+<div class="hl"><pre><span></span><code class="language-text">$GNRMC,083559.00,A,5027.00600,N,03031.40400,E,0.052,,291126,,,A*63
+$GNGGA,083559.00,5027.00600,N,03031.40400,E,1,09,0.95,179.3,M,27.1,M,,*4A
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Поле RMC</th>
+<th>Значення</th>
+<th>Поле GGA</th>
+<th>Значення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>083559.00</code></td>
+<td>час UTC 08:35:59</td>
+<td><code>1</code> (поле 6)</td>
+<td>якість фіксу (0 — немає)</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>статус: A — є фікс, V — немає</td>
+<td><code>09</code> (поле 7)</td>
+<td>кількість супутників</td>
+</tr>
+<tr>
+<td><code>5027.00600,N</code></td>
+<td>широта ГГММ.ммммм: 50° 27.006' = 50.4501°</td>
+<td><code>0.95</code></td>
+<td>HDOP (менше — точніше)</td>
+</tr>
+<tr>
+<td><code>03031.40400,E</code></td>
+<td>довгота: 30° 31.404' = 30.5234°</td>
+<td><code>179.3,M</code> (поле 9)</td>
+<td>висота над рівнем моря</td>
+</tr>
+<tr>
+<td><code>0.052</code></td>
+<td>швидкість у вузлах (×1.852 = км/год)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Префікс <code>GN</code> — комбіноване рішення (GPS + ГЛОНАСС + Galileo...), <code>GP</code> — тільки GPS. Наш парсер
+дивиться лише на останні три літери типу (<code>RMC</code>, <code>GGA</code>).</p>
+<p><strong>Контрольна сума</strong> — дві шістнадцяткові цифри після <code>*</code>: XOR усіх символів між <code>$</code> і <code>*</code>. Якщо не
+збігається — рядок зіпсований перешкодою, його відкидають.</p>
+<p><strong>Як розбирати поля.</strong> <code>strtok</code> тут не годиться: він «склеює» порожні поля (<code>,,</code>), а в NMEA вони
+означають «немає даних», і всі номери полів зсунуться. Тому <code>nmea_field(line, index, out, size)</code>
+пропускає рівно <code>index</code> ком через <code>strchr</code>. Координати зберігаємо цілими <strong>градуси × 10⁷</strong>
+(<code>int32_t</code>, як у протоколі MAVLink): 50.4501° = 504501000 — без <code>double</code> і без втрати точності
+(1 одиниця ≈ 1 см).</p>
+<h3 id="прийом-gps-по-перериванню-в-кільцевий-буфер">Прийом GPS по перериванню в кільцевий буфер</h3>
+<p>В <a href="09_protokoly_uart_i2c_spi.html">уроці 9</a> ми опитували UART і могли губити байти. Тепер байти забирає
+переривання:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">static</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">s_rx_byte</span><span class="p">;</span>
+
+<span class="n">HAL_UART_Receive_IT</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s_rx_byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* «повідом, коли прийде 1 байт» */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">USART1_IRQHandler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">HAL_UART_IRQHandler</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">HAL_UART_RxCpltCallback</span><span class="p">(</span><span class="n">UART_HandleTypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">huart</span><span class="p">)</span><span class="w">   </span><span class="cm">/* байт прийнято */</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">huart</span><span class="o">-&gt;</span><span class="n">Instance</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">USART1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ringbuf_push</span><span class="p">(</span><span class="o">&amp;</span><span class="n">g_gps_rx</span><span class="p">,</span><span class="w"> </span><span class="n">s_rx_byte</span><span class="p">);</span><span class="w">         </span><span class="cm">/* у кільцевий буфер */</span>
+<span class="w">        </span><span class="n">HAL_UART_Receive_IT</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s_rx_byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="cm">/* і одразу замовити наступний */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">HAL_UART_ErrorCallback</span><span class="p">(</span><span class="n">UART_HandleTypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">huart</span><span class="p">)</span><span class="w">    </span><span class="cm">/* переповнення, шум: HAL зупинив прийом */</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">huart</span><span class="o">-&gt;</span><span class="n">Instance</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">USART1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">HAL_UART_Receive_IT</span><span class="p">(</span><span class="o">&amp;</span><span class="n">huart1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s_rx_byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="cm">/* перезапустити, інакше GPS «замовкне» назавжди */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Головний цикл без поспіху забирає байти з буфера, складає рядки (<code>nmea_line_feed</code>) і розбирає їх.</p>
+<p>Кільцевий буфер — з <a href="../tema-2/04_stek_cherga_kilcevyi_bufer.html">теми 2, урок 4</a>, з двома
+важливими деталями для переривань: (1) у буфер <strong>пише лише переривання</strong> (<code>head</code>), а <strong>читає лише
+main</strong> (<code>tail</code>) — кожен змінює тільки «свій» індекс, тож блокувати переривання не треба; (2) індекси
+<code>volatile</code>, а <code>head</code> оновлюється <strong>після</strong> запису байта. Розмір 512 = 2⁹, тому замість <code>%</code> — маска
+<code>&amp; 511</code>. Лічильник <code>dropped</code> показує, чи не переповнювався буфер.</p>
+<p>Переривання на кожен байт — нормально для 9600 бод (~1000 переривань/с). Для швидких потоків
+використовують DMA + переривання «лінія затихла» (<code>HAL_UARTEx_ReceiveToIdle_DMA</code>) — у нашому курсі
+це не потрібно, але знай, що таке є.</p>
+<h3 id="printf-і-float">printf і float</h3>
+<p>Щоб <code>printf("%.2f", x)</code> працював з newlib-nano, у <code>platformio.ini</code> уроку додано прапорець лінкера:</p>
+<div class="hl"><pre><span></span><code class="language-ini"><span class="na">build_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-Wl,-u,_printf_float</span>
+</code></pre></div>
+
+<p>Він додає ~8–10 КБ коду. Аргумент <code>float</code> у <code>printf</code> автоматично стає <code>double</code>; ми пишемо явне
+<code>(double)x</code>, щоб компілятор не попереджав.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Схема (при відключеному USB):</p>
+<div class="hl"><pre><span></span><code class="language-text"> MPU-6050, BMP280, QMC5883L: VCC -&gt; 3V3, GND -&gt; GND, SDA -&gt; D14 (PB9), SCL -&gt; D15 (PB8)  (паралельно)
+ GPS NEO-M8N:                VCC -&gt; 3V3, GND -&gt; GND, TX модуля -&gt; D2 (PA10), RX модуля -&gt; D8 (PA9)
+</code></pre></div>
+
+<p>GPS-антену — до вікна або на вулицю; перший фікс «з холодного старту» — до кількох хвилин.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson10
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (усі датчики є, фіксу GPS ще немає; рядок довгий, тут перенесено):</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 10: датчики
+MPU-6050: є (WHO_AM_I = 0x68)
+BMP280: є
+QMC5883L: є
+IMU крен    0.4 тангаж   -1.2 gz   -0.3 °/с | BARO 24.81 °C 100734 Па h=0.03 м | MAG курс 152.3° |
+  GPS немає фіксу (NMEA ok 12, погана сума 0, втрачено байтів 0)
+</code></pre></div>
+
+<p>Нахили плату з MPU-6050 — крен і тангаж змінюються; підніми модуль на метр — <code>h</code> зросте приблизно на
+1 м (з шумом ±0.2 м). Коли з'явиться фікс:
+<code>GPS 08:35:59 504501000 305234000 супутн. 9 h=17930 см</code>. Якщо датчика немає — <code>MPU-6050: немає
+(WHO_AM_I = 0x00)</code>, програма працює далі без нього.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Не розбудили MPU-6050 (<code>PWR_MGMT_1</code>)</td>
+<td>Усі осі = 0</td>
+<td>Запис 0x01 у 0x6B після ввімкнення</td>
+</tr>
+<tr>
+<td>Байти MPU-6050 склали молодшим першим</td>
+<td>Значення «стрибають» хаотично</td>
+<td>MPU — старший першим, QMC5883L — молодший першим</td>
+</tr>
+<tr>
+<td>Без <code>(int16_t)</code> при складанні байтів</td>
+<td>Від'ємні прискорення стали 65000+</td>
+<td>Приведи до <code>int16_t</code></td>
+</tr>
+<tr>
+<td>Неправильні знакові типи калібрування BMP280 (<code>dig_T2</code> як <code>uint16_t</code>)</td>
+<td>Температура/тиск безглузді</td>
+<td>T1 і P1 — <code>uint16_t</code>, решта — <code>int16_t</code></td>
+</tr>
+<tr>
+<td><code>&lt;&lt;</code> від'ємних чисел у компенсації</td>
+<td>Невизначена поведінка (на іншому компіляторі — інший результат)</td>
+<td>Множення на 2ⁿ</td>
+</tr>
+<tr>
+<td><code>strtok</code> для NMEA</td>
+<td>Порожні поля «зникають», номери полів зсуваються</td>
+<td>Розрізати вручну по комах</td>
+</tr>
+<tr>
+<td>Не перезапускати прийом у <code>HAL_UART_ErrorCallback</code></td>
+<td>Після першої перешкоди GPS «мовчить» назавжди</td>
+<td>Знову <code>HAL_UART_Receive_IT</code></td>
+</tr>
+<tr>
+<td><code>double</code> і <code>atan2</code> у прошивці</td>
+<td>Повільно (програмна емуляція)</td>
+<td><code>float</code>, <code>atan2f</code>, <code>sqrtf</code>, <code>powf</code></td>
+</tr>
+<tr>
+<td><code>%f</code> у <code>printf</code> без <code>-u _printf_float</code></td>
+<td>Порожнє місце замість числа</td>
+<td>Прапорець у <code>build_flags</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson10/exercises.c</code>. Додатково на платі: додай у вивід температуру з MPU-6050
+(<code>r.temp / 340.0f + 36.53f</code>) і порівняй з температурою BMP280.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Перевірити контрольну суму NMEA</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Координата NMEA → градуси × 10⁷</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Розібрати <code>$GNRMC</code></td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Кути нахилу з акселерометра</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Висота з тиску</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Курс з магнітометра</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Компенсація температури й тиску BMP280 за даташитом</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому MPU-6050 після ввімкнення віддає нулі?</li>
+</ol>
+<details><summary>Відповідь</summary>Чип стартує в режимі сну (біт SLEEP у `PWR_MGMT_1`). Треба записати в регістр 0x6B значення, що скидає SLEEP (у нас 0x01 — ще й вибір тактування від гіроскопа).</details>
+
+<ol start="2">
+<li>Навіщо BMP280 калібрувальні коефіцієнти?</li>
+</ol>
+<details><summary>Відповідь</summary>Сирі числа АЦП датчика залежать від конкретного екземпляра. Заводські коефіцієнти з регістрів 0x88..0x9F разом з формулами Bosch перетворюють їх на температуру і тиск.</details>
+
+<ol start="3">
+<li>Барометр показує висоту 152 м, а дрон стоїть на землі. Помилка?</li>
+</ol>
+<details><summary>Відповідь</summary>Ні: абсолютна висота з тиску залежить від погоди. Дрон рахує висоту відносно тиску в точці зльоту — там вона 0.</details>
+
+<ol start="4">
+<li>Чому прийом GPS переведено на переривання, а не опитування?</li>
+</ol>
+<details><summary>Відповідь</summary>Апаратний буфер UART — один байт. Поки головний цикл читає I2C або друкує, байти GPS губляться. Переривання забирає кожен байт одразу в кільцевий буфер, а main обробляє їх, коли має час.</details>
+
+<ol start="5">
+<li>Чому кільцевий буфер між перериванням і main працює без <code>__disable_irq()</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>Переривання змінює лише `head`, main — лише `tail`, обидва індекси `volatile`, а запис 32-бітного числа на Cortex-M атомарний. Кожен бачить узгоджений стан, якщо індекс оновлюється після запису даних.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Драйвер датчика = прочитати ID → налаштувати регістри → читати сирі байти → перерахувати у фізичні величини.</li>
+<li>MPU-6050: 0x75 = 0x68, розбудити 0x6B, 14 байтів з 0x3B, big-endian; ±2 g = 16384 / g.</li>
+<li>BMP280: 0xD0 = 0x58, калібрування 0x88..0x9F, цілочисельні формули Bosch; висота — відносно старту.</li>
+<li>QMC5883L 0x0D, little-endian; курс = atan2(y, x) + схилення, лише горизонтально.</li>
+<li>GPS: NMEA з контрольною сумою, поля — вручну; UART по перериванню → кільцевий буфер → парсер у main.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="09_protokoly_uart_i2c_spi.html">← Урок 9. Протоколи UART, I2C, SPI: підключення датчиків</a><a class="next" href="11_pamyat.html">Урок 11. Пам&#x27;ять на мікроконтролері: Flash, RAM, стек →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "10", "title": "Урок 10. Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-nmea-parser.js" defer></script>
+</body>
+</html>

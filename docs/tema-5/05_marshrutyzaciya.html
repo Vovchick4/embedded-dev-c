@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 5. Маршрутизація (Routing) · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html" aria-current="page"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 5</span> Маршрутизація (Routing)</h1><p class="lesson-meta">Тема 5 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson05" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/05_marshrutyzaciya.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>таблиця маршрутизації, шлюз за замовчуванням, статичні маршрути;</li>
+<li>як роутер вибирає маршрут: longest prefix match і метрика;</li>
+<li>TTL і як на ньому працює <code>traceroute</code>;</li>
+<li>NAT: як багато приватних адрес виходять в інтернет через одну публічну;</li>
+<li>навіщо динамічні протоколи OSPF і BGP (огляд); лабораторна «станція — роутер — борт».</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Наземна станція в мережі <code>192.168.1.0/24</code>, борти — у <code>10.20.0.0/24</code> за радіомодемом, відео — у
+своєму VLAN зі своєю підмережею (<a href="04_komutaciya_vlan.html">урок 4</a>). Щоб пакет пройшов між ними,
+кожен вузол має знати, <strong>куди</strong> його віддати. Класичний тікет Support Engineer: «з ноутбука борт
+пінгується, а з сервера логів — ні». Відповідь майже завжди в таблиці маршрутів, а знайти її
+допомагають <code>ip route get</code> і <code>traceroute</code>.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="таблиця-маршрутизації">Таблиця маршрутизації</h3>
+<p>Кожен вузол з IP (не тільки роутер!) має <strong>таблицю маршрутизації</strong>: список «куди слати пакети
+для такої-то мережі». Аналогія: дорожні вказівники на перехресті — «Київ — прямо, Львів —
+праворуч, усі інші міста — на об'їзну».</p>
+<div class="hl"><pre><span></span><code class="language-text">$ ip route
+default via 192.168.1.1 dev eth0                                   ← усе інше — шлюзу .1
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10   ← своя мережа — напряму
+10.20.0.0/24 via 192.168.1.254 dev eth0                            ← борти — через модем .254
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>192.168.1.0/24</code></td>
+<td>мережа призначення</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>те саме, що <code>0.0.0.0/0</code> — «усі інші»</td>
+</tr>
+<tr>
+<td><code>via 192.168.1.254</code></td>
+<td>наступний вузол (next hop, шлюз) — має бути в моїй мережі</td>
+</tr>
+<tr>
+<td><code>dev eth0</code></td>
+<td>через який інтерфейс відправляти</td>
+</tr>
+<tr>
+<td><code>proto kernel scope link</code></td>
+<td>маршрут створено автоматично, бо на інтерфейсі є адреса з цієї мережі</td>
+</tr>
+<tr>
+<td><code>metric 100</code></td>
+<td>«вартість»: з двох однакових маршрутів вибирають меншу</td>
+</tr>
+</tbody>
+</table>
+<h3 id="longest-prefix-match">Longest prefix match</h3><div class="widget" data-widget="t5-routing-table"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Для адреси призначення підходять кілька маршрутів? Перемагає той, у кого <strong>найдовший префікс</strong>
+(найточніший). Метрика вирішує тільки між маршрутами з однаковим префіксом.</p>
+<div class="hl"><pre><span></span><code class="language-text">Таблиця:                              10.20.7.9 підходить під:
+  default        via 203.0.113.1        default        /0
+  10.20.0.0/16   via 192.168.1.254      10.20.0.0/16   /16
+  10.20.7.0/24   via 192.168.1.253      10.20.7.0/24   /24   ← перемагає (найточніший)
+</code></pre></div>
+
+<p>Як з адресою: «Україна» підходить, «Київ» підходить, «вул. Хрещатик, 22» — найточніше, туди і везуть.</p>
+<h3 id="статичні-маршрути">Статичні маршрути</h3>
+<p><strong>Статичний</strong> маршрут адміністратор додає руками:</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span><span class="m">10</span>.20.0.0/24<span class="w"> </span>via<span class="w"> </span><span class="m">192</span>.168.1.254<span class="w">        </span><span class="c1"># мережа бортів — через модем</span>
+sudo<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span>default<span class="w"> </span>via<span class="w"> </span><span class="m">192</span>.168.1.1<span class="w">               </span><span class="c1"># шлюз за замовчуванням</span>
+sudo<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>del<span class="w"> </span><span class="m">10</span>.20.0.0/24
+ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span><span class="m">10</span>.20.0.5<span class="w">                                  </span><span class="c1"># який маршрут обере ядро</span>
+</code></pre></div>
+
+<p>Додані так маршрути живуть до перезавантаження. Назавжди — у налаштуваннях мережі системи
+(на Ubuntu — netplan, на Raspberry Pi OS — NetworkManager), а на бортовому комп'ютері часто
+просто в unit-файлі сервісу (<a href="01_linux_pohlybleno.html">урок 1</a>).</p>
+<p><strong>macOS:</strong> <code>netstat -rn</code> (таблиця), <code>route get 10.20.0.5</code>, <code>sudo route add -net 10.20.0.0/24 192.168.1.254</code>.</p>
+<h3 id="пересилання-і-ttl">Пересилання і TTL</h3>
+<p>Звичайний Linux-комп'ютер чужі пакети <strong>не пересилає</strong>. Щоб він став роутером, вмикають
+<code>net.ipv4.ip_forward=1</code>. Пересилаючи пакет, роутер зменшує <strong>TTL</strong> на 1; TTL став 0 — пакет
+знищено, відправнику летить ICMP «Time exceeded». Так петлі маршрутизації не крутять пакети вічно.</p>
+<p><strong>traceroute</strong> використовує це навмисно: шле пакети з TTL = 1, 2, 3… і збирає адреси роутерів,
+що відповіли «Time exceeded». <code>tracepath</code> — те саме без root і з визначенням MTU. У відповідях
+<code>ping</code> видно залишок TTL: <code>ttl=63</code> — пакет пройшов один роутер (64 − 1).</p>
+<h3 id="nat">NAT</h3>
+<p>Приватні адреси (<a href="03_ip_pidmerezhi.html">урок 3</a>) в інтернеті не маршрутизуються. <strong>NAT</strong> (Network
+Address Translation) на роутері підміняє адресу відправника на свою публічну і запам'ятовує
+відповідність, щоб відповіді повернути назад:</p>
+<div class="hl"><pre><span></span><code class="language-text"> ноутбук 192.168.1.37:51000 ─┐                    ┌─ публічна 203.0.113.7:40000 ─►
+ Pi      192.168.1.50:51000 ─┼─► роутер з NAT  ───┤
+                             │   таблиця:         └─ публічна 203.0.113.7:40001 ─►
+                             │   40000 ↔ .37:51000
+                             │   40001 ↔ .50:51000
+</code></pre></div>
+
+<p>Наслідок: ззовні не можна просто так підключитися до пристрою за NAT — у таблиці немає запису.
+Тому борт за мобільним модемом сам підключається до сервера (а не сервер до борту), або
+використовують VPN. У Linux NAT вмикається правилом <code>iptables -t nat ... -j MASQUERADE</code> (див. лабораторну).</p>
+<h3 id="динамічна-маршрутизація-ospf-і-bgp">Динамічна маршрутизація: OSPF і BGP</h3>
+<p>Коли роутерів десятки, статичні маршрути не встигнеш правити руками — роутери обмінюються
+маршрутами самі.</p>
+<table>
+<thead>
+<tr>
+<th>Протокол</th>
+<th>Де</th>
+<th>Ідея</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OSPF</strong></td>
+<td>усередині однієї організації (кампус, мережа бази)</td>
+<td>кожен роутер знає всю карту зв'язків і рахує найкоротший шлях (алгоритм Дейкстри — родич BFS з <a href="../tema-2/06_grafy_bfs.html">теми 2</a>); обрив лінії — перерахунок за секунди</td>
+</tr>
+<tr>
+<td><strong>BGP</strong></td>
+<td>між організаціями, «клей» інтернету</td>
+<td>провайдери оголошують, які мережі через них доступні; вибір — за політиками, а не тільки за довжиною шляху</td>
+</tr>
+</tbody>
+</table>
+<p>У mesh-мережах дронів використовують свої протоколи (наприклад, BATMAN, OLSR), але принцип той
+самий: вузли самі дізнаються, хто через кого доступний.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<h3 id="1-longest-prefix-match-на-c">1. Longest prefix match на C</h3>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson05
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="c1">// Урок 5. Таблиця маршрутизації і longest prefix match — як роутер вибирає маршрут.</span>
+<span class="c1">// Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">dest</span><span class="p">;</span><span class="w">  </span><span class="c1">// для друку, наприклад "10.20.0.0/24"</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">network</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">prefix</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">via</span><span class="p">;</span><span class="w">   </span><span class="c1">// шлюз; "" — мережа підключена напряму</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">;</span><span class="w">   </span><span class="c1">// інтерфейс</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Route</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">make_ip</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">a</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">24</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">b</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">((</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">c</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">mask_of</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">prefix</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="mi">32</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prefix</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Серед УСІХ маршрутів, що підходять, перемагає найдовший префікс (найточніший).</span>
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="o">*</span><span class="nf">lookup</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="n">table</span><span class="p">[],</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="o">*</span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">matches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ip</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">mask_of</span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">prefix</span><span class="p">))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">network</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">matches</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">best</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">prefix</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="o">-&gt;</span><span class="n">prefix</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Таблиця роутера наземного пункту (як у виводі `ip route`)</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="n">table</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"default"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"203.0.113.1"</span><span class="p">,</span><span class="w"> </span><span class="s">"wan0"</span><span class="p">},</span><span class="w">                              </span><span class="c1">// інтернет</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"192.168.1.0/24"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"lan0"</span><span class="p">},</span><span class="w">           </span><span class="c1">// ноутбуки операторів</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"10.20.0.0/16"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="s">"192.168.1.254"</span><span class="p">,</span><span class="w"> </span><span class="s">"lan0"</span><span class="p">},</span><span class="w">  </span><span class="c1">// усі борти — через модем</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"10.20.7.0/24"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span><span class="w"> </span><span class="s">"192.168.1.253"</span><span class="p">,</span><span class="w"> </span><span class="s">"lan0"</span><span class="p">},</span><span class="w">  </span><span class="c1">// борт 7 — через ретранслятор</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"10.20.7.5/32"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"test0"</span><span class="p">},</span><span class="w">              </span><span class="c1">// стендовий борт на столі</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Таблиця:</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">table</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">via</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"  %s dev %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dest</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"  %s via %s dev %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dest</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">via</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ip</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">targets</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"192.168.1.37"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">37</span><span class="p">)},</span><span class="w"> </span><span class="p">{</span><span class="s">"10.20.3.9"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">)},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"10.20.7.9"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">)},</span><span class="w">       </span><span class="p">{</span><span class="s">"10.20.7.5"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">"8.8.8.8"</span><span class="p">,</span><span class="w"> </span><span class="n">make_ip</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)},</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Куди піде пакет:</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">targets</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">Route</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lookup</span><span class="p">(</span><span class="n">table</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">targets</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">ip</span><span class="p">);</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"  %s -&gt; маршрут %s (/%d): "</span><span class="p">,</span><span class="w"> </span><span class="n">targets</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dest</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">prefix</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">-&gt;</span><span class="n">via</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"напряму у %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"через %s у %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">via</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Таблиця:
+  default via 203.0.113.1 dev wan0
+  192.168.1.0/24 dev lan0
+  10.20.0.0/16 via 192.168.1.254 dev lan0
+  10.20.7.0/24 via 192.168.1.253 dev lan0
+  10.20.7.5/32 dev test0
+
+Куди піде пакет:
+  192.168.1.37 -&gt; маршрут 192.168.1.0/24 (/24): напряму у lan0
+  10.20.3.9 -&gt; маршрут 10.20.0.0/16 (/16): через 192.168.1.254 у lan0
+  10.20.7.9 -&gt; маршрут 10.20.7.0/24 (/24): через 192.168.1.253 у lan0
+  10.20.7.5 -&gt; маршрут 10.20.7.5/32 (/32): напряму у test0
+  8.8.8.8 -&gt; маршрут default (/0): через 203.0.113.1 у wan0
+</code></pre></div>
+
+<h3 id="2-лабораторна-станція-роутер-борт-linux-wsl">2. Лабораторна: станція — роутер — борт (Linux / WSL)</h3>
+<div class="hl"><pre><span></span><code class="language-text">   192.168.1.0/24                          10.20.0.0/24
+ ┌─────┐ eth0 .10        .1 eth-gcs ┌─────┐ eth-uav .1        .5 eth0 ┌─────┐
+ │ gcs ├────────────────────────────┤ rtr ├────────────────────────────┤ uav │
+ └─────┘                            └─────┘                            └─────┘
+</code></pre></div>
+
+<p>Як і в <a href="04_komutaciya_vlan.html">уроці 4</a>: потрібен <code>sudo</code>, на macOS — тільки в Linux-віртуалці.
+Ламаємо і чинимо по кроках:</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>./lab_router.sh<span class="w"> </span>up
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>.20.0.5<span class="w">      </span><span class="c1"># крок 1: маршруту немає</span>
+sudo<span class="w"> </span>./lab_router.sh<span class="w"> </span>routes
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span>-W<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>.20.0.5<span class="w"> </span><span class="c1"># крок 2: маршрут є, а роутер не пересилає</span>
+sudo<span class="w"> </span>./lab_router.sh<span class="w"> </span>forward
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">10</span>.20.0.5<span class="w">      </span><span class="c1"># крок 3: працює</span>
+sudo<span class="w"> </span>ip<span class="w"> </span>netns<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>gcs<span class="w"> </span>traceroute<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span>.20.0.5
+sudo<span class="w"> </span>./lab_router.sh<span class="w"> </span>status
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (час у тебе інший):</p>
+<div class="hl"><pre><span></span><code class="language-text">Готово: gcs 192.168.1.10, rtr 192.168.1.1 + 10.20.0.1, uav 10.20.0.5
+ping: connect: Network is unreachable
+Маршрути за замовчуванням додано
+PING 10.20.0.5 (10.20.0.5) 56(84) bytes of data.
+
+--- 10.20.0.5 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1006ms
+
+net.ipv4.ip_forward = 1
+PING 10.20.0.5 (10.20.0.5) 56(84) bytes of data.
+64 bytes from 10.20.0.5: icmp_seq=1 ttl=63 time=0.048 ms
+64 bytes from 10.20.0.5: icmp_seq=2 ttl=63 time=0.123 ms
+...
+traceroute to 10.20.0.5 (10.20.0.5), 30 hops max, 60 byte packets
+ 1  192.168.1.1  0.052 ms  0.003 ms  0.002 ms
+ 2  10.20.0.5  0.006 ms  0.002 ms  0.002 ms
+== gcs
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10
+== rtr
+10.20.0.0/24 dev eth-uav proto kernel scope link src 10.20.0.1
+192.168.1.0/24 dev eth-gcs proto kernel scope link src 192.168.1.1
+== uav
+default via 10.20.0.1 dev eth0
+10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.5
+== rtr ip_forward
+net.ipv4.ip_forward = 1
+</code></pre></div>
+
+<p>Три різні симптоми — три різні причини:</p>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Network is unreachable</code> одразу</td>
+<td>у <strong>відправника</strong> немає маршруту (навіть default)</td>
+</tr>
+<tr>
+<td><code>100% packet loss</code></td>
+<td>маршрут є, але пакет губиться далі: роутер не пересилає, немає зворотного маршруту, фаєрвол</td>
+</tr>
+<tr>
+<td><code>ttl=63</code> у відповіді</td>
+<td>пакет пройшов рівно один роутер</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Додатково — NAT.</strong> Запусти на борту <code>sudo ip netns exec uav tcpdump -n -i eth0 icmp</code>, в іншому
+терміналі <code>sudo ./lab_router.sh nat</code> і <code>ping</code> з gcs. До NAT борт бачить <code>192.168.1.10 &gt; 10.20.0.5</code>,
+після — <code>10.20.0.1 &gt; 10.20.0.5</code>: роутер підмінив адресу відправника.</p>
+<p>Наприкінці: <code>sudo ./lab_router.sh down</code>.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Немає зворотного маршруту</td>
+<td>запити доходять, відповіді — ні (<code>100% loss</code>)</td>
+<td>маршрут потрібен <strong>в обидва боки</strong>: перевір таблицю адресата</td>
+</tr>
+<tr>
+<td>Забули <code>ip_forward=1</code> на Linux-роутері</td>
+<td>пакети вмирають на роутері</td>
+<td><code>sysctl -w net.ipv4.ip_forward=1</code> (назавжди — у <code>/etc/sysctl.conf</code>)</td>
+</tr>
+<tr>
+<td>Шлюз не з власної підмережі</td>
+<td><code>Error: Nexthop has invalid gateway.</code></td>
+<td>next hop — адреса в мережі, до якої підключений інтерфейс</td>
+</tr>
+<tr>
+<td>Два default з однаковою метрикою</td>
+<td>трафік іде «не туди» або стрибає</td>
+<td>один default або різні метрики</td>
+</tr>
+<tr>
+<td>Петля маршрутів (A → B → A)</td>
+<td><code>Time to live exceeded</code>, traceroute ходить по колу</td>
+<td>виправити маршрут на одному з вузлів</td>
+</tr>
+<tr>
+<td>Маршрути додані <code>ip route add</code> і «зникли»</td>
+<td>після перезавантаження нічого не працює</td>
+<td>зберегти в конфігурації системи або сервісу</td>
+</tr>
+<tr>
+<td>Чекати вхідних підключень до пристрою за NAT</td>
+<td><code>Connection timed out</code></td>
+<td>пристрій підключається сам (до сервера), або проброс порту, або VPN</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson05/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>route_matches</code> — чи підходить маршрут для адреси</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>best_route</code> — longest prefix match з метрикою</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>next_hop</code> — шлюз або сам адресат</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>forward_ttl</code> — зменшити TTL через вказівник, знищити на нулі</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>trace_path</code> — шлях пакета через кілька роутерів (масив структур <code>Router</code>) з виявленням петлі</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>nat_outbound</code> / <code>nat_inbound</code> — таблиця трансляції NAT туди й назад</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+<p>Лабораторні вправи (Linux / WSL):</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Пройди лабораторну по кроках, збережи вивід кожного кроку і запиши причину кожного симптому</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Прибери на uav default і додай тільки маршрут <code>192.168.1.0/24 via 10.20.0.1</code>; перевір <code>ping</code> і <code>ip route get</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Видали маршрут на uav зовсім (<code>ip -n uav route del default</code>) і зніми <code>tcpdump</code> на uav: запити є, а відповідей немає. Поясни в одному реченні — це майбутній текст тікета</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>У таблиці є <code>10.0.0.0/8 via A</code> і <code>10.1.0.0/16 via B</code>. Куди піде пакет на <code>10.1.2.3</code>? А на <code>10.2.0.1</code>?
+ <br />
+<details><summary>Відповідь</summary><code>10.1.2.3</code> — через B (префікс /16 довший). <code>10.2.0.1</code> — через A (під /16 не підходить).</details></p>
+</li>
+<li>
+<p>Чому <code>ping</code> показує <code>ttl=63</code>, хоча відправник ставить 64?
+ <br />
+<details><summary>Відповідь</summary>Пакет пройшов один роутер, який зменшив TTL на 1.</details></p>
+</li>
+<li>
+<p><code>ping</code> з ноутбука до борту дає <code>100% packet loss</code>, а <code>traceroute</code> доходить до роутера і далі зірочки. Де шукати?
+ <br />
+<details><summary>Відповідь</summary>За роутером: чи пересилає він пакети (ip_forward), чи є в борту маршрут назад до мережі ноутбука, чи не блокує фаєрвол.</details></p>
+</li>
+<li>
+<p>Навіщо NAT і що він ламає?
+ <br />
+<details><summary>Відповідь</summary>Дозволяє багатьом пристроям з приватними адресами виходити в інтернет через одну публічну адресу. Ламає вхідні підключення: ззовні неможливо звернутися до пристрою за NAT без пробросу порту або VPN.</details></p>
+</li>
+<li>
+<p>Чим OSPF відрізняється від BGP?
+ <br />
+<details><summary>Відповідь</summary>OSPF — усередині однієї організації, рахує найкоротші шляхи за картою мережі. BGP — між організаціями (провайдерами), вибирає маршрути за політиками.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Таблиця маршрутів: мережа → next hop + інтерфейс; <code>default</code> = <code>0.0.0.0/0</code>.</li>
+<li>Вибір: найдовший префікс, потім менша метрика; перевірка — <code>ip route get</code>.</li>
+<li>Linux-роутер: <code>ip_forward=1</code>; маршрут потрібен в обидва боки.</li>
+<li>TTL −1 на кожному роутері; <code>traceroute</code> показує шлях; <code>Network is unreachable</code> vs <code>100% loss</code> — різні причини.</li>
+<li>NAT ховає приватні мережі за однією адресою; OSPF/BGP будують маршрути автоматично.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="04_komutaciya_vlan.html">← Урок 4. Комутація і VLAN (Switching)</a><a class="next" href="06_tcpdump_wireshark.html">Урок 6. tcpdump і Wireshark →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "05", "title": "Урок 5. Маршрутизація (Routing)", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-routing-table.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 1. Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_linux_pohlybleno.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_merezhi_osnovy.html"><span class="nav-num">2</span><span class="nav-name">Мережі: основи</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_ip_pidmerezhi.html"><span class="nav-num">3</span><span class="nav-name">IP-адреси і підмережі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_komutaciya_vlan.html"><span class="nav-num">4</span><span class="nav-name">Комутація і VLAN (Switching)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_marshrutyzaciya.html"><span class="nav-num">5</span><span class="nav-name">Маршрутизація (Routing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_tcpdump_wireshark.html"><span class="nav-num">6</span><span class="nav-name">tcpdump і Wireshark</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_sokety_c.html"><span class="nav-num">7</span><span class="nav-name">Сокети POSIX на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_bag_trekinh.html"><span class="nav-num">8</span><span class="nav-name">Баг-трекінг (Ticketing)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_modulni_testy_c.html"><span class="nav-num">9</span><span class="nav-name">Модульні тести і автоматизація тестування на C</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_ci_cd.html"><span class="nav-num">10</span><span class="nav-name">CI/CD</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_tekhnichna_anhliyska.html"><span class="nav-num">11</span><span class="nav-name">Технічна англійська (Technical English)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 5. Мережі та інструменти інженера</a></p><h1><span class="lesson-num">Урок 1</span> Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти</h1><p class="lesson-meta">Тема 5 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty/code/lesson01" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-5-merezhi-instrumenty/01_linux_pohlybleno.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>користувачі, групи і права доступу: <code>rwx</code>, вісімковий запис, <code>chmod</code>, <code>chown</code>, <code>sudo</code>;</li>
+<li>процеси і сигнали: <code>ps</code>, <code>top</code>/<code>htop</code>, <code>kill</code>; сервіси systemd: <code>systemctl</code>, <code>journalctl</code>;</li>
+<li>пакети <code>apt</code>, змінні середовища і <code>PATH</code>, перенаправлення і конвеєри;</li>
+<li>аналіз логу телеметрії: <code>grep</code>, <code>find</code>, <code>sed</code>, <code>awk</code>, <code>sort</code>, <code>uniq</code>, <code>wc</code>;</li>
+<li>віддалена робота: <code>ssh</code>, <code>scp</code>, ключі, <code>tmux</code>; bash-скрипти з <code>if</code>, <code>for</code>, кодами виходу і <code>set -e</code>.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Companion-комп'ютер на дроні (Raspberry Pi) працює без монітора: ти заходиш на нього по <code>ssh</code>,
+копіюєш прошивку <code>scp</code>, програма телеметрії живе як сервіс systemd і сама перезапускається після
+збою, а її логи читаєш <code>journalctl</code>. Support Engineer щодня робить саме це: «у клієнта не стартує
+сервіс — подивись лог, знайди причину». На співбесіді на будь-яку з трьох ролей спитають про права,
+процеси і <code>grep</code> по логах.</p>
+<p>Базові команди (<code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cp</code>, <code>grep</code>, <code>man</code>) — в <a href="../tema-1/02_linux_i_terminal.html">темі 1, уроці 2</a>.
+Тут ідемо глибше.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="користувачі-групи-sudo">Користувачі, групи, sudo</h3>
+<p>Linux — багатокористувацька система. У кожного файла є <strong>власник</strong> (user) і <strong>група</strong> (group).
+Головний адміністратор — <strong>root</strong> (може все). Звичайний користувач тимчасово отримує права root
+через <code>sudo</code> («зроби від імені суперкористувача»).</p>
+<div class="hl"><pre><span></span><code class="language-bash">whoami<span class="w">                        </span><span class="c1"># oleh</span>
+id<span class="w">                            </span><span class="c1"># uid=1000(oleh) gid=1000(oleh) groups=1000(oleh),27(sudo),20(dialout)</span>
+groups<span class="w">                        </span><span class="c1"># список груп</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w">               </span><span class="c1"># sudo попросить ТВІЙ пароль (не пароль root)</span>
+sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span><span class="w">   </span><span class="c1"># додати себе в групу dialout (доступ до /dev/ttyUSB0)</span>
+</code></pre></div>
+
+<p>Після <code>usermod</code> треба вийти із системи і зайти знову — групи читаються при вході. Саме тому в
+<a href="../tema-3/09_protokoly_uart_i2c_spi.html">темі 3</a> без групи <code>dialout</code> монітор порту
+писав <code>Permission denied</code>.</p>
+<p>Аналогія: будинок (комп'ютер), квартири (домашні папки), ключі (права). <code>sudo</code> — ключ від
+технічного поверху: користуйся рідко і свідомо.</p>
+<h3 id="права-доступу-rwx">Права доступу rwx</h3><div class="widget" data-widget="t5-chmod"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text">$ ls -l log_report.sh
+-rwxr-xr-x 1 oleh oleh 1766 Dec  2 19:12 log_report.sh
+│└┬┘└┬┘└┬┘   └┬─┘ └┬─┘
+│ │  │  │     │    └── група
+│ │  │  │     └─────── власник
+│ │  │  └── інші (others): r-x
+│ │  └───── група:         r-x
+│ └──────── власник:       rwx
+└────────── тип: - файл, d папка, l посилання
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Літера</th>
+<th>Для файла</th>
+<th>Для папки</th>
+<th>Вага</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>читати вміст</td>
+<td>бачити список файлів</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>змінювати</td>
+<td>створювати/видаляти файли в ній</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>запускати як програму</td>
+<td>заходити (<code>cd</code>)</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Вісімковий запис</strong> — сума ваг для кожної трійки: <code>rwx</code> = 4+2+1 = 7, <code>r-x</code> = 5, <code>r--</code> = 4.
+Тобто <code>rwxr-xr-x</code> = <strong>755</strong>, <code>rw-r--r--</code> = <strong>644</strong>, <code>rw-------</code> = <strong>600</strong>.</p>
+<div class="hl"><pre><span></span><code class="language-bash">chmod<span class="w"> </span>+x<span class="w"> </span>log_report.sh<span class="w">        </span><span class="c1"># додати x усім</span>
+chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>log_report.sh<span class="w">       </span><span class="c1"># те саме числом</span>
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>~/.ssh/id_ed25519<span class="w">   </span><span class="c1"># приватний ключ: тільки власник читає і пише</span>
+chmod<span class="w"> </span>-R<span class="w"> </span>u+rwX<span class="w"> </span>logs/<span class="w">          </span><span class="c1"># рекурсивно: власнику r і w, X — тільки для папок</span>
+sudo<span class="w"> </span>chown<span class="w"> </span>pi:pi<span class="w"> </span>/opt/telemetry<span class="w"> </span>-R<span class="w">   </span><span class="c1"># змінити власника і групу</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Число</th>
+<th>Значення</th>
+<th>Типово для</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>755</td>
+<td>rwxr-xr-x</td>
+<td>програми, скрипти, папки</td>
+</tr>
+<tr>
+<td>644</td>
+<td>rw-r--r--</td>
+<td>звичайні файли, конфіги</td>
+</tr>
+<tr>
+<td>600</td>
+<td>rw-------</td>
+<td>секрети: ключі ssh, токени</td>
+</tr>
+<tr>
+<td>700</td>
+<td>rwx------</td>
+<td>папка <code>~/.ssh</code></td>
+</tr>
+<tr>
+<td>777</td>
+<td>rwxrwxrwx</td>
+<td><strong>ніколи</strong> — «виправити» Permission denied так не можна</td>
+</tr>
+</tbody>
+</table>
+<h3 id="процеси-і-сигнали">Процеси і сигнали</h3>
+<p><strong>Процес</strong> — запущена програма. У кожного є номер <strong>PID</strong>.</p>
+<div class="hl"><pre><span></span><code class="language-bash">ps<span class="w"> </span>aux<span class="w">                        </span><span class="c1"># усі процеси всіх користувачів</span>
+ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>arducopter<span class="w">      </span><span class="c1"># чи запущений SITL?</span>
+pgrep<span class="w"> </span>-a<span class="w"> </span>arducopter<span class="w">           </span><span class="c1"># те саме коротше: PID і команда</span>
+top<span class="w">                           </span><span class="c1"># живий список (q — вийти); htop — красивіший (sudo apt install htop)</span>
+</code></pre></div>
+
+<p>Програмі можна надіслати <strong>сигнал</strong> — коротке повідомлення від системи:</p>
+<table>
+<thead>
+<tr>
+<th>Сигнал</th>
+<th>№</th>
+<th>Коли</th>
+<th>Програма може перехопити?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIGHUP</code></td>
+<td>1</td>
+<td>закрили термінал / «перечитай конфіг»</td>
+<td>так</td>
+</tr>
+<tr>
+<td><code>SIGINT</code></td>
+<td>2</td>
+<td><strong>Ctrl+C</strong></td>
+<td>так</td>
+</tr>
+<tr>
+<td><code>SIGKILL</code></td>
+<td>9</td>
+<td><code>kill -9</code> — вбити негайно</td>
+<td><strong>ні</strong></td>
+</tr>
+<tr>
+<td><code>SIGTERM</code></td>
+<td>15</td>
+<td><code>kill PID</code> (за замовчуванням) — «завершись акуратно»</td>
+<td>так</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">kill</span><span class="w"> </span><span class="m">1505</span><span class="w">            </span><span class="c1"># SIGTERM: програма встигне закрити файли</span>
+<span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span><span class="m">1505</span><span class="w">         </span><span class="c1"># SIGKILL: крайній захід, файл логу може залишитись пошкодженим</span>
+<span class="nb">kill</span><span class="w"> </span>-l<span class="w">              </span><span class="c1"># список усіх сигналів</span>
+</code></pre></div>
+
+<p>Правило: спершу <code>kill</code> (TERM), почекай кілька секунд, і тільки якщо не допомогло — <code>kill -9</code>.
+Добре написана програма телеметрії ловить SIGTERM і встигає дописати лог.</p>
+<h3 id="сервіси-systemd">Сервіси systemd</h3>
+<p><strong>systemd</strong> — перший процес системи (PID 1), він запускає й доглядає <strong>сервіси</strong> (програми, що
+працюють у фоні: ssh-сервер, мережа, наша телеметрія). Опис сервісу — <strong>unit-файл</strong>:</p>
+<div class="hl"><pre><span></span><code class="language-ini"><span class="c1"># /etc/systemd/system/telemetry.service</span>
+<span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Drone telemetry logger</span>
+<span class="na">After</span><span class="o">=</span><span class="s">network.target</span>
+
+<span class="k">[Service]</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/usr/local/bin/telemetry_logger --port 14550</span>
+<span class="na">Restart</span><span class="o">=</span><span class="s">on-failure</span>
+<span class="na">User</span><span class="o">=</span><span class="s">pi</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload<span class="w">            </span><span class="c1"># перечитати unit-файли після змін</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>telemetry<span class="w">   </span><span class="c1"># увімкнути автозапуск і запустити зараз</span>
+systemctl<span class="w"> </span>status<span class="w"> </span>telemetry<span class="w">              </span><span class="c1"># стан: active (running) / failed + останні рядки логу</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>telemetry
+sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>telemetry
+journalctl<span class="w"> </span>-u<span class="w"> </span>telemetry<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w">           </span><span class="c1"># останні 50 рядків логу сервісу</span>
+journalctl<span class="w"> </span>-u<span class="w"> </span>telemetry<span class="w"> </span>-f<span class="w">              </span><span class="c1"># стежити в реальному часі (Ctrl+C — вийти)</span>
+journalctl<span class="w"> </span>-u<span class="w"> </span>telemetry<span class="w"> </span>--since<span class="w"> </span><span class="s2">"10 min ago"</span>
+journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-b<span class="w">                    </span><span class="c1"># усі помилки з моменту завантаження</span>
+</code></pre></div>
+
+<p><code>Restart=on-failure</code> — якщо програма впала, systemd підніме її знову. На борту це різниця між
+«телеметрія зникла до кінця польоту» і «зникла на секунду».</p>
+<p><strong>Нюанси платформ:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Що робити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WSL</strong></td>
+<td>systemd працює, якщо увімкнений. Перевір: <code>ps -p 1 -o comm=</code> має вивести <code>systemd</code>. Якщо ні — у <code>/etc/wsl.conf</code> додай <code>[boot]</code> і рядок <code>systemd=true</code>, потім у PowerShell <code>wsl --shutdown</code> і знову відкрий Ubuntu</td>
+</tr>
+<tr>
+<td><strong>macOS</strong></td>
+<td>systemd і <code>systemctl</code> <strong>немає</strong>. Сервіси — через <code>launchd</code>: <code>launchctl list</code> (список), <code>brew services list</code> / <code>brew services start &lt;назва&gt;</code> для програм з Homebrew. Логи — <code>log show --last 10m</code> замість <code>journalctl</code></td>
+</tr>
+<tr>
+<td><strong>Linux / Raspberry Pi OS</strong></td>
+<td>усе як вище</td>
+</tr>
+</tbody>
+</table>
+<h3 id="пакети-apt-і-brew">Пакети: apt (і brew)</h3>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w">                 </span><span class="c1"># оновити СПИСОК пакетів (не самі пакети)</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>tcpdump<span class="w">     </span><span class="c1"># встановити</span>
+apt<span class="w"> </span>search<span class="w"> </span>wireshark<span class="w">            </span><span class="c1"># пошук</span>
+apt<span class="w"> </span>show<span class="w"> </span>tcpdump<span class="w">                </span><span class="c1"># опис і версія</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>remove<span class="w"> </span>tcpdump<span class="w">         </span><span class="c1"># видалити</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>upgrade<span class="w">                </span><span class="c1"># оновити все встановлене</span>
+</code></pre></div>
+
+<p>macOS: <code>brew install &lt;пакет&gt;</code>, <code>brew search</code>, <code>brew upgrade</code>. <code>sudo</code> для brew не потрібен.</p>
+<h3 id="змінні-середовища-і-path">Змінні середовища і PATH</h3>
+<p><strong>Змінна середовища</strong> — пара «ім'я = значення», яку бачать усі програми, запущені з терміналу.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">echo</span><span class="w"> </span><span class="nv">$HOME</span><span class="w">                      </span><span class="c1"># /home/oleh</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$PATH</span><span class="w">                      </span><span class="c1"># /usr/local/bin:/usr/bin:/bin:...</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SITL_PORT</span><span class="o">=</span><span class="m">5762</span><span class="w">           </span><span class="c1"># створити змінну для цього терміналу і його програм</span>
+env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>SITL<span class="w">                 </span><span class="c1"># SITL_PORT=5762</span>
+which<span class="w"> </span>gcc<span class="w">                       </span><span class="c1"># де лежить програма: /usr/bin/gcc</span>
+</code></pre></div>
+
+<p><strong>PATH</strong> — список папок через <code>:</code>, де оболонка шукає програми. Коли ти пишеш <code>cmake</code>, bash по черзі
+перевіряє кожну папку з PATH і запускає <strong>перший</strong> знайдений файл. Тому свою програму з поточної
+папки запускаємо як <code>./example</code>: поточна папка в PATH не входить (і це безпечно).</p>
+<p>Додати папку назавжди — дописати в <code>~/.bashrc</code> (macOS: <code>~/.zshrc</code>):</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">echo</span><span class="w"> </span><span class="s1">'export PATH="$HOME/bin:$PATH"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc<span class="w">                </span><span class="c1"># перечитати без перезапуску терміналу</span>
+</code></pre></div>
+
+<h3 id="перенаправлення-і-конвеєри">Перенаправлення і конвеєри</h3>
+<p>У кожної програми три потоки: <strong>stdin</strong> (0, вхід), <strong>stdout</strong> (1, звичайний вивід), <strong>stderr</strong> (2, помилки).</p>
+<table>
+<thead>
+<tr>
+<th>Запис</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cmd &gt; out.txt</code></td>
+<td>stdout у файл (перезаписати)</td>
+</tr>
+<tr>
+<td><code>cmd &gt;&gt; out.txt</code></td>
+<td>stdout у кінець файла</td>
+</tr>
+<tr>
+<td><code>cmd 2&gt; err.txt</code></td>
+<td>тільки помилки у файл</td>
+</tr>
+<tr>
+<td><code>cmd &gt; all.txt 2&gt;&amp;1</code></td>
+<td>і вивід, і помилки в один файл</td>
+</tr>
+<tr>
+<td><code>cmd &lt; in.txt</code></td>
+<td>взяти вхід з файла</td>
+</tr>
+<tr>
+<td><code>cmd1 \| cmd2</code></td>
+<td>вивід cmd1 — на вхід cmd2</td>
+</tr>
+<tr>
+<td><code>cmd \| tee log.txt</code></td>
+<td>показати на екрані <strong>і</strong> записати у файл</td>
+</tr>
+<tr>
+<td><code>cmd &gt; /dev/null</code></td>
+<td>викинути вивід</td>
+</tr>
+</tbody>
+</table>
+<h3 id="аналіз-логу-grep-awk-sort-uniq-wc-sed-find">Аналіз логу: grep, awk, sort, uniq, wc, sed, find</h3>
+<p>Файл <code>code/lesson01/telemetry.log</code> — лог польоту з 67 рядків:</p>
+<div class="hl"><pre><span></span><code class="language-text">2026-11-30 10:00:20 INFO  TELEM alt=22.0 batt=12.36 sats=10
+2026-11-30 10:00:21 WARN  GPS   low sats=5
+2026-11-30 10:00:23 ERROR GPS   fix lost
+  $1         $2      $3    $4    $5       $6         $7      &lt;- поля для awk
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Інструмент</th>
+<th>Що робить</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grep</code></td>
+<td>рядки, що містять зразок</td>
+<td><code>grep -E "WARN\|ERROR" telemetry.log</code></td>
+</tr>
+<tr>
+<td><code>wc -l</code></td>
+<td>кількість рядків</td>
+<td><code>wc -l telemetry.log</code></td>
+</tr>
+<tr>
+<td><code>awk</code></td>
+<td>вибрати поля, порахувати</td>
+<td><code>awk '{print $3}' telemetry.log</code></td>
+</tr>
+<tr>
+<td><code>sort</code> / <code>sort -n</code></td>
+<td>сортувати (як текст / як числа)</td>
+<td><code>sort -n</code></td>
+</tr>
+<tr>
+<td><code>uniq -c</code></td>
+<td>склеїти <strong>сусідні</strong> однакові рядки й порахувати</td>
+<td>завжди після <code>sort</code></td>
+</tr>
+<tr>
+<td><code>cut -d= -f2</code></td>
+<td>розрізати за <code>=</code> і взяти 2-ге поле</td>
+<td><code>batt=12.36</code> → <code>12.36</code></td>
+</tr>
+<tr>
+<td><code>sed</code></td>
+<td>замінити текст</td>
+<td><code>sed 's/INFO /info /'</code></td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td>шукати файли</td>
+<td><code>find ~/logs -name "*.log" -mtime -1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Типові запити Support-інженера:</p>
+<div class="hl"><pre><span></span><code class="language-bash">grep<span class="w"> </span>-c<span class="w"> </span>ERROR<span class="w"> </span>telemetry.log<span class="w">                                   </span><span class="c1"># скільки помилок?</span>
+awk<span class="w"> </span><span class="s1">'{print $3}'</span><span class="w"> </span>telemetry.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn<span class="w">    </span><span class="c1"># статистика за рівнями</span>
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"WARN|ERROR"</span><span class="w"> </span>telemetry.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $4}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w">   </span><span class="c1"># яка підсистема болить?</span>
+grep<span class="w"> </span>TELEM<span class="w"> </span>telemetry.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $6}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w">   </span><span class="c1"># мінімальна напруга</span>
+awk<span class="w"> </span><span class="s1">'$3=="ERROR" {n++} END {print "errors:", n}'</span><span class="w"> </span>telemetry.log<span class="w">  </span><span class="c1"># awk сам рахує</span>
+find<span class="w"> </span>.<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.log"</span><span class="w"> </span>-size<span class="w"> </span>+1M<span class="w">                                </span><span class="c1"># великі логи</span>
+find<span class="w"> </span>~/logs<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.log"</span><span class="w"> </span>-mtime<span class="w"> </span>+30<span class="w"> </span>-exec<span class="w"> </span>rm<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w">           </span><span class="c1"># видалити логи старші 30 днів (обережно!)</span>
+</code></pre></div>
+
+<p>Читай конвеєр зліва направо, як конвеєр на заводі: кожна команда робить одну операцію.</p>
+<h3 id="ssh-і-scp-робота-з-бортовим-компютером">ssh і scp: робота з бортовим комп'ютером</h3>
+<div class="hl"><pre><span></span><code class="language-bash">ssh<span class="w"> </span>pi@192.168.1.50<span class="w">                       </span><span class="c1"># зайти на Raspberry Pi</span>
+ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w">                     </span><span class="c1"># створити ключ (якщо ще немає, див. тема 1, урок 12)</span>
+ssh-copy-id<span class="w"> </span>pi@192.168.1.50<span class="w">               </span><span class="c1"># покласти публічний ключ на Pi: далі вхід без пароля</span>
+scp<span class="w"> </span>build/telemetry_logger<span class="w"> </span>pi@192.168.1.50:/home/pi/<span class="w">     </span><span class="c1"># файл на Pi</span>
+scp<span class="w"> </span>pi@192.168.1.50:/home/pi/logs/flight.log<span class="w"> </span>.<span class="w">           </span><span class="c1"># файл з Pi сюди</span>
+scp<span class="w"> </span>-r<span class="w"> </span>logs/<span class="w"> </span>pi@192.168.1.50:/home/pi/<span class="w">                   </span><span class="c1"># папку</span>
+ssh<span class="w"> </span>pi@192.168.1.50<span class="w"> </span><span class="s1">'journalctl -u telemetry -n 20'</span><span class="w">      </span><span class="c1"># виконати одну команду і вийти</span>
+</code></pre></div>
+
+<p>Як працює ключ: публічний ключ (<code>id_ed25519.pub</code>) лежить на Pi у <code>~/.ssh/authorized_keys</code>,
+приватний (<code>id_ed25519</code>) — тільки в тебе, з правами 600. Як замок і ключ: замок можна роздати
+всім, ключ — нікому. Якщо <code>ssh-copy-id</code> немає — допиши вміст <code>.pub</code> у <code>~/.ssh/authorized_keys</code> на Pi вручну.</p>
+<h3 id="tmux-сесія-що-не-вмирає">tmux: сесія, що не вмирає</h3>
+<p>Якщо ssh обірвався, усі запущені в ньому програми отримують SIGHUP і завершуються. <strong>tmux</strong> тримає
+сесію на сервері:</p>
+<table>
+<thead>
+<tr>
+<th>Команда / клавіші</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tmux new -s sitl</code></td>
+<td>нова сесія з ім'ям <code>sitl</code></td>
+</tr>
+<tr>
+<td><strong>Ctrl+b</strong>, потім <strong>d</strong></td>
+<td>від'єднатися (програми працюють далі)</td>
+</tr>
+<tr>
+<td><code>tmux ls</code></td>
+<td>список сесій</td>
+</tr>
+<tr>
+<td><code>tmux attach -t sitl</code></td>
+<td>повернутися</td>
+</tr>
+<tr>
+<td><strong>Ctrl+b</strong> <code>%</code> / <strong>Ctrl+b</strong> <code>"</code></td>
+<td>розділити вікно вертикально / горизонтально</td>
+</tr>
+<tr>
+<td><strong>Ctrl+b</strong> стрілка</td>
+<td>перейти в іншу панель</td>
+</tr>
+</tbody>
+</table>
+<p>Зручно: у одній панелі SITL, у другій — твоя програма, у третій — <code>tcpdump</code>.</p>
+<h3 id="bash-скрипти">bash-скрипти</h3>
+<p>Скрипт — файл з командами. Перший рядок <code>#!/usr/bin/env bash</code> (shebang) каже, чим запускати.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="ch">#!/usr/bin/env bash</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail<span class="w">          </span><span class="c1"># -e: зупинитись на першій помилці; -u: помилка на невідому змінну;</span>
+<span class="w">                           </span><span class="c1"># pipefail: конвеєр падає, якщо впала будь-яка його частина</span>
+<span class="nv">LOG</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w">                   </span><span class="c1"># перший аргумент; "$#" — кількість аргументів</span>
+<span class="nv">MIN_SATS</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">2</span><span class="k">:-</span><span class="nv">8</span><span class="si">}</span><span class="s2">"</span><span class="w">         </span><span class="c1"># другий аргумент або 8 за замовчуванням</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w">   </span><span class="c1"># -f: файл існує; -d: папка; -z: рядок порожній</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Файл не знайдено: </span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="w">     </span><span class="c1"># повідомлення про помилку — у stderr</span>
+<span class="w">    </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<span class="k">fi</span>
+
+<span class="nv">errors</span><span class="o">=</span><span class="k">$(</span>grep<span class="w"> </span>-c<span class="w"> </span>ERROR<span class="w"> </span><span class="s2">"</span><span class="nv">$LOG</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span><span class="k">)</span><span class="w">    </span><span class="c1"># $(...) — підставити вивід команди</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$errors</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w">              </span><span class="c1"># -gt &gt;, -lt &lt;, -eq ==, -ne !=</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"є помилки"</span>
+<span class="k">fi</span>
+
+<span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span>*.log<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w">                        </span><span class="c1"># цикл по файлах</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">: </span><span class="k">$(</span>wc<span class="w"> </span>-l<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="k">)</span><span class="s2"> рядків"</span>
+<span class="k">done</span>
+</code></pre></div>
+
+<p><strong>Код виходу</strong> (exit code): 0 — успіх, не 0 — помилка. <code>$?</code> — код останньої команди.
+<code>set -e</code> використовує саме його. Пастка: <code>grep</code> повертає 1, коли нічого не знайшов, — для <code>set -e</code>
+це «помилка», тому пишемо <code>grep ... || true</code>.</p>
+<p>Завжди бери змінні в лапки: <code>"$LOG"</code>. Без лапок ім'я файла з пробілом розвалиться на два слова.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-5-merezhi-instrumenty/code/lesson01
+./log_report.sh<span class="w"> </span>telemetry.log
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"код: </span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div>
+
+<p>Якщо бачиш <code>Permission denied</code> (код 126) — у файла немає права <code>x</code>: <code>chmod +x log_report.sh</code>.</p>
+<p><strong>Що маєш побачити:</strong></p>
+<div class="hl"><pre><span></span><code class="language-text">Лог:          telemetry.log
+Рядків:       67
+Попереджень:  3
+Помилок:      3
+Мін. напруга: 11.86 В
+Помилки за підсистемами:
+      1 GPS
+      2 LINK
+Секунди з супутниками &lt; 8:
+  10:00:21 sats=5
+  10:00:22 sats=5
+РЕЗУЛЬТАТ: є помилки
+код: 1
+</code></pre></div>
+
+<p>Без аргументів скрипт підкаже, як ним користуватися, і поверне код 2:</p>
+<div class="hl"><pre><span></span><code class="language-text">Використання: ./log_report.sh &lt;файл_логу&gt; [мінімум_супутників]
+код: 2
+</code></pre></div>
+
+<p>Спробуй конвеєр зі статистикою за рівнями:</p>
+<div class="hl"><pre><span></span><code class="language-bash">awk<span class="w"> </span><span class="s1">'{print $3}'</span><span class="w"> </span>telemetry.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (порядок рядків з однаковим числом може відрізнятися):</p>
+<div class="hl"><pre><span></span><code class="language-text">     61 INFO
+      3 WARN
+      3 ERROR
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chmod 777</code> «щоб працювало»</td>
+<td>будь-хто може змінити файл; ssh відмовиться працювати з ключем</td>
+<td>дай мінімум прав: 755 / 644 / 600</td>
+</tr>
+<tr>
+<td>Приватний ключ з правами 644</td>
+<td><code>UNPROTECTED PRIVATE KEY FILE!</code>, ssh ігнорує ключ</td>
+<td><code>chmod 600 ~/.ssh/id_ed25519</code></td>
+</tr>
+<tr>
+<td><code>uniq -c</code> без <code>sort</code></td>
+<td>однакові значення порахуються кількома рядками</td>
+<td><code>sort \| uniq -c</code></td>
+</tr>
+<tr>
+<td><code>kill -9</code> одразу</td>
+<td>програма не встигла дописати лог, файл пошкоджений</td>
+<td>спершу <code>kill PID</code>, потім <code>-9</code></td>
+</tr>
+<tr>
+<td><code>$VAR</code> без лапок</td>
+<td>ім'я з пробілом ламає скрипт</td>
+<td><code>"$VAR"</code></td>
+</tr>
+<tr>
+<td><code>set -e</code> і <code>grep</code> без збігів</td>
+<td>скрипт тихо завершується посередині</td>
+<td><code>grep ... \|\| true</code></td>
+</tr>
+<tr>
+<td>Змінив unit-файл і одразу <code>restart</code></td>
+<td>systemd бачить стару версію</td>
+<td><code>sudo systemctl daemon-reload</code></td>
+</tr>
+<tr>
+<td><code>systemctl</code> на macOS</td>
+<td><code>command not found</code></td>
+<td><code>launchctl</code> / <code>brew services</code></td>
+</tr>
+<tr>
+<td>Ведеш довгий запис логу у ssh без tmux</td>
+<td>обрив зв'язку вбиває процес</td>
+<td><code>tmux new -s log</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<h3 id="практика-в-терміналі-з-telemetrylog">Практика в терміналі (з <code>telemetry.log</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Подивись права <code>log_report.sh</code>, зніми <code>x</code> (<code>chmod -x</code>), запусти, отримай код 126, поверни <code>chmod 755</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Одним конвеєром виведи максимальну висоту з рядків TELEM (підказка: <code>awk</code>, <code>cut</code>, <code>sort -n</code>, <code>tail -1</code>). Відповідь: 22.0</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Збережи всі WARN і ERROR у <code>problems.txt</code>, а помилки самої команди — у <code>err.txt</code>; перевір <code>cat</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Запусти <code>sleep 600 &amp;</code>, знайди PID через <code>pgrep</code>, заверши SIGTERM, перевір <code>echo $?</code> після <code>wait</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Додай у <code>log_report.sh</code> рядок «Режими: GUIDED RTL» (усі значення з рядків MODE через <code>awk</code> і <code>tr '\n' ' '</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>(Linux/WSL з systemd) Створи сервіс <code>pinger.service</code>, який раз на 5 с пише дату (<code>ExecStart=/bin/bash -c 'while true; do date; sleep 5; done'</code>), запусти, подивись <code>journalctl -u pinger -f</code>, зупини і вимкни</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Відкрий <code>tmux</code>, розділи на дві панелі: зліва <code>top</code>, справа <code>journalctl -f</code>; від'єднайся і повернись</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+<h3 id="тест-exercisesc">Тест (exercises.c)</h3>
+<p>Файл: <code>code/lesson01/exercises.c</code> — те саме, що роблять <code>chmod</code>, <code>kill</code>, <code>grep -c</code>, <code>uniq -c</code> і пошук у <code>PATH</code>, своїми руками на C.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>perms_to_octal("rwxr-x---")</code> → <code>0750</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>octal_to_perms(0644, out)</code> → <code>"rw-r--r--"</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>signal_number("SIGTERM")</code> → 15</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>count_matches</code> — аналог <code>grep -c</code> (підказка: <code>strstr</code>)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>count_field</code> — аналог <code>awk '{print $N}' \| sort \| uniq -c</code> (масив структур «значення — лічильник»)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>find_in_path</code> — як bash шукає програму в <code>PATH</code></td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>
+<p>Що означає <code>chmod 640 config.yaml</code>?
+ <br />
+<details><summary>Відповідь</summary>Власник: читати й писати (6 = 4+2), група: тільки читати (4), інші: нічого (0).</details></p>
+</li>
+<li>
+<p>Чим <code>kill PID</code> відрізняється від <code>kill -9 PID</code>?
+ <br />
+<details><summary>Відповідь</summary><code>kill</code> надсилає SIGTERM — програма може перехопити його і акуратно завершитись. <code>-9</code> — SIGKILL, його не можна перехопити: ядро вбиває процес миттєво, незбережені дані втрачаються.</details></p>
+</li>
+<li>
+<p>Програма телеметрії впала вночі. Як дізнатися чому, і як зробити, щоб вона сама піднімалась?
+ <br />
+<details><summary>Відповідь</summary><code>journalctl -u telemetry --since "yesterday"</code> або <code>systemctl status telemetry</code>. У unit-файлі — <code>Restart=on-failure</code>.</details></p>
+</li>
+<li>
+<p>Чому для запуску своєї програми треба писати <code>./example</code>, а не <code>example</code>?
+ <br />
+<details><summary>Відповідь</summary>Оболонка шукає програми тільки в папках з <code>PATH</code>, а поточної папки там немає (з міркувань безпеки).</details></p>
+</li>
+<li>
+<p>Що робить <code>2&gt;&amp;1</code> у <code>./prog &gt; all.txt 2&gt;&amp;1</code>?
+ <br />
+<details><summary>Відповідь</summary>Перенаправляє потік помилок (2) туди ж, куди вже йде звичайний вивід (1), — у файл <code>all.txt</code>.</details>
+</p>
+</li>
+</ol>
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Права <code>rwx</code> для власника/групи/інших; 755 — програми, 644 — файли, 600 — секрети; <code>sudo</code> — свідомо.</li>
+<li>Процес = PID; <code>kill</code> шле SIGTERM (акуратно), <code>kill -9</code> — SIGKILL (негайно); Ctrl+C — SIGINT.</li>
+<li>Сервіси: <code>systemctl enable --now / status / restart</code>, логи: <code>journalctl -u NAME -f</code>; на macOS — <code>launchctl</code>/<code>brew services</code>.</li>
+<li>Логи розбирає конвеєр <code>grep | awk | sort | uniq -c</code>; результат — у файл через <code>&gt;</code>, помилки — <code>2&gt;</code>.</li>
+<li><code>ssh</code> + ключі (600!) + <code>scp</code> + <code>tmux</code> — стандарт роботи з бортовим комп'ютером; скрипти — з <code>set -euo pipefail</code> і кодами виходу.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><span></span><a class="next" href="02_merezhi_osnovy.html">Урок 2. Мережі: основи →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-5", "id": "01", "title": "Урок 1. Linux поглиблено: права, процеси, сервіси, логи, ssh, bash-скрипти", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t5-chmod.js" defer></script>
+</body>
+</html>

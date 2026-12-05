@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 2. ArduPilot, симулятор SITL, Mission Planner / QGroundControl · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 2</span> ArduPilot, симулятор SITL, Mission Planner / QGroundControl</h1><p class="lesson-meta">Тема 4 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson02" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/02_ardupilot_sitl_gcs.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Встановити ArduPilot SITL на Windows (WSL2), macOS і Linux.</li>
+<li>Встановити наземну станцію: Mission Planner (Windows) або QGroundControl (macOS, Linux).</li>
+<li>Запустити SITL напряму бінарником і скриптом <code>run_sitl.sh</code>, розібратися з портами 5760 / 5762.</li>
+<li>Вручну злетіти, політати й сісти з наземної станції.</li>
+<li>Режими польоту ArduCopter: STABILIZE, GUIDED, LOITER, AUTO, RTL, LAND.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Кожна команда, яка пише ПЗ для дронів, тестує його спершу в симуляторі: це безкоштовно,
+безпечно і швидко. «Підніми SITL і покажи» — типове перше завдання на стажуванні.
+Якщо ти вмієш запустити симулятор, підключити GCS і пояснити, що відбувається на екрані, —
+ти вже говориш однією мовою з командою.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="що-таке-ardupilot">Що таке ArduPilot</h3>
+<p><strong>ArduPilot</strong> — великий відкритий автопілот (ліцензія GPLv3). Один код — багато «машин»:
+ArduCopter (мультикоптери), ArduPlane (літаки), Rover, ArduSub. Ми працюємо з <strong>ArduCopter</strong>.
+Код збирається системою <code>waf</code> під різні плати (<code>--board Pixhawk6C</code>, <code>--board sitl</code> тощо).
+Той самий ArduCopter ти пізніше прошиєш у справжній дрон курсу (урок 8).</p>
+<h3 id="встановлення-огляд">Встановлення: огляд</h3>
+<table>
+<thead>
+<tr>
+<th>Крок</th>
+<th>Windows</th>
+<th>macOS</th>
+<th>Linux (Ubuntu 22.04 / 24.04)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Середовище</td>
+<td>WSL2 + Ubuntu</td>
+<td>Terminal, Homebrew</td>
+<td>Terminal</td>
+</tr>
+<tr>
+<td>Залежності ArduPilot</td>
+<td><code>install-prereqs-ubuntu.sh</code></td>
+<td><code>install-prereqs-mac.sh</code></td>
+<td><code>install-prereqs-ubuntu.sh</code></td>
+</tr>
+<tr>
+<td>Збірка</td>
+<td><code>./waf configure --board sitl &amp;&amp; ./waf copter</code></td>
+<td>те саме</td>
+<td>те саме</td>
+</tr>
+<tr>
+<td>Наземна станція</td>
+<td>Mission Planner (на Windows)</td>
+<td>QGroundControl (.dmg)</td>
+<td>QGroundControl (AppImage)</td>
+</tr>
+</tbody>
+</table>
+<p>Збірка займає 10–30 хвилин і потребує ~5 ГБ місця. Роби це вдома заздалегідь.</p>
+<h3 id="windows-wsl2-ubuntu-mission-planner">Windows: WSL2 + Ubuntu + Mission Planner</h3>
+<p><strong>1. Встанови WSL2</strong> (PowerShell від імені адміністратора, потім перезавантаж ПК):</p>
+<div class="hl"><pre><span></span><code class="language-powershell"><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span>
+</code></pre></div>
+
+<p><strong>2. У терміналі Ubuntu</strong> (меню Пуск → Ubuntu):</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git
+<span class="nb">cd</span><span class="w"> </span>~
+git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/ArduPilot/ardupilot.git
+<span class="nb">cd</span><span class="w"> </span>ardupilot
+Tools/environment_install/install-prereqs-ubuntu.sh<span class="w"> </span>-y
+.<span class="w"> </span>~/.profile<span class="w">                 </span><span class="c1"># підхопити нові шляхи (або закрий і відкрий термінал)</span>
+./waf<span class="w"> </span>configure<span class="w"> </span>--board<span class="w"> </span>sitl
+./waf<span class="w"> </span>copter
+</code></pre></div>
+
+<p><code>--recurse-submodules</code> важливий: ArduPilot складається з багатьох підмодулів.
+Якщо забув — виконай <code>git submodule update --init --recursive</code>.</p>
+<p>Наприкінці має бути <code>'copter' finished successfully</code> і файл <code>build/sitl/bin/arducopter</code>.</p>
+<blockquote>
+<p>Хочеш стабільну версію замість найсвіжішої? Подивись гілки <code>git branch -r | grep Copter</code>,
+перейди на найновішу (наприклад <code>git checkout Copter-4.6</code>), виконай
+<code>git submodule update --init --recursive</code> і збери знову. Для справжнього дрона (урок 8)
+бери ту саму стабільну версію, що й у SITL.</p>
+</blockquote>
+<p><strong>3. Mission Planner</strong> — встанови на Windows (не в WSL!) з ardupilot.org (розділ Mission Planner,
+файл <code>MissionPlanner-latest.msi</code>). WSL2 автоматично прокидає порти: SITL у WSL слухає 5760,
+а Mission Planner на Windows підключається до <code>127.0.0.1:5760</code>.</p>
+<p>Підключення: праворуч угорі вибери <strong>TCP</strong> → <strong>Connect</strong> → Host <code>127.0.0.1</code> → Port <code>5760</code>.</p>
+<h3 id="macos-homebrew-qgroundcontrol">macOS: Homebrew + QGroundControl</h3>
+<div class="hl"><pre><span></span><code class="language-bash">xcode-select<span class="w"> </span>--install<span class="w">                  </span><span class="c1"># компілятор і git, якщо ще немає</span>
+<span class="nb">cd</span><span class="w"> </span>~
+git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/ArduPilot/ardupilot.git
+<span class="nb">cd</span><span class="w"> </span>ardupilot
+Tools/environment_install/install-prereqs-mac.sh<span class="w"> </span>-y
+<span class="nb">source</span><span class="w"> </span>~/.zprofile<span class="w">                      </span><span class="c1"># або закрий і відкрий термінал</span>
+./waf<span class="w"> </span>configure<span class="w"> </span>--board<span class="w"> </span>sitl
+./waf<span class="w"> </span>copter
+</code></pre></div>
+
+<p><strong>QGroundControl</strong> — завантаж <code>.dmg</code> з qgroundcontrol.com, перетягни в Applications.
+Під час першого запуску SITL або QGC macOS запитає «Дозволити вхідні мережеві з'єднання?» — натисни
+<strong>Allow (Дозволити)</strong>. Якщо випадково заборонив: System Settings → Network → Firewall → Options.</p>
+<p>Підключення в QGC: значок Q → <strong>Application Settings</strong> → <strong>Comm Links</strong> → <strong>Add</strong> →
+Type <code>TCP</code>, Server Address <code>127.0.0.1</code>, Port <code>5760</code> → <strong>OK</strong> → вибери зв'язок → <strong>Connect</strong>.</p>
+<h3 id="linux-ubuntu-те-саме-що-в-wsl-qgroundcontrol-appimage">Linux (Ubuntu): те саме, що в WSL, + QGroundControl AppImage</h3>
+<p>Команди встановлення ArduPilot — точно як у розділі Windows, крок 2. Потім QGroundControl:</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span><span class="w">        </span><span class="c1"># доступ до USB/serial-портів (для справжнього заліза)</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>remove<span class="w"> </span>-y<span class="w"> </span>modemmanager<span class="w">         </span><span class="c1"># заважає USB-модемам телеметрії</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libfuse2<span class="w">            </span><span class="c1"># для AppImage (Ubuntu 24.04: libfuse2t64)</span>
+chmod<span class="w"> </span>+x<span class="w"> </span>QGroundControl*.AppImage
+./QGroundControl*.AppImage
+</code></pre></div>
+
+<p>Після <code>usermod</code> вийди із системи й зайди знову. Зв'язок TCP 127.0.0.1:5760 — як на macOS.</p>
+<h3 id="запуск-sitl-напряму-бінарником">Запуск SITL напряму бінарником</h3>
+<p>Багато інструкцій використовують <code>sim_vehicle.py</code> (він запускає ще й MAVProxy). Ми запускаємо
+сам автопілот — так менше «магії» і зрозуміліше, які порти відкриті:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>~/ardupilot
+build/sitl/bin/arducopter<span class="w"> </span>--model<span class="w"> </span>quad<span class="w"> </span>--speedup<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--defaults<span class="w"> </span>Tools/autotest/default_params/copter.parm
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Що означає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model quad</code></td>
+<td>модель фізики: квадрокоптер</td>
+</tr>
+<tr>
+<td><code>--speedup 1</code></td>
+<td>швидкість часу (2 — удвічі швидше; зручно для довгих тестів)</td>
+</tr>
+<tr>
+<td><code>--defaults ...copter.parm</code></td>
+<td>стартові параметри для SITL-коптера</td>
+</tr>
+<tr>
+<td><code>--home lat,lon,alt,heading</code></td>
+<td>точка старту (наприклад <code>50.4501,30.5234,180,0</code>)</td>
+</tr>
+<tr>
+<td><code>--wipe</code></td>
+<td>стерти збережені параметри (<code>eeprom.bin</code>) і почати з чистого аркуша</td>
+</tr>
+</tbody>
+</table>
+<p>SITL відкриває TCP-порти:</p>
+<div class="hl"><pre><span></span><code class="language-text">  SERIAL0 ─ TCP 5760 ─ Mission Planner / QGroundControl   (SITL чекає на це підключення!)
+  SERIAL1 ─ TCP 5762 ─ наша програма на C (уроки 3–9)
+  SERIAL2 ─ TCP 5763 ─ друга програма (журнал з проєкту «Реальний дрон», пульт оператора)
+</code></pre></div>
+
+<p><strong>Важливо:</strong> після старту SITL пише <code>Waiting for connection</code> і <strong>не запускає симуляцію</strong>, доки до
+порту 5760 хтось не підключиться. Спершу підключи GCS, потім запускай свої програми.</p>
+<h3 id="скрипт-run-sitlsh">Скрипт <code>run_sitl.sh</code></h3>
+<p>Щоб не набирати довгу команду, у курсі є <code>code/scripts/run_sitl.sh</code>. Він:
+- шукає ArduPilot у <code>ARDUPILOT_DIR</code> (за замовчуванням <code>~/ardupilot</code>);
+- запускає SITL з окремої робочої папки <code>~/sitl-copter</code> (там зберігаються параметри, логи
+  і папка <code>scripts/</code> для Lua — урок 7);
+- ставить дім у Києві (<code>50.4501,30.5234,180,0</code>) і бере інші налаштування зі змінних середовища.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run_sitl.sh<span class="w">                                   </span><span class="c1"># звичайний запуск</span>
+<span class="nv">SPEEDUP</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>./scripts/run_sitl.sh<span class="w">                         </span><span class="c1"># удвічі швидше</span>
+<span class="nv">WIPE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>./scripts/run_sitl.sh<span class="w">                            </span><span class="c1"># скинути параметри</span>
+<span class="nv">HOME_LOC</span><span class="o">=</span>-35.363261,149.165230,584,353<span class="w"> </span>./scripts/run_sitl.sh<span class="w">   </span><span class="c1"># інша точка дому</span>
+<span class="nv">ARDUPILOT_DIR</span><span class="o">=</span>/opt/ardupilot<span class="w"> </span>./scripts/run_sitl.sh<span class="w">      </span><span class="c1"># ArduPilot в іншій папці</span>
+</code></pre></div>
+
+<h3 id="режими-польоту-arducopter">Режими польоту ArduCopter</h3><div class="widget" data-widget="t4-mode-switcher"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<table>
+<thead>
+<tr>
+<th>Режим</th>
+<th>Номер (<code>custom_mode</code>)</th>
+<th>Що робить</th>
+<th>Потрібен GPS</th>
+<th>Коли використовуємо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STABILIZE</td>
+<td>0</td>
+<td>Тримає рівень; газ і напрямок — з пульта</td>
+<td>ні</td>
+<td>ручний політ (у SITL без пульта не злетіти)</td>
+</tr>
+<tr>
+<td>ALT_HOLD</td>
+<td>2</td>
+<td>Тримає висоту за барометром</td>
+<td>ні</td>
+<td>ручний політ</td>
+</tr>
+<tr>
+<td>AUTO</td>
+<td>3</td>
+<td>Виконує завантажену місію</td>
+<td>так</td>
+<td>маршрути з GCS</td>
+</tr>
+<tr>
+<td>GUIDED</td>
+<td>4</td>
+<td>Летить туди, куди скаже GCS / програма</td>
+<td>так</td>
+<td><strong>наші програми на C</strong></td>
+</tr>
+<tr>
+<td>LOITER</td>
+<td>5</td>
+<td>Зависає на місці, тримає позицію за GPS</td>
+<td>так</td>
+<td>«стоп, чекаємо»; пілот перехоплює керування</td>
+</tr>
+<tr>
+<td>RTL</td>
+<td>6</td>
+<td>Набирає висоту RTL_ALT, летить додому, сідає</td>
+<td>так</td>
+<td>повернення, failsafe</td>
+</tr>
+<tr>
+<td>LAND</td>
+<td>9</td>
+<td>Сідає там, де зараз</td>
+<td>ні</td>
+<td>посадка, failsafe</td>
+</tr>
+</tbody>
+</table>
+<p>Номери знадобляться в уроці 4: автопілот повідомляє режим саме числом у полі <code>custom_mode</code>.</p>
+<h3 id="ручний-політ-з-наземної-станції">Ручний політ з наземної станції</h3>
+<p><strong>Mission Planner</strong> (вкладка Flight Data):
+1. Дочекайся, поки в повідомленнях зникнуть <code>PreArm: ...</code> і з'явиться позиція (дрон на карті).
+   Перші ~30 секунд EKF «прогрівається».
+2. Вкладка <strong>Actions</strong> → у списку режимів вибери <strong>Guided</strong> → <strong>Set Mode</strong>.
+3. <strong>Arm/Disarm</strong> → мотори увімкнуться (<code>ARMED</code> на HUD).
+4. Протягом ~10 секунд правий клік по карті → <strong>Takeoff</strong> → висота <code>10</code>. Якщо не встигнеш, ArduPilot
+   сам вимкне мотори (захист від забутого увімкненого дрона).
+5. Правий клік по карті в іншому місці → <strong>Fly To Here</strong> — дрон полетить туди.
+6. <strong>Set Mode → Loiter</strong> — зависне. <strong>RTL</strong> — повернеться додому і сяде. <strong>Land</strong> — сяде на місці.</p>
+<p><strong>QGroundControl:</strong> кнопка <strong>Takeoff</strong> зліва → повзунок підтвердження; клік по карті →
+<strong>Go to location</strong>; режим — випадний список угорі (Hold = LOITER, Return = RTL, Land).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Термінал 1 — SITL:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run_sitl.sh
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (перші чотири рядки друкує наш скрипт; решту — ArduPilot, вони можуть
+трохи відрізнятися між версіями):</p>
+<div class="hl"><pre><span></span><code class="language-text">SITL: /home/student/ardupilot/build/sitl/bin/arducopter
+Робоча папка: /home/student/sitl-copter (сюди клади scripts/*.lua)
+Дім: 50.4501,30.5234,180,0, speedup: 1
+Підключи Mission Planner / QGC до TCP 127.0.0.1:5760, програму на C — до tcp:127.0.0.1:5762
+Setting SIM_SPEEDUP=1.000000
+Starting sketch 'ArduCopter'
+bind port 5760 for SERIAL0
+SERIAL0 on TCP port 5760
+Waiting for connection ....
+</code></pre></div>
+
+<p>Тепер підключи Mission Planner / QGC до <code>127.0.0.1:5760</code>. У терміналі з'явиться:</p>
+<div class="hl"><pre><span></span><code class="language-text">Connection on serial port 5760
+bind port 5762 for SERIAL1
+SERIAL1 on TCP port 5762
+</code></pre></div>
+
+<p>А в GCS — дрон на карті над Києвом, HUD (штучний горизонт), режим <code>STABILIZE</code>, <code>DISARMED</code>.
+Виконай ручний політ за інструкцією вище.</p>
+<p>Без зібраного ArduPilot скрипт чесно скаже, що робити:</p>
+<div class="hl"><pre><span></span><code class="language-text">Не знайдено /home/student/ardupilot/build/sitl/bin/arducopter
+Збери ArduPilot (урок 2):  cd /home/student/ardupilot &amp;&amp; ./waf configure --board sitl &amp;&amp; ./waf copter
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Клонування без <code>--recurse-submodules</code></td>
+<td><code>waf configure</code> падає з помилкою про відсутні модулі</td>
+<td><code>git submodule update --init --recursive</code></td>
+</tr>
+<tr>
+<td>Не виконав <code>. ~/.profile</code> після prereqs</td>
+<td><code>waf: command not found</code> або помилки Python</td>
+<td>Закрий і відкрий термінал</td>
+</tr>
+<tr>
+<td>Чекаєш, що симуляція почнеться сама</td>
+<td>SITL «завис» на <code>Waiting for connection</code></td>
+<td>Підключи GCS до TCP 5760 — і все запуститься</td>
+</tr>
+<tr>
+<td>Mission Planner підключається до UDP 14550</td>
+<td>Немає даних</td>
+<td>Ми не використовуємо MAVProxy: вибирай <strong>TCP 5760</strong></td>
+</tr>
+<tr>
+<td>ARM одразу після старту</td>
+<td><code>PreArm: EKF not started</code>, <code>Need 3D Fix</code></td>
+<td>Почекай 30–60 с, поки EKF «прогріється»</td>
+</tr>
+<tr>
+<td>ARM у STABILIZE без пульта</td>
+<td>Мотори вимикаються через кілька секунд</td>
+<td>Для польоту з GCS використовуй GUIDED</td>
+</tr>
+<tr>
+<td>macOS: заборонив мережу в діалозі</td>
+<td>GCS не підключається</td>
+<td>Firewall → дозволь <code>arducopter</code> і QGroundControl</td>
+</tr>
+<tr>
+<td>Запустив другий SITL, поки перший працює</td>
+<td><code>bind failed: Address already in use</code></td>
+<td>Закрий перший (<code>Ctrl+C</code>) або запусти другий з <code>-I1</code> (порти +10)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Код: <code>code/exercises/lesson02_exercises.c</code>. Завдання в SITL — без коду, покажи викладачу.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Встанови SITL і GCS на своєму комп'ютері, запусти <code>run_sitl.sh</code>, підключи GCS</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ручний політ: GUIDED → ARM → Takeoff 15 м → Fly To Here (3 точки) → LOITER → RTL</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Запусти SITL з <code>HOME_LOC</code> свого міста (координати візьми з карти), переконайся, що дрон там</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>valid_home</code> і <code>parse_home</code> — розбір рядка <code>--home</code> через <code>strtod</code> з перевіркою</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>home_arg</code> (через <code>snprintf</code>, з перевіркою розміру буфера) і <code>sitl_tcp_port</code> для кількох екземплярів SITL</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Запусти <code>SPEEDUP=5</code>, виконай RTL з 200 м і порівняй час з <code>SPEEDUP=1</code></td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому SITL після старту нічого не робить?</li>
+</ol>
+<details><summary>Відповідь</summary>Він чекає, поки хтось підключиться до SERIAL0 (TCP 5760). Підключи GCS.</details>
+
+<ol start="2">
+<li>Який порт для Mission Planner, а який для програми на C, і чому не один?</li>
+</ol>
+<details><summary>Відповідь</summary>GCS — 5760 (SERIAL0), програма на C — 5762 (SERIAL1). Один TCP-порт обслуговує одного клієнта, тому кожному потрібен свій.</details>
+
+<ol start="3">
+<li>Чим GUIDED відрізняється від AUTO?</li>
+</ol>
+<details><summary>Відповідь</summary>GUIDED — дрон виконує команди, що приходять зараз (від GCS або програми): «лети сюди». AUTO — дрон виконує заздалегідь завантажену місію по пунктах.</details>
+
+<ol start="4">
+<li>Ти натиснув ARM і за 10 секунд мотори вимкнулися самі. Чому?</li>
+</ol>
+<details><summary>Відповідь</summary>ArduPilot вимикає мотори, якщо після ARM дрон не злетів (захист, параметр DISARM_DELAY). Треба одразу давати Takeoff.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>ArduPilot SITL — справжній автопілот на ПК; збирається <code>./waf configure --board sitl &amp;&amp; ./waf copter</code>.</li>
+<li>Windows — через WSL2 + Mission Planner, macOS і Linux — QGroundControl.</li>
+<li>SITL: SERIAL0 = TCP 5760 (GCS, на нього SITL чекає), SERIAL1 = TCP 5762 (програма на C).</li>
+<li>Режими: GUIDED (4) для програм, LOITER (5) — зависнути, RTL (6) — додому, LAND (9) — сісти.</li>
+<li>Перші 30–60 с ARM не пройде: EKF ще не готовий.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="01_arkhitektura.html">← Урок 1. Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</a><a class="next" href="03_mavlink_c.html">Урок 3. MAVLink на C: пакет, MAVLink C library, TCP-клієнт →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "02", "title": "Урок 2. ArduPilot, симулятор SITL, Mission Planner / QGroundControl", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-mode-switcher.js" defer></script>
+</body>
+</html>

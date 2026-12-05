@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 2. Масиви: пошук, сума, мінімум і максимум · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_shvydkist_o_notaciya.html"><span class="nav-num">1</span><span class="nav-name">Швидкість алгоритму: рахуємо кроки (O-нотація)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_masyvy_poshuk.html" aria-current="page"><span class="nav-num">2</span><span class="nav-name">Масиви: пошук, сума, мінімум і максимум</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_sortuvannya_binarnyi_poshuk.html"><span class="nav-num">3</span><span class="nav-name">Сортування та бінарний пошук</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_stek_cherga_kilcevyi_bufer.html"><span class="nav-num">4</span><span class="nav-name">Стек, черга, кільцевий буфер</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_slovnyky_hesh.html"><span class="nav-num">5</span><span class="nav-name">Словники і хеш-таблиці</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_grafy_bfs.html"><span class="nav-num">6</span><span class="nav-name">Карта як граф, пошук шляху в обхід перешкод (BFS)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_filtraciya_syhnaliv.html"><span class="nav-num">7</span><span class="nav-name">Фільтрація сигналів датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_koordynaty.html"><span class="nav-num">8</span><span class="nav-name">Вектори та координатні системи, широта і довгота</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_vidstan_shvydkist.html"><span class="nav-num">9</span><span class="nav-name">Відстань між точками, швидкість, траєкторія</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_bity.html"><span class="nav-num">10</span><span class="nav-name">Робота з бітами та типи фіксованого розміру</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><h1><span class="lesson-num">Урок 2</span> Масиви: пошук, сума, мінімум і максимум</h1><p class="lesson-meta">Тема 2 · аудиторія 3 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy/code/lesson02" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-2-algorytmy/02_masyvy_poshuk.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Лінійний пошук: знайти перший елемент, що відповідає умові.</li>
+<li>Порахувати суму, середнє, кількість елементів за умовою.</li>
+<li>Знайти мінімум і максимум разом з їхнім місцем (індексом).</li>
+<li>Як передавати масив у функцію: вказівник + кількість елементів, макрос <code>ARRAY_SIZE</code>.</li>
+<li>Як не впасти на порожньому масиві.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Після кожного польоту бортовий журнал (лог) містить тисячі записів: висота, заряд, напруга, швидкість. Інженер на розборі польоту питає: «Яка була максимальна висота? Коли заряд упав нижче 20%? Скільки секунд дрон був вище 100 м?» Кожне таке питання — це один прохід циклом по масиву, тобто алгоритм O(n). Ці «цеглинки» ти використовуватимеш постійно — і на ноутбуці, і на мікроконтролері. У C готових функцій «знайди максимум» у стандартній бібліотеці немає, тож пишемо їх самі — і саме так роблять у прошивках.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="лог-це-масив">Лог — це масив</h3>
+<p>Уяви, що дрон раз на секунду записує висоту в масив:</p>
+<div class="hl"><pre><span></span><code class="language-text">індекс (секунда):  0   1   2   3   4    5    6    7    8   9   10  11  12
+висота, м:         0  12  35  61  88  104  120  118  121  95   60  22   0
+                   ^                         ^         ^                 ^
+                 зліт                    набір      максимум          посадка
+</code></pre></div>
+
+<p>Індекс = номер секунди. Знайти «коли» — означає знайти <strong>індекс</strong>. Знайти «скільки» — означає знайти <strong>значення</strong>.</p>
+<h3 id="масив-у-функцію-вказівник-довжина">Масив у функцію: вказівник + довжина</h3>
+<p>З теми 1 ти знаєш: коли масив передають у функцію, він <strong>перетворюється на вказівник</strong> на перший елемент. Функція більше не знає, скільки там елементів. Тому в C завжди передають пару «вказівник + кількість»:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="nf">find_first_above</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="p">);</span>
+</code></pre></div>
+
+<ul>
+<li><code>const int *data</code> — «вказівник на int, які я не змінюватиму». <code>const</code> захищає від випадкового запису і пояснює читачеві, що функція лише читає.</li>
+<li><code>int n</code> — скільки елементів. Відповідальність за правильне <code>n</code> — на тому, хто викликає.</li>
+</ul>
+<p>Щоб не рахувати елементи вручну, використовують макрос:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#define ARRAY_SIZE(a) ((int)(sizeof(a) / sizeof((a)[0])))</span>
+
+<span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">altitude</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">35</span><span class="p">,</span><span class="w"> </span><span class="mi">61</span><span class="p">,</span><span class="w"> </span><span class="mi">88</span><span class="p">,</span><span class="w"> </span><span class="mi">104</span><span class="p">,</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="mi">118</span><span class="p">,</span><span class="w"> </span><span class="mi">121</span><span class="p">,</span><span class="w"> </span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">altitude</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 52 байти / 4 байти = 13 */</span>
+</code></pre></div>
+
+<blockquote>
+<p>Пастка: <code>ARRAY_SIZE</code> працює <strong>тільки там, де оголошено масив</strong>. Усередині функції <code>data</code> — уже вказівник, і <code>sizeof(data)</code> дасть розмір вказівника (8 байтів на ноутбуці, 4 на STM32), а не масиву. Приклад уроку це показує.</p>
+</blockquote>
+<h3 id="шаблон-пройти-і-запамятати">Шаблон «пройти і запам'ятати»</h3>
+<p>Майже всі задачі уроку розв'язуються одним шаблоном:</p>
+<div class="hl"><pre><span></span><code class="language-text">1. Завести змінну-результат з початковим значенням.
+2. Пройти циклом по всіх елементах.
+3. Для кожного: якщо треба — оновити результат.
+4. Після циклу повернути результат.
+</code></pre></div>
+
+<h3 id="лінійний-пошук">Лінійний пошук</h3>
+<p>Шукаємо <strong>перший</strong> показ вищий за поріг. Ідемо зліва направо і зупиняємось, щойно знайшли:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="nf">find_first_above</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w">   </span><span class="cm">/* знайшли — одразу виходимо */</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w">   </span><span class="cm">/* пройшли все — не знайшли */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><strong>-1</strong> — домовленість «не знайдено»: справжній індекс не може бути від'ємним.</li>
+<li>Складність: O(n). У гіршому разі (елемента немає) переглядаємо все.</li>
+</ul>
+<h3 id="сума-і-середнє">Сума і середнє</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">          </span><span class="cm">/* long long — щоб сума не переповнилась */</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">avg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Дві пастки:</p>
+<ol>
+<li><strong>Порожній масив</strong>: <code>n == 0</code> → ділення на нуль. Завжди перевіряй <code>if (n &lt;= 0)</code>.</li>
+<li><strong>Цілочисельне ділення</strong>: <code>836 / 13</code> в <code>int</code> дає <code>64</code>, а не <code>64.3</code>. Перетвори одне з чисел на <code>double</code>: <code>(double)total / n</code>.</li>
+</ol>
+<h3 id="підрахунок-за-умовою">Підрахунок за умовою</h3>
+<p>«Скільки секунд заряд був нижче 75%?»</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">battery</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">75</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="мінімум-і-максимум-з-індексом">Мінімум і максимум з індексом</h3><div class="widget" data-widget="t2-linear-search"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Ідея: припускаємо, що найкращий — перший, далі порівнюємо кожного з «чемпіоном»:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                      </span><span class="cm">/* індекс поточного чемпіона */</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">best</span><span class="p">])</span><span class="w"> </span><span class="p">{</span><span class="w">    </span><span class="cm">/* знайшли кращого */</span>
+<span class="w">        </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Чому не почати з <code>int max_value = 0</code>? Бо якщо всі значення від'ємні (наприклад, температура −20, −15, −30), максимум «0» буде неправильним. Беремо <strong>перший елемент масиву</strong> як стартового чемпіона.</p>
+<blockquote>
+<p><code>&gt;</code> чи <code>&gt;=</code>? З <code>&gt;</code> при однакових значеннях лишається <strong>перший</strong> максимум, з <code>&gt;=</code> — останній. Обирай свідомо.</p>
+</blockquote>
+<p>Зручно зберігати індекс, а не значення: з індексу завжди можна дістати значення (<code>data[best]</code>), а навпаки — ні.</p>
+<h3 id="функція-може-повернути-структуру">Функція може повернути структуру</h3>
+<p>Якщо треба повернути два результати (індекс мінімуму і максимуму), у C є два шляхи: вихідні параметри-вказівники (<code>int *out_min</code>) або повернути маленьку структуру:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">min_index</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">max_index</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">MinMax</span><span class="p">;</span>
+
+<span class="n">MinMax</span><span class="w"> </span><span class="nf">find_min_max</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Структура копіюється при поверненні цілком. Для двох-трьох полів це дешево і читається простіше за вказівники. У вправі 4 ти напишеш саме таку функцію.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-2-algorytmy/code/lesson02
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 2. Масиви: пошук, сума, мінімум і максимум</span>
+<span class="cm"> * Збірка: gcc -std=c11 -Wall -Wextra example.c -o example -lm &amp;&amp; ./example</span>
+<span class="cm"> */</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="cm">/* Кількість елементів масиву. Працює ТІЛЬКИ для справжнього масиву,</span>
+<span class="cm"> * а не для вказівника, який прийшов у функцію як параметр. */</span>
+<span class="cp">#define ARRAY_SIZE(a) ((int)(sizeof(a) / sizeof((a)[0])))</span>
+
+<span class="cm">/* Лінійний пошук: індекс першого показу, вищого за threshold, або -1 */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">find_first_above</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"> </span><span class="cm">/* не знайшли */</span>
+<span class="p">}</span>
+
+<span class="cm">/* Лінійний пошук точного значення: індекс або -1 */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">find_value</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Сума всіх елементів */</span>
+<span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Середнє; для порожнього масиву — 0 (ділити на нуль не можна!) */</span>
+<span class="kt">double</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="n">sum</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Індекс максимуму; для порожнього масиву — -1 */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">index_of_max</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="cm">/* припускаємо, що максимум — перший елемент */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">best</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Індекс мінімуму; для порожнього масиву — -1 */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">index_of_min</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">best</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Скільки показів нижче порогу */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">count_below</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">threshold</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Чому всередині функції ARRAY_SIZE не працює */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">show_decay</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"sizeof(data) у функції: %d байтів (це розмір вказівника!)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Лог висоти, м (запис раз на секунду) */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">altitude</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">35</span><span class="p">,</span><span class="w"> </span><span class="mi">61</span><span class="p">,</span><span class="w"> </span><span class="mi">88</span><span class="p">,</span><span class="w"> </span><span class="mi">104</span><span class="p">,</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="mi">118</span><span class="p">,</span><span class="w"> </span><span class="mi">121</span><span class="p">,</span><span class="w"> </span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span>
+<span class="w">    </span><span class="cm">/* Лог заряду батареї, % */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">battery</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">98</span><span class="p">,</span><span class="w"> </span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">91</span><span class="p">,</span><span class="w"> </span><span class="mi">87</span><span class="p">,</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">,</span><span class="w"> </span><span class="mi">77</span><span class="p">,</span><span class="w"> </span><span class="mi">73</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">,</span><span class="w"> </span><span class="mi">66</span><span class="p">,</span><span class="w"> </span><span class="mi">63</span><span class="p">,</span><span class="w"> </span><span class="mi">61</span><span class="p">};</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n_alt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">altitude</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n_bat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">battery</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Записів у лозі: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"sizeof(altitude): %d байтів = %d елементів по %d байти</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">altitude</span><span class="p">),</span>
+<span class="w">           </span><span class="n">n_alt</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">altitude</span><span class="p">[</span><span class="mi">0</span><span class="p">]));</span>
+<span class="w">    </span><span class="n">show_decay</span><span class="p">(</span><span class="n">altitude</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">--- Пошук ---</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find_first_above</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Вперше вище 100 м: секунда %d (висота %d м)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="n">altitude</span><span class="p">[</span><span class="n">idx</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Вперше вище 500 м: %d (не знайдено)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">find_first_above</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Висота 118 м: індекс %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">find_value</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">,</span><span class="w"> </span><span class="mi">118</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">--- Сума і середнє ---</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Сума висот: %lld</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Середня висота: %.4f м</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">average</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Середнє порожнього логу: %.1f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">average</span><span class="p">(</span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">--- Мінімум і максимум ---</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index_of_max</span><span class="p">(</span><span class="n">altitude</span><span class="p">,</span><span class="w"> </span><span class="n">n_alt</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Макс. висота: %d м на секунді %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">altitude</span><span class="p">[</span><span class="n">i_max</span><span class="p">],</span><span class="w"> </span><span class="n">i_max</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index_of_min</span><span class="p">(</span><span class="n">battery</span><span class="p">,</span><span class="w"> </span><span class="n">n_bat</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Мін. заряд: %d%% на секунді %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="p">[</span><span class="n">i_min</span><span class="p">],</span><span class="w"> </span><span class="n">i_min</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Заряд на початку: %d%%, в кінці: %d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">battery</span><span class="p">[</span><span class="n">n_bat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Витрачено: %d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">battery</span><span class="p">[</span><span class="n">n_bat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Секунд із зарядом &lt; 75%%: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">count_below</span><span class="p">(</span><span class="n">battery</span><span class="p">,</span><span class="w"> </span><span class="n">n_bat</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong> (рядок <code>sizeof(data) у функції</code> на 32-бітній системі покаже 4)</p>
+<div class="hl"><pre><span></span><code class="language-text">Записів у лозі: 13
+sizeof(altitude): 52 байтів = 13 елементів по 4 байти
+sizeof(data) у функції: 8 байтів (це розмір вказівника!)
+
+--- Пошук ---
+Вперше вище 100 м: секунда 5 (висота 104 м)
+Вперше вище 500 м: -1 (не знайдено)
+Висота 118 м: індекс 7
+
+--- Сума і середнє ---
+Сума висот: 836
+Середня висота: 64.3077 м
+Середнє порожнього логу: 0.0
+
+--- Мінімум і максимум ---
+Макс. висота: 121 м на секунді 8
+Мін. заряд: 61% на секунді 12
+Заряд на початку: 100%, в кінці: 61%
+Витрачено: 39%
+Секунд із зарядом &lt; 75%: 5
+</code></pre></div>
+
+<p>Зверни увагу на <code>printf("... %d%%", ...)</code>: щоб надрукувати сам символ <code>%</code>, у форматі пишуть <code>%%</code>.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ділити на <code>n</code> без перевірки</td>
+<td>Порожній лог → ділення на нуль, <code>nan</code> або падіння</td>
+<td><code>if (n &lt;= 0) return 0.0;</code></td>
+</tr>
+<tr>
+<td><code>int sum</code> для великого логу</td>
+<td>Переповнення, сума стає від'ємною</td>
+<td><code>long long total</code></td>
+</tr>
+<tr>
+<td><code>int max_value = 0;</code> як старт</td>
+<td>Для від'ємних даних максимум «0», якого в даних немає</td>
+<td>Старт — перший елемент <code>data[0]</code></td>
+</tr>
+<tr>
+<td><code>for (i = 0; i &lt;= n; i++)</code></td>
+<td>Вихід за межі масиву, сміття або падіння</td>
+<td>Умова <code>i &lt; n</code></td>
+</tr>
+<tr>
+<td><code>sizeof(data) / sizeof(data[0])</code> усередині функції</td>
+<td>Отримаєш 2 (8/4) замість 13</td>
+<td>Рахуй <code>ARRAY_SIZE</code> там, де оголошено масив, і передавай <code>n</code></td>
+</tr>
+<tr>
+<td><code>int avg = total / n</code></td>
+<td>Дробова частина зникає</td>
+<td><code>(double)total / n</code></td>
+</tr>
+<tr>
+<td><code>altitude[idx]</code> без перевірки <code>idx != -1</code></td>
+<td>Читання за межами масиву</td>
+<td>Спершу перевір результат пошуку</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson02/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>average_voltage</code> — середня напруга, 0 для порожнього</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>find_first_below</code> — індекс першого заряду нижче порогу або -1</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>count_in_range</code> — скільки висот у діапазоні [low, high]</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>find_min_max</code> — індекси мінімуму й максимуму за один прохід (повертає <code>MinMax</code>)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>max_climb</code> — найбільший набір висоти за секунду</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>longest_run_above</code> — найдовша серія показів вище порогу</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому лінійний пошук повертає -1, коли не знайшов?</li>
+</ol>
+<details><summary>Відповідь</summary>Справжній індекс завжди ≥ 0, тож -1 однозначно означає «немає». Код, що викликає функцію, має це перевірити, перш ніж звертатися до <code>data[idx]</code>.</details>
+
+<ol start="2">
+<li>Яка складність пошуку максимуму і чому швидше не вийде (для невідсортованого масиву)?</li>
+</ol>
+<details><summary>Відповідь</summary>O(n). Будь-який непереглянутий елемент може виявитися максимумом, тож переглянути треба всі.</details>
+
+<ol start="3">
+<li>Що поверне <code>7 / 2</code> в C і як отримати 3.5?</li>
+</ol>
+<details><summary>Відповідь</summary>3 (цілочисельне ділення). Щоб отримати 3.5: <code>7.0 / 2</code> або <code>(double)7 / 2</code>.</details>
+
+<ol start="4">
+<li>Чому функції пошуку в C приймають і вказівник, і <code>n</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>Масив, переданий у функцію, перетворюється на вказівник на перший елемент. Інформація про розмір губиться, тому кількість елементів треба передати окремо.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Більшість задач з логом — шаблон «пройти циклом і запам'ятати результат», O(n).</li>
+<li>Масив у функцію — це <code>const T *data</code> + <code>int n</code>; <code>ARRAY_SIZE</code> рахуй там, де масив оголошено.</li>
+<li>Не знайшли — повертаємо -1; порожній масив — окремий випадок.</li>
+<li>Мінімум/максимум: стартовий чемпіон — перший елемент, а не 0; зберігай індекс.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="01_shvydkist_o_notaciya.html">← Урок 1. Швидкість алгоритму: рахуємо кроки (O-нотація)</a><a class="next" href="03_sortuvannya_binarnyi_poshuk.html">Урок 3. Сортування та бінарний пошук →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-2", "id": "02", "title": "Урок 2. Масиви: пошук, сума, мінімум і максимум", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t2-linear-search.js" defer></script>
+</body>
+</html>

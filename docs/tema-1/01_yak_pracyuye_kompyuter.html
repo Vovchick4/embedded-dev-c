@@ -6,6 +6,7 @@
 <title>Урок 1. Як працює комп&#x27;ютер і програма · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 1</span> Як працює комп&#x27;ютер і програма</h1><p class="lesson-meta">Тема 1 · аудиторія 2 год · самостійно 3 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson01" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/01_yak_pracyuye_kompyuter.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -37,7 +38,7 @@
 </section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
 <h3 id="три-частини-будь-якого-компютера">Три частини будь-якого комп'ютера</h3>
 <p>Будь-який комп'ютер — від сервера до мікроконтролера в датчику — має три основні частини:</p>
-<div class="hl"><pre><span></span><code>          +-------------------+
+<div class="hl"><pre><span></span><code class="language-text">          +-------------------+
           |     ПРОЦЕСОР      |   виконує команди одна за одною
           |   (CPU, "мозок")  |
           +---------+---------+
@@ -171,7 +172,7 @@ STM32 Nucleo-F446RE, а польотний контролер навчально
 <p><strong>Компілятор</strong> — програма-перекладач, яка читає твій текст на C і створює виконуваний файл
 з машинним кодом. Найпоширеніші компілятори C: <code>gcc</code> (GNU) і <code>clang</code> (LLVM). Слово "компілятор"
 зазвичай означає весь ланцюжок, хоча всередині він складається з трьох кроків:</p>
-<div class="hl"><pre><span></span><code> example.c       1. ПРЕПРОЦЕСОР      example.i        2. КОМПІЛЯТОР     example.o
+<div class="hl"><pre><span></span><code class="language-text"> example.c       1. ПРЕПРОЦЕСОР      example.i        2. КОМПІЛЯТОР     example.o
  (твій текст) --&gt; вставляє #include, --&gt; (повний текст --&gt; перекладає  --&gt; (машинний код
                   підставляє #define     на C)            у машинний код   лише твого файлу)
                                                                                 |
@@ -189,7 +190,7 @@ STM32 Nucleo-F446RE, а польотний контролер навчально
    функції <code>printf</code>, яка друкує текст) в один виконуваний файл.</li>
 </ol>
 <p>Ці кроки можна побачити окремо — спробуй, коли встановиш інструменти в уроці 2:</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-E<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.i<span class="w">   </span><span class="c1"># тільки препроцесор</span>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-E<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.i<span class="w">   </span><span class="c1"># тільки препроцесор</span>
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-S<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.s<span class="w">   </span><span class="c1"># до асемблера (текстовий вигляд машинних команд)</span>
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-c<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example.o<span class="w">   </span><span class="c1"># компіляція в об'єктний файл</span>
 gcc<span class="w"> </span>example.o<span class="w"> </span>-o<span class="w"> </span>example<span class="w">                 </span><span class="c1"># лінкування</span>
@@ -197,7 +198,7 @@ wc<span class="w"> </span>-l<span class="w"> </span>example.c<span class="w"> </
 </code></pre></div>
 
 <p><strong>Що маєш побачити</strong> (останньої команди):</p>
-<div class="hl"><pre><span></span><code>   41 example.c
+<div class="hl"><pre><span></span><code class="language-text">   41 example.c
   582 example.i
   623 total
 </code></pre></div>
@@ -205,7 +206,7 @@ wc<span class="w"> </span>-l<span class="w"> </span>example.c<span class="w"> </
 <p>Твої 41 рядок після препроцесора перетворились на 582: це вміст <code>stdio.h</code>, у якому, серед
 іншого, є рядок <code>extern int printf (const char *__restrict __format, ...);</code> — оголошення функції
 <code>printf</code>. А у файлі <code>example.s</code> видно, як число з програми стало командою процесора:</p>
-<div class="hl"><pre><span></span><code>main:
+<div class="hl"><pre><span></span><code class="language-text">main:
     ...
     movq    $3000, -64(%rbp)     &lt;- "поклади 3000 у пам'ять" (частота ПК із програми)
     movq    $180, -56(%rbp)
@@ -243,9 +244,51 @@ wc<span class="w"> </span>-l<span class="w"> </span>example.c<span class="w"> </
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
 <p>Поки що в тебе може не бути встановлено інструментів — це нормально, встановимо їх в
 <a href="02_linux_i_terminal.html">уроці 2</a>. Якщо вже все встановлено (або тобі допомагає викладач):</p>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson01
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson01
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 1. Порівняння ПК і мікроконтролера STM32F446RE.</span>
+<span class="cm">   Поки що не намагайся зрозуміти кожен рядок — просто збери й запусти.</span>
+<span class="cm">   Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Тактова частота: скільки мільйонів "тиків" за секунду робить процесор */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">pc_freq_mhz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3000</span><span class="p">;</span><span class="w">   </span><span class="cm">/* типовий ноутбук: 3 ГГц = 3000 МГц */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">mcu_freq_mhz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">180</span><span class="p">;</span><span class="w">   </span><span class="cm">/* STM32F446RE: 180 МГц */</span>
+
+<span class="w">    </span><span class="cm">/* Оперативна пам'ять (RAM) у кілобайтах */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">pc_ram_kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">16L</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 16 ГБ */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">mcu_ram_kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">;</span><span class="w">               </span><span class="cm">/* 128 КБ */</span>
+
+<span class="w">    </span><span class="cm">/* Флеш-пам'ять / диск у кілобайтах */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">pc_disk_kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">512L</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span><span class="w"> </span><span class="cm">/* 512 ГБ SSD */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">mcu_flash_kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">512</span><span class="p">;</span><span class="w">              </span><span class="cm">/* 512 КБ флешу */</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== ПК проти STM32F446RE ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Частота ПК:      %ld МГц</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">pc_freq_mhz</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Частота STM32:   %ld МГц</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">mcu_freq_mhz</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"ПК швидший у ~%ld разів (за частотою)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">pc_freq_mhz</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">mcu_freq_mhz</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"RAM ПК:          %ld КБ</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">pc_ram_kb</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"RAM STM32:       %ld КБ</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">mcu_ram_kb</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"У ПК пам'яті більше в %ld разів</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">pc_ram_kb</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">mcu_ram_kb</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Диск ПК:         %ld КБ</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">pc_disk_kb</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Флеш STM32:      %ld КБ</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">mcu_flash_kb</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* Скільки записів телеметрії по 32 байти влізе в RAM мікроконтролера? */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">record_bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">mcu_ram_bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mcu_ram_kb</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Записів телеметрії по %ld байти в RAM STM32: %ld</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="n">record_bytes</span><span class="p">,</span><span class="w"> </span><span class="n">mcu_ram_bytes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">record_bytes</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* Скільки тактів має STM32 на одну мікросекунду? */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Тактів STM32 за 1 мікросекунду: %ld</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">mcu_freq_mhz</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
 </code></pre></div>
+</details>
 
 <p>Що означає ця команда:</p>
 <table>
@@ -288,7 +331,7 @@ gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </spa
 </table>
 <p>На macOS команда <code>gcc</code> насправді запускає <code>clang</code> — усе працює так само.</p>
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>=== ПК проти STM32F446RE ===
+<div class="hl"><pre><span></span><code class="language-text">=== ПК проти STM32F446RE ===
 Частота ПК:      3000 МГц
 Частота STM32:   180 МГц
 ПК швидший у ~16 разів (за частотою)
@@ -352,7 +395,7 @@ RAM STM32:       128 КБ
 </section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
 <p>Файл: <code>code/lesson01/exercises.c</code>. Відкрий його, заміни <code>return 0;</code> на правильні формули,
 збери і запусти. Незроблені вправи показують <code>[FAIL]</code>, зроблені — <code>[OK]</code>.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
 <table>
@@ -439,6 +482,7 @@ RAM STM32:       128 КБ
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "01", "title": "Урок 1. Як працює комп'ютер і програма", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/compile-pipeline.js" defer></script><script src="../assets/widgets/pc-vs-mcu.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 3. Embedded-розробка на мікроконтролерах · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <h1>Тема 3. Embedded-розробка на мікроконтролерах</h1><div class="topic-progress"></div><h2 id="uroky-interaktyv">Уроки</h2><ol class="lesson-cards"><li data-lesson="01"><a href="01_elektronika.html"><span class="card-num">1</span><span class="card-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="card-num">2</span><span class="card-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="card-hours">аудиторія 2 год · самостійно 3 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="card-num">3</span><span class="card-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="card-hours">аудиторія 2 год · самостійно 3 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="card-num">4</span><span class="card-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="card-num">5</span><span class="card-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="card-num">6</span><span class="card-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="card-hours">аудиторія 3 год · самостійно 4 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="card-num">7</span><span class="card-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="card-hours">аудиторія 3 год · самостійно 5 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="card-num">8</span><span class="card-name">Регістри мікроконтролера, бітові операції</span><span class="card-hours">аудиторія 3 год · самостійно 5 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="card-num">9</span><span class="card-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="card-num">10</span><span class="card-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="card-num">11</span><span class="card-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="card-hours">аудиторія 2 год · самостійно 3 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="card-num">12</span><span class="card-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="card-hours">аудиторія 4 год · самостійно 6 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="card-num">13</span><span class="card-name">Надійність: watchdog, обробка збоїв, логування</span><span class="card-hours">аудиторія 2 год · самостійно 3 год</span><span class="card-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="card-num">14</span><span class="card-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="card-hours">аудиторія 5 год · самостійно 8 год</span><span class="card-done" aria-hidden="true"></span></a></li></ol><p>У темах 1–2 ти писав програми на C для комп'ютера. Тепер код керуватиме реальним залізом:
+світлодіодами, кнопками, сервоприводом, мотором, датчиками дрона. Основна плата — <strong>STM32 Nucleo-F446RE</strong>
+(той самий клас мікроконтролерів, що стоїть у польотних контролерах ArduPilot/Betaflight), мова — <strong>C</strong>,
+бібліотека — <strong>STM32 HAL</strong> від виробника чипа (пакет STM32CubeF4), середовище — VS Code + PlatformIO.</p>
+<p>Наприкінці теми ти збереш <strong>телеметрійний модуль</strong>: Nucleo читає IMU, барометр і GPS через власні
+драйвери, фільтрує дані і шле пакети з контрольною сумою через UART на ПК, де твоя програма на C
+їх приймає і пише в CSV.</p>
+<h2 id="уроки">Уроки</h2>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Урок</th>
+<th>Аудиторія, год</th>
+<th>Самостійно, год</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="01_elektronika.html">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="02_mikrokontroler.html">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</a></td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="03_platformio.html">PlatformIO і STM32 HAL: тактування, SysTick, printf, перша прошивка</a></td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="04_gpio.html">GPIO: світлодіод, кнопка, усунення дребезгу</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="05_taimery_shim.html">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="06_acp.html">АЦП (ADC): вимірювання напруги батареї, потенціометр</a></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="07_pereryvannya.html">Переривання (EXTI, таймер) та неблокуючий код</a></td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="08_registry.html">Регістри мікроконтролера, бітові операції, порівняння з HAL</a></td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="09_protokoly_uart_i2c_spi.html">Протоколи UART, I2C, SPI: підключення датчиків</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="10_datchyky.html">Датчики без бібліотек: IMU, барометр, GPS (NMEA), магнітометр</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="11_pamyat.html">Пам'ять на мікроконтролері: Flash, RAM, стек, лінкер-скрипт</a></td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="12_freertos.html">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</a></td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="13_nadiynist.html">Надійність: watchdog, обробка збоїв, логування</a></td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="14_mini_proekt_telemetriya.html">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</a></td>
+<td>5</td>
+<td>8</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Разом</strong></td>
+<td><strong>44</strong></td>
+<td><strong>66</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Що треба знати перед темою: <a href="../tema-1/index.html">тема 1</a> (C, функції, <code>struct</code>, вказівники, модулі
+<code>.h</code>/<code>.c</code>, термінал, CMake) і <a href="../tema-2/index.html">тема 2</a> — особливо кільцевий буфер,
+фільтри (ковзне середнє), бітові операції, CRC.</p>
+<h2 id="обладнання">Обладнання</h2>
+<p><strong>На кожного слухача:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Що</th>
+<th>Для яких уроків</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STM32 Nucleo-F446RE (вбудований програматор ST-LINK) + USB-кабель з лініями даних</td>
+<td>2–14</td>
+</tr>
+<tr>
+<td>Макетна плата на 830 точок, перемички «тато-тато» і «тато-мама»</td>
+<td>1–14</td>
+</tr>
+<tr>
+<td>Резистори (набір 100 Ом – 100 кОм, зокрема 330 Ом, 10 кОм, 33 кОм), світлодіоди, кнопки</td>
+<td>1, 4, 6</td>
+</tr>
+<tr>
+<td>Потенціометр 10 кОм</td>
+<td>6, 12</td>
+</tr>
+<tr>
+<td>Сервопривід SG90</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Адаптер USB-UART CP2102</td>
+<td>9, 14</td>
+</tr>
+<tr>
+<td>MPU-6050 (акселерометр + гіроскоп), BMP280 (барометр, бажано 6-контактний — для SPI), QMC5883L (магнітометр)</td>
+<td>9, 10, 13, 14</td>
+</tr>
+<tr>
+<td>GPS u-blox NEO-M8N з антеною</td>
+<td>9, 10, 14</td>
+</tr>
+<tr>
+<td>Мультиметр (1 на 2–3 слухачів)</td>
+<td>1, 6</td>
+</tr>
+<tr>
+<td>Логічний аналізатор 8 каналів 24 МГц (1 на 2–3 слухачів) + PulseView</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>На групу:</strong> ESC + безколекторний мотор на стенді + LiPo 3S + зарядний пристрій + вогнетривкий мішок
+(мотор — <strong>без пропелера</strong>), польотний контролер з ArduPilot + GPS + телеметрійний модем (демо-стенд),
+Raspberry Pi 5 (companion-комп'ютер, тема 4).</p>
+<h2 id="правила-безпеки">Правила безпеки</h2>
+<ol>
+<li>Схему збираємо і змінюємо <strong>тільки при відключеному живленні</strong> (висмикни USB).</li>
+<li>На піни Nucleo — <strong>не більше 3.3 В</strong>; з піна — не більше ~20 мА. Мотори, сервоприводи — через окреме
+   живлення, <strong>спільний GND</strong>.</li>
+<li>Світлодіод — завжди з резистором. Перед увімкненням перевір, що немає перемички між «+» і GND.</li>
+<li>Мультиметр: напруга — паралельно, струм — послідовно; після вимірювання струму щуп — назад у VΩ.</li>
+<li><strong>Мотор і LiPo — тільки на груповому стенді й під наглядом викладача.</strong> Пропелер знятий завжди. Мотор
+   прикручений. LiPo — у вогнетривкому мішку і під час роботи, і під час зарядки; роздуту чи гарячу батарею
+   не використовувати. Батарею підключаємо останньою, відключаємо першою.</li>
+<li>Щось нагрілося, запахло, задиміло — <strong>одразу відключи живлення</strong> і поклич викладача.</li>
+<li>Усі приклади курсу — навчальні: навігація, телеметрія, безпека. Жодного бойового застосування.</li>
+</ol>
+<h2 id="як-працювати-з-кодом">Як працювати з кодом</h2>
+<div class="hl"><pre><span></span><code class="language-text">tema-3-embedded/code/
+├── lesson01/exercises.c               вправи на ПК (в уроці 1 прошивки немає)
+├── lesson02/ ... lesson13/            окремий PlatformIO-проєкт для Nucleo-F446RE
+│   ├── platformio.ini                 platform = ststm32, board = nucleo_f446re, framework = stm32cube
+│   ├── include/stm32f4xx_hal_conf.h   конфігурація HAL (однакова в усіх уроках)
+│   ├── include/board.h, src/board.c   обв'язка плати: 84 МГц, SysTick, printf (з уроку 4, однакова)
+│   ├── src/main.c (+ драйвери)        робочий приклад з уроку
+│   ├── examples/*.c                   (уроки 5, 9) додаткові програми: тимчасово заміни ними src/main.c
+│   └── exercises.c                    вправи на ПК — плата НЕ потрібна
+└── lesson14/
+    ├── firmware/                      прошивка міні-проєкту (TODO у src/telemetry.c) + pc_test/
+    └── pc/                            приймач телеметрії для ПК на C (CMake, ctest)
+</code></pre></div>
+
+<ul>
+<li><strong>Прошивка:</strong> у VS Code відкрий саме папку уроку (<code>File → Open Folder → code/lesson05</code>) — ту, де лежить
+  <code>platformio.ini</code>. Кнопки внизу: ✓ Build, → Upload, вилка — Serial Monitor. Або в терміналі:
+  <code>pio run -t upload &amp;&amp; pio device monitor</code>. Перша збірка завантажить компілятор і STM32CubeF4.
+  Урок 12 додатково потребує FreeRTOS-Kernel у <code>lib/</code> (одна команда <code>git clone</code>, див. урок).</li>
+<li><strong>Вправи</strong> (<code>exercises.c</code>) — чиста логіка embedded-коду (розрахунки таймерів і АЦП, маски регістрів,
+  розбір NMEA, компенсація BMP280, CRC), збираються на ПК:</li>
+</ul>
+<p><code>bash
+  cd tema-3-embedded/code/lesson06
+  gcc -std=c11 -Wall -Wextra exercises.c -o exercises -lm &amp;&amp; ./exercises</code></p>
+<p>Спершу побачиш <code>[FAIL]</code>; заміни заглушки з <code>TODO</code> на код, поки не з'явиться <code>Усе зроблено!</code>.
+- <strong>Windows:</strong> вправи — у WSL, як у темах 1–2; прошивку — з Windows-версії VS Code або прокинь USB у WSL
+  через usbipd-win (детально в <a href="03_platformio.html">уроці 3</a>).</p>
+<h3 id="чому-platformio-hal-і-що-ще-буває">Чому PlatformIO + HAL, і що ще буває</h3>
+<table>
+<thead>
+<tr>
+<th>Шлях</th>
+<th>Що це</th>
+<th>Коли обрати</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PlatformIO, <code>framework = stm32cube</code></strong> (основний у курсі)</td>
+<td>VS Code + офіційний HAL від ST; код пишемо самі</td>
+<td>однаково на Windows/macOS/Linux, легко в Git і CI</td>
+</tr>
+<tr>
+<td>STM32CubeIDE (+ вбудований STM32CubeMX)</td>
+<td>IDE від ST: графічно налаштовуєш піни й тактування, генерується код, зручне налагодження</td>
+<td>промисловий стандарт; варто встановити і подивитися на дерево тактування</td>
+</tr>
+<tr>
+<td>STM32CubeMX + Makefile/CMake</td>
+<td>генерація проєкту без IDE</td>
+<td>для CI і власних систем збірки</td>
+</tr>
+<tr>
+<td>LL / регістри (урок 8)</td>
+<td>без HAL, максимальна швидкість</td>
+<td>критичні за часом ділянки</td>
+</tr>
+</tbody>
+</table>
+<p>Код курсу переноситься між цими варіантами майже без змін: це той самий C і той самий HAL.</p>
+<h2 id="альтернатива-без-заліза-wokwi-і-вправи-на-пк">Альтернатива без заліза: Wokwi і вправи на ПК</h2>
+<p>Онлайн-симулятор <a href="https://wokwi.com">Wokwi</a> вміє Arduino Uno, ESP32, Raspberry Pi Pico і деякі STM32
+(«Blue Pill»), але <strong>Nucleo-F446RE і проєкти STM32Cube HAL, наскільки нам відомо, він не підтримує</strong>.
+Тому чесний план без плати такий:</p>
+<ul>
+<li>усі <code>exercises.c</code> і тест протоколу уроку 14 працюють на ПК без заліза — це основна частина самостійної роботи;</li>
+<li>приймач телеметрії (урок 14) можна перевірити через псевдотермінал або петлю двох USB-UART;</li>
+<li>прошивки можна <strong>зібрати</strong> в PlatformIO без плати (<code>pio run</code>) — компілятор перевірить код;</li>
+<li>для «відчуття заліза» вдома можна пройти схожі вправи в Wokwi на Arduino Uno/ESP32 (там інший API —
+  Arduino, піни інші), але зараховуються роботи на Nucleo в класі.</li>
+</ul>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "index", "title": "Тема 3. Embedded-розробка на мікроконтролерах", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+
+</body>
+</html>

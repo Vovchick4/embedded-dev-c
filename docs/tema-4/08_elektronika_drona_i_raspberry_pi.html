@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 8. Електроніка дрона і Raspberry Pi · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html" aria-current="page"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 8</span> Електроніка дрона і Raspberry Pi</h1><p class="lesson-meta">Тема 4 · аудиторія 3 год · самостійно 4 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson08" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/08_elektronika_drona_i_raspberry_pi.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Який дрон купує курс для прошивки й тестів і чому саме такий (основний і бюджетний варіанти).</li>
+<li>Що всередині польотного контролера, як він керує моторами (ESC, PWM, DShot), GPS з компасом, телеметрія SiK, пульт ELRS/CRSF, живлення.</li>
+<li>Як прошити ArduPilot і відкалібрувати дрон у Mission Planner; передпольотні перевірки на стенді <strong>без пропелерів</strong>.</li>
+<li>Як підключити Raspberry Pi 5 до TELEM2 по UART і налаштувати Pi та ArduPilot.</li>
+<li>Як та сама C-програма з уроків 3–6 збирається на Pi і працює через serial — сила спільного <code>mav_link.c</code>.</li>
+</ul>
+<blockquote>
+<p><strong>Безпека.</strong> У цьому уроці мотори крутимо <strong>лише без пропелерів</strong>. Польоти — тільки на відкритому
+полігоні, з досвідченим пілотом, з дотриманням чинних правил використання повітряного простору
+України. <strong>Ніколи</strong> не керуй дроном з програми на C без пілота, який тримає пульт і готовий
+перемкнути режим на STABILIZE / LOITER.</p>
+</blockquote>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Програміст, який не розуміє заліза, на польовому тесті безпорадний: «телеметрії немає» може
+означати переплутані TX/RX, не той <code>SERIALx_PROTOCOL</code>, не ту швидкість або увімкнену консоль Linux на
+UART. Знання, яка плата що робить і через який інтерфейс, перетворює годину паніки на п'ять хвилин
+перевірки. А бортовий комп'ютер — саме те місце, куди потрапить твій код на C на справжньому дроні.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="рекомендований-дрон-курсу">Рекомендований дрон курсу</h3>
+<p><strong>Основний варіант — навчальна платформа розробника</strong> (усе з ArduPilot «з коробки»):</p>
+<table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Рекомендація</th>
+<th>Навіщо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Рама з моторами й ESC</td>
+<td><strong>Holybro X500 V2</strong>, ARF-кіт (рама ~500 мм, мотори, ESC, пропелери, розподіл живлення — склад звір у постачальника)</td>
+<td>стандарт для розробників, багато документації, легко ремонтувати, місце для бортового комп'ютера</td>
+</tr>
+<tr>
+<td>Польотний контролер</td>
+<td><strong>Pixhawk 6C</strong> (або 6C Mini) з ArduPilot</td>
+<td>STM32H743, 2 МБ flash (Lua-скрипти працюють), кілька UART: TELEM1/2/3, підтримує ArduPilot і PX4</td>
+</tr>
+<tr>
+<td>GPS + компас</td>
+<td>модуль u-blox <strong>M10</strong> або <strong>M9N</strong> з компасом (на щоглі)</td>
+<td>позиція, курс; щогла — подалі від силових дротів</td>
+</tr>
+<tr>
+<td>Телеметрія</td>
+<td>пара <strong>SiK</strong>-модемів на частоті, <strong>дозволеній в Україні</strong> (433 / 868 / 915 МГц — версія під регіон)</td>
+<td>MAVLink до наземної станції</td>
+</tr>
+<tr>
+<td>Пульт</td>
+<td>передавач і приймач <strong>ELRS</strong> (протокол CRSF)</td>
+<td>ручне керування пілотом — головний «запасний вихід»</td>
+</tr>
+<tr>
+<td>Батарея</td>
+<td><strong>4S LiPo 5000 мА·год</strong> + балансувальна зарядка + вогнетривкий мішок</td>
+<td>14.8 В номінал, 16.8 В повна</td>
+</tr>
+<tr>
+<td>Бортовий комп'ютер</td>
+<td><strong>Raspberry Pi 5 (4 ГБ)</strong> + <strong>окремий BEC 5 В 5 А</strong> + кріплення (і microSD 32+ ГБ)</td>
+<td>твій код на C на борту</td>
+</tr>
+<tr>
+<td>Модуль живлення</td>
+<td>зазвичай у комплекті з Pixhawk</td>
+<td>вимірює напругу й струм, живить контролер</td>
+</tr>
+</tbody>
+</table>
+<p>Чому так: X500 + Pixhawk — найпоширеніша зв'язка для навчання й розробки, на неї є готові
+інструкції ArduPilot; на рамі вистачає місця і живлення для Raspberry Pi; поламану деталь легко купити окремо.</p>
+<p><strong>Бюджетна альтернатива</strong> — 5–7" квадрокоптер на <strong>SpeedyBee F405 V4</strong> або <strong>Matek H743</strong> з ArduPilot.
+Дешевше, але менше місця для Pi (часто доводиться брати меншу плату), складніше для новачків (паяння,
+налаштування з нуля), а на F405 (1 МБ flash) зазвичай немає Lua-скриптів. H743 — 2 МБ, Lua є.</p>
+<p><strong>Ціни</strong> не наводимо: вони швидко змінюються. Орієнтовний бюджет звір з постачальниками, порівняй
+комплекти «ARF + контролер» і окремі компоненти; заклади запас на пропелери, другу батарею й ремонт.</p>
+<h3 id="схема-дрона-курсу">Схема дрона курсу</h3>
+<div class="hl"><pre><span></span><code class="language-text">   LiPo 4S (14.8–16.8 В)
+      │
+      ├──► Модуль живлення ──(V, I, 5 В)──► POWER Pixhawk 6C
+      │                                    ┌───────────────────────────────────────┐
+      ├──► плата розподілу ──► 4 x ESC ◄───┤ MAIN/AUX OUT (PWM / DShot) M1..M4     │
+      │                     (мотори        │                                       │
+      │                      БЕЗ ПРОПЕЛЕРІВ)│ TELEM1 (SERIAL1) ── SiK-модем         │
+      │                                    │ TELEM2 (SERIAL2) ── UART ── RPi 5     │
+      └──► BEC 5 В 5 А ──► Raspberry Pi 5  │ GPS1   (SERIAL3) ── GPS M10 + компас  │
+           (окремий!)                      │ UART   (SERIALx) ── ELRS-приймач (CRSF)│
+                                           │ USB ─────────────── ноутбук (MP)      │
+                                           └───────────────────────────────────────┘
+</code></pre></div>
+
+<h3 id="польотний-контролер-stm32-усередині">Польотний контролер: STM32 усередині</h3>
+<p>Це той самий світ, що Nucleo-F446RE з теми 3, тільки потужніший (STM32H743, 480 МГц): GPIO,
+таймери (PWM/DShot для моторів), АЦП (напруга і струм батареї), UART (GPS, телеметрія, приймач,
+Raspberry Pi), SPI (IMU, барометр), I2C (компас), DMA. ArduPilot — велика програма з планувальником
+задач, схожим на FreeRTOS.</p>
+<h3 id="esc-і-мотори-pwm-і-dshot">ESC і мотори: PWM і DShot</h3>
+<p><strong>ESC</strong> перетворює команду «газ X %» на трифазний струм для безколекторного мотора.</p>
+<table>
+<thead>
+<tr>
+<th>Протокол</th>
+<th>Як передається газ</th>
+<th>Особливості</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PWM</strong></td>
+<td>ширина імпульсу 1000–2000 мкс</td>
+<td>аналоговий, потрібна калібровка ESC</td>
+</tr>
+<tr>
+<td><strong>DShot150/300/600</strong></td>
+<td>цифровий кадр 16 бітів</td>
+<td>без калібровки, з контрольною сумою, швидкий</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-text">  біти 15 ............... 5 │ 4 │ 3 .. 0
+  ┌──────────────────────────┬───┬───────┐
+  │ газ, 11 бітів (0..2047)  │ T │ CRC 4 │     T — запит телеметрії від ESC
+  └──────────────────────────┴───┴───────┘
+  crc = (value ^ (value &gt;&gt; 4) ^ (value &gt;&gt; 8)) &amp; 0x0F,  де value = (газ &lt;&lt; 1) | T
+</code></pre></div>
+
+<p>У ArduPilot: <code>MOT_PWM_TYPE</code> (0 — PWM, 6 — DShot600). DShot підтримують не всі виходи
+(на Pixhawk — лише виходи, керовані основним процесором FMU; дивись документацію своєї плати).</p>
+<h3 id="gps-і-компас">GPS і компас</h3>
+<ul>
+<li><strong>GPS</strong> — UART, протокол u-blox; ArduPilot сам налаштовує модуль (<code>SERIAL3_PROTOCOL = 5</code>).</li>
+<li><strong>Компас</strong> — I2C. На щоглі, далеко від силових дротів: струм моторів спотворює магнітне поле.</li>
+<li>Стрілка на модулі — <strong>вперед</strong> по рамі, інакше дрон «закручуватиметься» (toilet bowl).</li>
+</ul>
+<h3 id="телеметрія-sik-і-пульт-elrs">Телеметрія SiK і пульт ELRS</h3>
+<p>SiK — пара модемів, прозорий UART-міст на відстань (<code>SERIAL1_PROTOCOL = 2</code>, <code>SERIAL1_BAUD = 57</code>).
+Модем біля ноутбука — USB-UART, адреса для програм курсу <code>serial:/dev/ttyUSB0:57600</code>.
+<strong>Частота</strong> — лише дозволена для твого регіону; перевір чинні правила використання радіочастот.</p>
+<p>ELRS-приймач — UART 420000 бод, протокол CRSF, <code>SERIALx_PROTOCOL = 23</code> (RCIN) на тому порту, куди
+його підключено. Обов'язково налаштуй <strong>failsafe пульта</strong> (<code>FS_THR_ENABLE</code>) і перемикач режимів на
+пульті: STABILIZE / LOITER / RTL — пілот має змогу будь-якої миті забрати керування в програми.</p>
+<h3 id="живлення">Живлення</h3>
+<ul>
+<li><strong>LiPo 4S</strong>: 4 банки × 3.7 В = 14.8 В номінал, 16.8 В повна, &lt; 3.5 В на банку під навантаженням — пора сідати.</li>
+<li><strong>Модуль живлення</strong> вимірює напругу й струм для контролера: <code>BATT_MONITOR</code>, <code>BATT_VOLT_MULT</code>,
+  <code>BATT_AMP_PERVLT</code>, <code>BATT_CAPACITY = 5000</code>. Від цього залежить <code>battery_remaining</code>, який ти читаєш у C.</li>
+<li><strong>Raspberry Pi 5 — від окремого BEC 5 В 5 А</strong>, а не від 5 В контролера чи TELEM-порту: Pi під
+  навантаженням бере кілька ампер, і контролер може «просісти» (вправа 6).</li>
+</ul>
+<h3 id="прошивка-ardupilot">Прошивка ArduPilot</h3>
+<ol>
+<li>Mission Planner → <strong>Setup</strong> → <strong>Install Firmware</strong>.</li>
+<li>Підключи контролер по USB, вибери <strong>ArduCopter</strong>; плату Mission Planner зазвичай визначає сам (Pixhawk6C).</li>
+<li>Дочекайся <code>Upload Done</code>. Бери ту саму стабільну версію Copter, з якою працюєш у SITL.</li>
+</ol>
+<p>Плата з іншою прошивкою (Betaflight на F405) спершу шиється через <strong>DFU</strong> (кнопка BOOT + USB) файлом
+<code>arducopter_with_bl.hex</code> (STM32CubeProgrammer або Mission Planner → Load custom firmware).</p>
+<h3 id="калібрування-mission-planner-setup-mandatory-hardware">Калібрування (Mission Planner → Setup → Mandatory Hardware)</h3>
+<table>
+<thead>
+<tr>
+<th>Що</th>
+<th>Як</th>
+<th>Навіщо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame Type</td>
+<td>Quad, X</td>
+<td>як розташовані мотори</td>
+</tr>
+<tr>
+<td>Accel Calibration</td>
+<td>6 положень: рівно, лівий бік, правий, ніс униз, ніс угору, догори дном</td>
+<td>визначити «рівно»</td>
+</tr>
+<tr>
+<td>Compass</td>
+<td>обертати дрон по всіх осях, поки не заповниться шкала</td>
+<td>прибрати магнітні спотворення</td>
+</tr>
+<tr>
+<td>Radio Calibration</td>
+<td>поводити всіма стіками й перемикачами до упору</td>
+<td>межі каналів пульта</td>
+</tr>
+<tr>
+<td>Flight Modes</td>
+<td>призначити перемикачу пульта STABILIZE / LOITER / RTL</td>
+<td>пілот завжди може забрати керування</td>
+</tr>
+<tr>
+<td>ESC Calibration</td>
+<td>лише для PWM; DShot не потребує</td>
+<td>однакові межі газу на всіх ESC</td>
+</tr>
+<tr>
+<td>Motor Test (Optional Hardware)</td>
+<td><strong>без пропелерів</strong>, кожен мотор на 5–10 %</td>
+<td>порядок і напрямок обертання</td>
+</tr>
+</tbody>
+</table>
+<h3 id="передпольотна-перевірка-на-стенді-без-пропелерів">Передпольотна перевірка на стенді — БЕЗ ПРОПЕЛЕРІВ</h3>
+<ul>
+<li>[ ] Пропелери <strong>зняті</strong>. Дрон закріплений. LiPo — у вогнетривкому мішку поруч.</li>
+<li>[ ] Напруга батареї в Mission Planner збігається з мультиметром (±0.1 В).</li>
+<li>[ ] GPS: <code>3D Fix</code>, ≥ 8 супутників; компас показує правильний курс.</li>
+<li>[ ] Нахил дрона — нахил на HUD (ліво/право, ніс угору/вниз).</li>
+<li>[ ] Пульт: стіки рухають правильні канали; перемикач режимів працює; failsafe пульта налаштовано.</li>
+<li>[ ] Motor Test: правильний мотор, правильний напрямок.</li>
+<li>[ ] Телеметрія через SiK: дані йдуть, <code>seq</code> без великих пропусків.</li>
+<li>[ ] Raspberry Pi бачить контролер (нижче), програма журналу пише CSV.</li>
+</ul>
+<h3 id="raspberry-pi-5-як-бортовий-компютер">Raspberry Pi 5 як бортовий комп'ютер</h3><div class="widget" data-widget="t4-drone-wiring"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text">   Pixhawk 6C, TELEM2 (SERIAL2)                    Raspberry Pi 5 (GPIO)
+   ┌──────────────────┐                            ┌──────────────────────┐
+   │ 1 +5V  ──── НЕ ПІДКЛЮЧАТИ                     │                      │
+   │ 2 TX   ──────────┼───────────────────────────►│ RXD (GPIO15, пін 10) │
+   │ 3 RX   ◄─────────┼────────────────────────────┤ TXD (GPIO14, пін 8)  │
+   │ 6 GND  ──────────┼────────────────────────────┤ GND (пін 6)          │
+   └──────────────────┘  логіка 3.3 В з обох боків └──────────────────────┘
+   Живлення Pi — окремий BEC 5 В / 5 А (не від FC!)
+</code></pre></div>
+
+<p>TX однієї сторони — на RX іншої (тема 3, урок 9), спільна земля. Рівні: UART Pixhawk і Raspberry Pi —
+3.3 В, перетворювач рівнів не потрібен (а от 5-вольтовий UART на піни Pi подавати <strong>не можна</strong>).
+Нумерацію пінів роз'єму TELEM звір з документацією своєї плати.</p>
+<p><strong>Налаштування ArduPilot</strong> (Mission Planner → Config → Full Parameter List, потім перезавантаж контролер):</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значення</th>
+<th>Пояснення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SERIAL2_PROTOCOL</code></td>
+<td>2</td>
+<td>MAVLink2</td>
+</tr>
+<tr>
+<td><code>SERIAL2_BAUD</code></td>
+<td>921</td>
+<td>921600 бод</td>
+</tr>
+<tr>
+<td><code>BRD_SER2_RTSCTS</code></td>
+<td>0</td>
+<td>без апаратного керування потоком: дроти RTS/CTS не підключені</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Налаштування Raspberry Pi OS</strong> (64-bit):</p>
+<div class="hl"><pre><span></span><code class="language-bash">sudo<span class="w"> </span>raspi-config
+<span class="c1">#   Interface Options -&gt; Serial Port</span>
+<span class="c1">#     Would you like a login shell to be accessible over serial?  -&gt; No</span>
+<span class="c1">#     Would you like the serial port hardware to be enabled?      -&gt; Yes</span>
+sudo<span class="w"> </span>reboot
+
+ls<span class="w"> </span>-l<span class="w"> </span>/dev/serial0<span class="w"> </span>/dev/ttyAMA0<span class="w">      </span><span class="c1"># serial0 -&gt; ttyAMA0 (UART на GPIO14/15)</span>
+groups<span class="w">                               </span><span class="c1"># має бути dialout; якщо ні:</span>
+sudo<span class="w"> </span>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span><span class="w">     </span><span class="c1"># і перезайти</span>
+</code></pre></div>
+
+<p>raspi-config прибирає консоль Linux з UART (інакше Linux пише туди логін і ламає MAVLink) і вмикає
+<code>enable_uart=1</code> у <code>/boot/firmware/config.txt</code>. Якщо на Pi 5 <code>/dev/ttyAMA0</code> не з'явився, додай у той
+самий файл рядок <code>dtparam=uart0=on</code> і перезавантаж.</p>
+<p><strong>Та сама програма — на Pi.</strong> Склонуй репозиторій курсу на Pi і збери так само, як на ноутбуці
+(Pi 5 — це звичайний Linux на ARM64; gcc, cmake, git — <code>sudo apt install build-essential cmake git</code>):</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/get_mavlink.sh
+./scripts/run.sh<span class="w"> </span>lesson04_telemetry<span class="w"> </span>serial:/dev/serial0:921600
+</code></pre></div>
+
+<p><code>mav_open()</code> бачить префікс <code>serial:</code> і відкриває UART через termios (8N1, «сирий» режим, 921600)
+замість TCP-сокета. Решта програми — без змін: та сама <code>struct Drone</code>, ті самі <code>drone_*</code>.
+Бортовий комп'ютер ставить собі <code>mav_set_identity(&amp;link, 1, 191, MAV_TYPE_ONBOARD_CONTROLLER)</code> —
+sysid дрона і compid «onboard computer» (так зроблено в програмі проєкту
+<a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/proekty/realnyi-dron/README.md" target="_blank" rel="noopener">«Реальний дрон + Raspberry Pi»</a>).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>На Raspberry Pi, підключеному до TELEM2 (пропелери зняті):</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson04_telemetry<span class="w"> </span>serial:/dev/serial0:921600<span class="w"> </span><span class="m">4</span>
+</code></pre></div>
+
+<p><strong>Що маєш побачити.</strong> Цей вивід отримано <strong>не на справжньому дроні</strong> (його в нас при написанні уроку
+не було), а через псевдотермінал Linux, з'єднаний з імітатором автопілота, — так перевірено, що
+serial-шлях <code>mav_link.c</code> відкриває порт, налаштовує його і обмінюється байтами. На справжньому
+контролері числа будуть інші:</p>
+<div class="hl"><pre><span></span><code class="language-text">Підключаюся до serial:/dev/pts/0:921600 ...
+&gt;&gt;&gt; Режим: STABILIZE (0)
+&gt;&gt;&gt; DISARMED (мотори вимкнено)
+Автопілот знайдено (sysid 1).
+COMMAND_ACK: команда 511 -&gt; ACCEPTED
+COMMAND_ACK: команда 511 -&gt; ACCEPTED
+COMMAND_ACK: команда 511 -&gt; ACCEPTED
+[ 0] 50.450100, 30.523400 | висота 0.0 м (AMSL 180.0 м) | курс 0° | швидкість 0.0 м/с | батарея 100% 12.60 В | GPS fix 6, супутників 14
+[ 1] 50.450100, 30.523400 | висота 0.0 м (AMSL 180.0 м) | курс 0° | швидкість 0.0 м/с | батарея 100% 12.60 В | GPS fix 6, супутників 14
+[ 2] 50.450100, 30.523400 | висота 0.0 м (AMSL 180.0 м) | курс 0° | швидкість 0.0 м/с | батарея 100% 12.60 В | GPS fix 6, супутників 14
+[ 3] 50.450100, 30.523400 | висота 0.0 м (AMSL 180.0 м) | курс 0° | швидкість 0.0 м/с | батарея 100% 12.60 В | GPS fix 6, супутників 14
+Отримано повідомлень: 103, надіслано: 8. Готово.
+</code></pre></div>
+
+<p>Якщо порту немає або немає доступу — програма чесно скаже:</p>
+<div class="hl"><pre><span></span><code class="language-text">Не вдалося відкрити /dev/ttyAMA0: No such file or directory
+Підключаюся до serial:/dev/ttyAMA0:921600 ...
+Автопілот не знайдено. Чи запущено SITL (або чи підключено дрон)?
+</code></pre></div>
+
+<p>(перший рядок іде в stderr, тому в терміналі може з'явитися раніше за другий.)</p>
+<p>Без дрона — розрахунки з цього уроку:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code/exercises
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>lesson08_exercises.c<span class="w"> </span>-o<span class="w"> </span>ex08<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./ex08
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пропелери на моторах під час налаштування</td>
+<td>Травми</td>
+<td><strong>Ніколи</strong> не став пропелери на столі. Лише на полігоні, після всіх перевірок, з пілотом</td>
+</tr>
+<tr>
+<td>TX→TX, RX→RX</td>
+<td>Немає HEARTBEAT, «Автопілот не знайдено»</td>
+<td>Перехресно: TX → RX, плюс GND</td>
+</tr>
+<tr>
+<td><code>SERIAL2_BAUD</code> не збігається зі швидкістю в адресі</td>
+<td>Сміття, немає HEARTBEAT</td>
+<td>Однакова швидкість: 921 ↔ <code>:921600</code></td>
+</tr>
+<tr>
+<td><code>BRD_SER2_RTSCTS</code> залишили «авто», а RTS/CTS не підключені</td>
+<td>Дані йдуть уривками або не йдуть</td>
+<td><code>BRD_SER2_RTSCTS = 0</code></td>
+</tr>
+<tr>
+<td>На Pi увімкнено консоль на UART</td>
+<td>Linux пише в порт, MAVLink ламається</td>
+<td>raspi-config: login shell — No</td>
+</tr>
+<tr>
+<td>Pi живиться від 5 В контролера / TELEM-піна</td>
+<td>Перезавантаження Pi, просідання FC</td>
+<td>Окремий BEC 5 В / 5 А</td>
+</tr>
+<tr>
+<td><code>Permission denied</code> на <code>/dev/ttyAMA0</code></td>
+<td>Програма не відкриває порт</td>
+<td><code>sudo usermod -a -G dialout $USER</code>, перезайти</td>
+</tr>
+<tr>
+<td>Стрілка GPS/компаса не вперед</td>
+<td>Дрон кружляє, <code>EKF yaw reset</code></td>
+<td>Розверни модуль або задай <code>COMPASS_ORIENT</code></td>
+</tr>
+<tr>
+<td>Не відкалібровано датчик струму</td>
+<td><code>battery_remaining</code> бреше, RTL запізно</td>
+<td>Перевір мультиметром, налаштуй <code>BATT_AMP_PERVLT</code></td>
+</tr>
+<tr>
+<td>Модем не на дозволеній частоті</td>
+<td>Порушення правил, перешкоди</td>
+<td>Версія модема для свого регіону</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/exercises/lesson08_exercises.c</code>. Завдання з дроном — у групі під наглядом викладача, без пропелерів.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>cell_count</code> і <code>cell_voltage</code> — скільки банок у LiPo і напруга на банку (4S X500)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>pwm_to_throttle_percent</code> — імпульс PWM → % газу з обмеженням</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>dshot_frame</code> — зібрати 16-бітний кадр DShot з CRC</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>current_from_adc</code> — струм із датчика через АЦП</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>serial_baud_param</code> — швидкість → значення <code>SERIALx_BAUD</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>bec_ok</code> — чи вистачить BEC для Raspberry Pi з запасом 20 %</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Стенд: підключи контролер до Mission Planner по USB, випиши всі <code>SERIALx_PROTOCOL</code> і що на якому порту</td>
+<td>★</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Стенд: підключи Pi до TELEM2, налаштуй raspi-config і <code>SERIAL2_*</code>, запусти <code>lesson04_telemetry</code> через <code>serial:/dev/serial0:921600</code></td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чим DShot кращий за PWM?</li>
+</ol>
+<details><summary>Відповідь</summary>Цифровий кадр з контрольною сумою: не потребує калібровки ESC, стійкий до завад, швидший, може передавати телеметрію (оберти).</details>
+
+<ol start="2">
+<li>Чому Raspberry Pi живимо від окремого BEC?</li>
+</ol>
+<details><summary>Відповідь</summary>Pi 5 під навантаженням бере кілька ампер. Від 5 В контролера це може «просадити» живлення самого контролера (небезпечно в польоті) і перезавантажувати Pi. Окремий BEC 5 В 5 А розв'язує обидві проблеми.</details>
+
+<ol start="3">
+<li>Які налаштування треба узгодити, щоб Raspberry Pi бачив автопілот по UART?</li>
+</ol>
+<details><summary>Відповідь</summary>`SERIAL2_PROTOCOL = 2` і `SERIAL2_BAUD = 921` на контролері (+ `BRD_SER2_RTSCTS = 0`), та сама швидкість в адресі програми, вимкнена консоль Linux на UART і увімкнений UART (raspi-config), перехресні TX/RX і спільна земля.</details>
+
+<ol start="4">
+<li>Що треба змінити в програмі уроку 4, щоб вона працювала на Pi на дроні?</li>
+</ol>
+<details><summary>Відповідь</summary>Нічого в коді — лише адресу в командному рядку: `serial:/dev/serial0:921600`. `mav_link.c` сам відкриє UART через termios.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Дрон курсу: Holybro X500 V2 + Pixhawk 6C (ArduPilot) + GPS M10/M9N з компасом + SiK + ELRS + 4S 5000 мА·год + Raspberry Pi 5 з окремим BEC 5 В 5 А.</li>
+<li>Бюджетно: 5–7" на SpeedyBee F405 V4 / Matek H743 — дешевше, але тісніше і складніше.</li>
+<li>Прошивка й калібрування — у Mission Planner; мотори на стенді — тільки без пропелерів.</li>
+<li>Pi ↔ TELEM2: TX↔RX, GND, 3.3 В; <code>SERIAL2_PROTOCOL = 2</code>, <code>SERIAL2_BAUD = 921</code>; raspi-config: консоль — No, UART — Yes.</li>
+<li>Та сама програма на C: <code>serial:/dev/serial0:921600</code> замість <code>tcp:127.0.0.1:5762</code>. Пілот з пультом — завжди.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="07_parametry_lua.html">← Урок 7. Параметри автопілота та Lua-скрипти на борту</a><a class="next" href="09_testuvannya_bezpeka.html">Урок 9. Тестування та безпека: автотести в SITL, failsafe →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "08", "title": "Урок 8. Електроніка дрона і Raspberry Pi", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-drone-wiring.js" defer></script>
+</body>
+</html>

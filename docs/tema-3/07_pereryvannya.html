@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 7. Переривання та неблокуючий код (замість HAL_Delay) · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html" aria-current="page"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 7</span> Переривання та неблокуючий код (замість HAL_Delay)</h1><p class="lesson-meta">Тема 3 · аудиторія 3 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson07" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/07_pereryvannya.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Чому <code>HAL_Delay()</code> шкідливий у реальній прошивці і як писати неблокуючий код на <code>HAL_GetTick()</code>.</li>
+<li>Як працює переривання: таблиця векторів, NVIC, пріоритети.</li>
+<li>Зовнішнє переривання EXTI на кнопці PC13: <code>GPIO_MODE_IT_FALLING</code>, <code>EXTI15_10_IRQHandler</code>,
+  <code>HAL_GPIO_EXTI_IRQHandler</code>, <code>HAL_GPIO_EXTI_Callback</code>.</li>
+<li>Переривання таймера: <code>HAL_TIM_Base_Start_IT</code>, <code>TIM6_DAC_IRQHandler</code>, <code>HAL_TIM_PeriodElapsedCallback</code>.</li>
+<li>Навіщо <code>volatile</code> і що таке критична секція (<code>__disable_irq</code> / <code>__enable_irq</code>).</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Польотний контролер одночасно читає IMU 1000 разів за секунду, приймає пакети пульта, шле
+телеметрію, керує моторами. Якщо хоч одна частина програми «заснула» на <code>HAL_Delay(100)</code>, дрон за
+ці 100 мс може перекинутися. Тому в прошивках немає блокуючих затримок: події обробляють
+переривання, а головний цикл крутиться швидко і перевіряє «чи настав час».</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="проблема-hal-delay">Проблема HAL_Delay</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">HAL_GPIO_TogglePin</span><span class="p">(</span><span class="n">LED_PORT</span><span class="p">,</span><span class="w"> </span><span class="n">LED_PIN</span><span class="p">);</span>
+<span class="w">    </span><span class="n">HAL_Delay</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span><span class="w">      </span><span class="cm">/* 1 с програма НІЧОГО не робить */</span>
+<span class="w">    </span><span class="n">read_button</span><span class="p">();</span><span class="w">        </span><span class="cm">/* кнопку перевіряємо раз на секунду — натискання губляться */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>HAL_Delay()</code> — це цикл «чекай, поки <code>HAL_GetTick()</code> не збільшиться на N». Процесор крутиться
+на місці й не може зробити нічого іншого.</p>
+<h3 id="неблокуючий-код-чи-настав-час">Неблокуючий код: «чи настав час?»</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint32_t</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HAL_GetTick</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">HAL_GetTick</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1000U</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="cm">/* пройшла секунда? */</span>
+<span class="w">        </span><span class="n">last</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1000U</span><span class="p">;</span><span class="w">                     </span><span class="cm">/* наступне спрацювання — рівно через період */</span>
+<span class="w">        </span><span class="n">HAL_GPIO_TogglePin</span><span class="p">(</span><span class="n">LED_PORT</span><span class="p">,</span><span class="w"> </span><span class="n">LED_PIN</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">read_button</span><span class="p">();</span><span class="w">                         </span><span class="cm">/* перевіряємо щопроходу, мільйони разів за секунду */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Головний цикл не зупиняється: кожна «задача» перевіряє, чи настав її час, і швидко повертає
+керування. У прикладі це загорнуто в <code>struct Every { period_ms; last_ms; }</code> з функцією <code>every_due()</code>.</p>
+<p><strong>Переповнення.</strong> <code>HAL_GetTick()</code> — 32-бітне беззнакове число мілісекунд, через ~49.7 доби воно
+повертається в 0. Запис <code>now - last &gt;= period</code> для беззнакових типів працює правильно навіть через
+переповнення (віднімання «по колу», <a href="../tema-2/10_bity.html">тема 2, урок 10</a>).
+А от <code>now &gt;= last + period</code> — ламається. Пиши завжди перший варіант.</p>
+<h3 id="що-таке-переривання">Що таке переривання</h3><div class="widget" data-widget="t3-interrupt-timeline"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Переривання (interrupt) — апаратний сигнал, який змушує процесор <strong>кинути поточну роботу</strong>,
+виконати спеціальну функцію-обробник (ISR, interrupt service routine) і повернутися назад.</p>
+<div class="hl"><pre><span></span><code class="language-text"> main:  ─── код ─── код ─┐                ┌─ код ─── код ───►
+                         │  натиснули B1  │
+ ISR:                    └── обробник ────┘    (кілька мікросекунд)
+</code></pre></div>
+
+<p>Кожне джерело має свій <strong>вектор</strong> — адресу обробника в таблиці на початку Flash. Таблиця живе у
+<code>startup_stm32f446xx.s</code>: там перелічено імена <code>SysTick_Handler</code>, <code>EXTI15_10_IRQHandler</code>,
+<code>TIM6_DAC_IRQHandler</code>, <code>USART1_IRQHandler</code>... Усі вони «слабкі» і за замовчуванням ведуть у
+нескінченний цикл. Щоб обробити переривання, визначаєш функцію з <strong>точно таким іменем</strong>.</p>
+<p><strong>NVIC</strong> (контролер переривань у ядрі Cortex-M) вирішує, яке переривання дозволене і яке важливіше:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">HAL_NVIC_SetPriority</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">   </span><span class="cm">/* пріоритет 5 (0 — найвищий, 15 — найнижчий) */</span>
+<span class="n">HAL_NVIC_EnableIRQ</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">);</span><span class="w">           </span><span class="cm">/* дозволити */</span>
+</code></pre></div>
+
+<p>Важливіше переривання (менше число) може перервати менш важливе. SysTick у HAL має пріоритет 15
+(<code>TICK_INT_PRIORITY</code>), тобто найнижчий.</p>
+<h3 id="ланцюжок-hal-обробник-irqhandler-callback">Ланцюжок HAL: обробник → IRQHandler → Callback</h3>
+<p>У HAL обробка переривання — три шари:</p>
+<div class="hl"><pre><span></span><code class="language-text"> апаратне переривання EXTI13
+   └─► EXTI15_10_IRQHandler()          &lt;- пишеш ти (ім'я з таблиці векторів)
+         └─► HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13)   &lt;- HAL: скидає прапорець переривання
+               └─► HAL_GPIO_EXTI_Callback(GPIO_PIN_13) &lt;- пишеш ти: твоя логіка
+</code></pre></div>
+
+<p><code>HAL_GPIO_EXTI_Callback</code> у HAL оголошена як <code>__weak</code> (слабка, порожня) — ти визначаєш свою з тим
+самим іменем. Callback один на ВСІ лінії EXTI, тому всередині перевіряй, який пін спрацював.
+Так само влаштовані таймери (<code>HAL_TIM_IRQHandler</code> → <code>HAL_TIM_PeriodElapsedCallback</code>) і UART
+(<code>HAL_UART_IRQHandler</code> → <code>HAL_UART_RxCpltCallback</code>, урок 10).</p>
+<h3 id="exti-на-кнопці-b1">EXTI на кнопці B1</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">gpio</span><span class="p">.</span><span class="n">Pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_PIN_13</span><span class="p">;</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_MODE_IT_FALLING</span><span class="p">;</span><span class="w">     </span><span class="cm">/* переривання на спадному фронті: HIGH -&gt; LOW = натискання */</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Pull</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_NOPULL</span><span class="p">;</span>
+<span class="n">HAL_GPIO_Init</span><span class="p">(</span><span class="n">GPIOC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">gpio</span><span class="p">);</span><span class="w">          </span><span class="cm">/* HAL сам вмикає SYSCFG і прив'язує лінію EXTI13 до порту C */</span>
+<span class="n">HAL_NVIC_SetPriority</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">HAL_NVIC_EnableIRQ</span><span class="p">(</span><span class="n">EXTI15_10_IRQn</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Ліній EXTI 16 — по одній на номер піна (EXTI13 — для PC13, або PA13, або PB13: лише один порт на
+номер). Лінії 0–4 мають власні вектори, 5–9 і 10–15 — спільні (<code>EXTI9_5_IRQn</code>, <code>EXTI15_10_IRQn</code>).</p>
+<h3 id="переривання-таймера">Переривання таймера</h3>
+<p>TIM6 — простий («базовий») таймер без виходів, зручний для періодичних подій:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">htim6</span><span class="p">.</span><span class="n">Instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM6</span><span class="p">;</span>
+<span class="n">htim6</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Prescaler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8400</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 84 МГц / 8400 = 10 кГц */</span>
+<span class="n">htim6</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Period</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">         </span><span class="cm">/* 10 кГц / 1000 = 10 Гц -&gt; кожні 100 мс */</span>
+<span class="n">HAL_TIM_Base_Init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim6</span><span class="p">);</span>
+<span class="n">HAL_NVIC_SetPriority</span><span class="p">(</span><span class="n">TIM6_DAC_IRQn</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">HAL_NVIC_EnableIRQ</span><span class="p">(</span><span class="n">TIM6_DAC_IRQn</span><span class="p">);</span>
+<span class="n">HAL_TIM_Base_Start_IT</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim6</span><span class="p">);</span><span class="w">        </span><span class="cm">/* _IT: з перериванням на кожне переповнення */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">TIM6_DAC_IRQHandler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">HAL_TIM_IRQHandler</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim6</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">HAL_TIM_PeriodElapsedCallback</span><span class="p">(</span><span class="n">TIM_HandleTypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">htim</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">htim</span><span class="o">-&gt;</span><span class="n">Instance</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TIM6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">      </span><span class="cm">/* callback спільний для всіх таймерів */</span>
+<span class="w">        </span><span class="n">g_timer_ticks</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>На відміну від <code>every_due()</code> у головному циклі, таймерне переривання спрацює вчасно, навіть якщо
+main зайнятий довгим <code>printf</code>. Так у дронах запускають цикл стабілізації з точною частотою.</p>
+<h3 id="правила-для-обробника-переривання">Правила для обробника переривання</h3>
+<ol>
+<li><strong>Коротко.</strong> Мікросекунди, а не мілісекунди. Поставив прапорець, збільшив лічильник — вийшов.</li>
+<li><strong>Без <code>printf</code>, <code>HAL_Delay</code>, <code>HAL_UART_Transmit</code> з очікуванням.</strong> <code>HAL_Delay</code> в обробнику з
+   пріоритетом вищим за SysTick зависне назавжди: тік, на який він чекає, не може статися.</li>
+<li><strong>Спільні змінні — <code>volatile</code>.</strong> Без цього компілятор може «закешувати» змінну в регістрі,
+   і головний цикл ніколи не побачить, що обробник її змінив:</li>
+</ol>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">static</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">g_pressed_flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">   </span><span class="cm">/* змінює ISR, читає main */</span>
+</code></pre></div>
+
+<h3 id="критична-секція">Критична секція</h3>
+<p>Якщо головний цикл читає <strong>кілька</strong> пов'язаних змінних, переривання може змінити їх посередині
+читання — отримаємо лічильник від одного натискання, а час від іншого. Рішення — ненадовго заборонити
+переривання:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">__disable_irq</span><span class="p">();</span><span class="w">                      </span><span class="cm">/* CMSIS: переривання заборонені */</span>
+<span class="n">g_pressed_flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g_press_count</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">when</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g_last_press_ms</span><span class="p">;</span>
+<span class="n">__enable_irq</span><span class="p">();</span><span class="w">                       </span><span class="cm">/* дозволені знову; пропущене переривання виконається зараз */</span>
+</code></pre></div>
+
+<p>Тримай критичну секцію якомога коротшою — кілька рядків. (Якщо код може викликатися, коли
+переривання вже заборонені, зберігай стан: <code>uint32_t m = __get_PRIMASK(); __disable_irq(); ...
+__set_PRIMASK(m);</code>.)</p>
+<h3 id="дребезг-у-перериванні">Дребезг у перериванні</h3>
+<p>Дребезг кнопки породжує кілька фронтів — кілька переривань. У обробнику ігноруємо фронти, що прийшли
+швидше ніж через 50 мс після попереднього прийнятого (порівнюємо <code>HAL_GetTick()</code>).</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Нічого підключати не треба: кнопка B1 і LD2 — на платі.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson07
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> LD2 рівно блимає 2 рази на секунду. Натискання B1 одразу дає рядок, раз на
+секунду — звіт; лічильник тіків TIM6 росте на 10 щосекунди:</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 7: натискай B1, LD2 блимає без HAL_Delay
+[звіт] час, с: 1, натискань: 0, тіків TIM6: 10
+Натискання #1 о 1532 мс
+[звіт] час, с: 2, натискань: 1, тіків TIM6: 20
+Натискання #2 о 2210 мс
+Натискання #3 о 2398 мс
+[звіт] час, с: 3, натискань: 3, тіків TIM6: 30
+</code></pre></div>
+
+<p>Експеримент: додай у кінець циклу <code>HAL_Delay(300);</code> — блимання стане нерівним, звіти запізнюватимуться,
+натискання друкуватимуться із затримкою (але не загубляться — їх зловило переривання!). А тіки TIM6
+так само ростуть на 10 за секунду. Прибери затримку.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Обробник з іменем не з таблиці (<code>EXTI13_IRQHandler</code>)</td>
+<td>Переривання йде в <code>Default_Handler</code>, плата зависає</td>
+<td>Точне ім'я: <code>EXTI15_10_IRQHandler</code></td>
+</tr>
+<tr>
+<td>Забули <code>HAL_NVIC_EnableIRQ</code></td>
+<td>Обробник ніколи не викликається</td>
+<td>Пріоритет + дозвіл у NVIC</td>
+</tr>
+<tr>
+<td>Немає <code>HAL_GPIO_EXTI_IRQHandler</code> в обробнику</td>
+<td>Прапорець не скидається — переривання спрацьовує безкінечно, main «завис»</td>
+<td>Обробник викликає функцію HAL</td>
+</tr>
+<tr>
+<td><code>printf</code> або <code>HAL_Delay</code> у callback</td>
+<td>Довгі паузи або зависання</td>
+<td>Лише прапорець/лічильник, друк — у main</td>
+</tr>
+<tr>
+<td>Змінна, спільна з ISR, без <code>volatile</code></td>
+<td>main «не бачить» змін (особливо з оптимізацією)</td>
+<td><code>volatile</code></td>
+</tr>
+<tr>
+<td><code>now &gt;= last + period</code></td>
+<td>Зависання таймера через ~49.7 доби</td>
+<td><code>now - last &gt;= period</code></td>
+</tr>
+<tr>
+<td>Два <code>HAL_TIM_PeriodElapsedCallback</code> у різних файлах</td>
+<td>«multiple definition» при лінкуванні</td>
+<td>Один callback, усередині перевіряй <code>htim-&gt;Instance</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson07/exercises.c</code>. Додатково на платі: перенеси блимання LD2 у
+<code>HAL_TIM_PeriodElapsedCallback</code> (перемикати кожен 5-й тік TIM6) і переконайся, що <code>HAL_Delay(300)</code>
+у головному циклі більше не впливає на рівність блимання.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Скільки мс минуло — коректно і через переповнення</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Чи настав час</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Неблокуючий періодичний таймер <code>Every</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Скільки разів спрацює таймер за проміжок</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Логіка обробника кнопки з фільтром і прапорцем</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Який вектор NVIC обслуговує лінію EXTI піна</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Частота переривань таймера з PSC і ARR</td>
+<td>★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому змінну-прапорець, яку змінює обробник переривання, оголошують <code>volatile</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>Щоб компілятор щоразу читав її з пам'яті. Інакше він може тримати копію в регістрі, і головний цикл ніколи не побачить зміну, зроблену обробником.</details>
+
+<ol start="2">
+<li>Яку функцію HAL треба викликати в <code>EXTI15_10_IRQHandler</code> і навіщо?</li>
+</ol>
+<details><summary>Відповідь</summary>`HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13)`: вона скидає прапорець переривання лінії (інакше воно повторюватиметься нескінченно) і викликає `HAL_GPIO_EXTI_Callback`.</details>
+
+<ol start="3">
+<li>Що не так з <code>HAL_Delay(10)</code> усередині <code>HAL_GPIO_EXTI_Callback</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>Обробник EXTI має пріоритет 5, вищий за SysTick (15). Поки виконується обробник, SysTick не може збільшити лічильник, тож `HAL_Delay` чекатиме вічно.</details>
+
+<ol start="4">
+<li>Чим переривання TIM6 краще за <code>every_due()</code> у головному циклі?</li>
+</ol>
+<details><summary>Відповідь</summary>Воно спрацьовує точно за часом, незалежно від того, чим зайнятий головний цикл (довгий `printf`, обмін з датчиком). `every_due()` перевіряється лише тоді, коли до нього дійде черга.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li><code>HAL_Delay()</code> блокує все; у прошивці — неблокуючі перевірки <code>HAL_GetTick() - last &gt;= period</code>.</li>
+<li>Переривання: вектор у таблиці (<code>startup_*.s</code>) → твій <code>xxx_IRQHandler</code> → функція HAL → твій <code>Callback</code>.</li>
+<li>NVIC: <code>HAL_NVIC_SetPriority</code> + <code>HAL_NVIC_EnableIRQ</code>; менше число — вищий пріоритет.</li>
+<li>EXTI на PC13: <code>GPIO_MODE_IT_FALLING</code>, <code>EXTI15_10_IRQHandler</code>; таймер: <code>HAL_TIM_Base_Start_IT</code>.</li>
+<li>Обробник — короткий, без <code>printf</code>/<code>HAL_Delay</code>; спільні змінні <code>volatile</code>, групове читання — у критичній секції.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="06_acp.html">← Урок 6. АЦП (ADC): вимірювання напруги батареї, потенціометр</a><a class="next" href="08_registry.html">Урок 8. Регістри мікроконтролера, бітові операції →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "07", "title": "Урок 7. Переривання та неблокуючий код (замість HAL_Delay)", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-interrupt-timeline.js" defer></script>
+</body>
+</html>

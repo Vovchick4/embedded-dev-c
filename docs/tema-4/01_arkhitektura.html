@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 1. Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 1</span> Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</h1><p class="lesson-meta">Тема 4 · аудиторія 2 год · самостійно 3 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson01" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/01_arkhitektura.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>З яких частин складається безпілотна система і хто за що відповідає.</li>
+<li>Що таке польотний контролер, EKF, ESC, GCS, RC, телеметрійний радіоканал, companion computer.</li>
+<li>Як дані ходять між частинами: від датчика до мотора і від дрона до оператора.</li>
+<li>Чому твоя програма на C <strong>не керує моторами напряму</strong>.</li>
+<li>Як симулятор SITL підміняє «залізо», залишаючи той самий автопілот.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>На стажуванні тобі не скажуть «напиши дрон». Скажуть: «додай перевірку батареї в бортовий
+скрипт», «виведи висоту в наш інтерфейс оператора», «запиши журнал польоту на бортовому комп'ютері».
+Щоб це зробити, треба знати, <strong>у якій частині системи</strong> живе твій код і з ким він розмовляє.
+Помилка в архітектурі («а давай мотори крутитиме Raspberry Pi») — це впалий дрон.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="загальна-схема">Загальна схема</h3><div class="widget" data-widget="t4-system-diagram"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text">        ┌──────────────── БОРТ (на дроні) ────────────────────────────────┐
+        │                                                                 │
+        │  Датчики                 ПОЛЬОТНИЙ КОНТРОЛЕР (FC)                │
+        │  ┌──────────┐  SPI/I2C  ┌──────────────────────────┐   PWM /     │
+        │  │ IMU      ├──────────►│ STM32 + ArduPilot        │   DShot     │
+        │  │ барометр │           │                          ├──────► ESC ─► мотори
+        │  │ компас   ├──────────►│  EKF ─► регулятори ─► мікшер           │
+        │  └──────────┘   I2C     │                          │             │
+        │  ┌──────────┐   UART    │                          │             │
+        │  │ GPS      ├──────────►│                          │             │
+        │  └──────────┘           └──┬───────────┬────────┬──┘             │
+        │                     UART   │      UART │        │ UART (TELEM2)  │
+        │  ┌──────────────┐          │           │        │                │
+        │  │ RC-приймач   ├──────────┘           │   ┌────┴─────────────┐  │
+        │  │ (CRSF/ELRS)  │                      │   │ Companion        │  │
+        │  └──────▲───────┘                      │   │ computer (RPi 5) │  │
+        │         │                     ┌────────┴─┐ │ C + MAVLink      │  │
+        │         │                     │ Телеметр.│ └──────────────────┘  │
+        │         │                     │ модем    │                       │
+        └─────────┼─────────────────────┴────▲─────┴───────────────────────┘
+                  │ радіо 2.4 ГГц / 868 МГц   │ радіо 433/868/915 МГц (MAVLink)
+           ┌──────┴──────┐             ┌─────▼─────────────────────┐
+           │ Пульт RC    │             │ НАЗЕМНА СТАНЦІЯ (GCS)     │
+           │ (пілот)     │             │ ноутбук + модем:          │
+           └─────────────┘             │ Mission Planner / QGC,    │
+                                       │ твоя програма на C        │
+                                       └───────────────────────────┘
+</code></pre></div>
+
+<h3 id="хто-за-що-відповідає">Хто за що відповідає</h3>
+<table>
+<thead>
+<tr>
+<th>Частина</th>
+<th>Що робить</th>
+<th>Зв'язок з попередніми темами</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Польотний контролер (FC)</strong></td>
+<td>Плата з мікроконтролером (найчастіше STM32), на якій працює автопілот ArduPilot. Сотні разів на секунду читає датчики й керує моторами</td>
+<td>Тема 3: STM32, таймери, переривання, FreeRTOS</td>
+</tr>
+<tr>
+<td><strong>IMU</strong></td>
+<td>Гіроскоп (швидкість обертання) + акселерометр (прискорення). Головний датчик стабілізації</td>
+<td>Тема 3, урок 10: датчики</td>
+</tr>
+<tr>
+<td><strong>Барометр</strong></td>
+<td>Висота за тиском повітря</td>
+<td>Тема 3: BMP280</td>
+</tr>
+<tr>
+<td><strong>Компас</strong></td>
+<td>Напрямок на північ (курс)</td>
+<td>Тема 3: I2C</td>
+</tr>
+<tr>
+<td><strong>GPS</strong></td>
+<td>Координати і швидкість, 5–10 разів на секунду</td>
+<td>Тема 3: UART</td>
+</tr>
+<tr>
+<td><strong>EKF</strong></td>
+<td>Extended Kalman Filter — «розумне усереднення» всіх датчиків. Видає одну оцінку: де ми, як нахилені, з якою швидкістю летимо</td>
+<td>Тема 2, урок 7: фільтрація сигналів</td>
+</tr>
+<tr>
+<td><strong>ESC</strong></td>
+<td>Electronic Speed Controller — регулятор обертів безколекторного мотора. Отримує від FC команду «газ X %»</td>
+<td>Тема 3, урок 5: ШІМ</td>
+</tr>
+<tr>
+<td><strong>RC-приймач і пульт</strong></td>
+<td>Ручне керування пілотом. Окремий радіоканал, найвищий пріоритет</td>
+<td>Тема 3: UART (протоколи CRSF, SBUS)</td>
+</tr>
+<tr>
+<td><strong>Телеметрійний модем</strong></td>
+<td>Радіоканал «дрон ↔ наземна станція». По ньому йде MAVLink</td>
+<td>Тема 3, урок 9: UART</td>
+</tr>
+<tr>
+<td><strong>GCS</strong></td>
+<td>Ground Control Station — наземна станція: карта, приладова панель, планування маршрутів</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Companion computer</strong></td>
+<td>Додатковий «розумний» комп'ютер на борту (у нас — Raspberry Pi 5). Журнал, складні обчислення, твій код на C</td>
+<td>Тема 1: C; урок 8</td>
+</tr>
+</tbody>
+</table>
+<h3 id="петлі-керування-від-лети-туди-до-мотора">Петлі керування: від «лети туди» до мотора</h3>
+<p>Автопілот — це кілька вкладених петель (як матрьошка). Кожна наступна — швидша:</p>
+<div class="hl"><pre><span></span><code class="language-text"> «Лети в точку X»  (GCS / програма на C / маршрут)   ~1 раз на секунди
+        │
+        ▼
+ Навігація: куди і з якою швидкістю рухатися          ~10–50 Гц
+        │
+        ▼
+ Позиція і швидкість -&gt; потрібний нахил               ~50 Гц
+        │
+        ▼
+ Кут нахилу -&gt; потрібна швидкість обертання           ~400 Гц
+        │
+        ▼
+ Швидкість обертання -&gt; газ кожного мотора (мікшер)   ~400 Гц  -&gt; ESC -&gt; мотори
+</code></pre></div>
+
+<p>Наша програма на C працює <strong>на самому верхньому рівні</strong>: «злети», «лети в точку»,
+«повертайся додому». Стабілізацію, мікшер і мотори автопілот робить сам.
+Причина проста: Linux-програма не гарантує відповідь за 2,5 мс (400 Гц), а мікроконтролер гарантує.
+Якщо твоя програма зависне — дрон не впаде, а виконає failsafe (урок 9), а пілот перехопить керування пультом.</p>
+<h3 id="три-канали-звязку">Три канали зв'язку</h3>
+<table>
+<thead>
+<tr>
+<th>Канал</th>
+<th>Хто з ким</th>
+<th>Що передає</th>
+<th>Протокол</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RC</td>
+<td>пульт пілота → дрон</td>
+<td>положення стіків, перемикачі режимів</td>
+<td>CRSF / ELRS / SBUS</td>
+</tr>
+<tr>
+<td>Телеметрія</td>
+<td>дрон ↔ GCS</td>
+<td>координати, батарея, режим; команди і маршрути</td>
+<td>MAVLink через модем 433/868/915 МГц</td>
+</tr>
+<tr>
+<td>Companion</td>
+<td>FC ↔ Raspberry Pi</td>
+<td>те саме, що телеметрія, але по дроту, швидше</td>
+<td>MAVLink через UART 921600 бод</td>
+</tr>
+</tbody>
+</table>
+<p>Канал телеметрії повільний. Типовий SiK-модем — 57600 бод, тобто приблизно 5760 байтів
+за секунду (8N1: 10 бітів на байт). Пакет GLOBAL_POSITION_INT займає ~40 байтів, HEARTBEAT — 21.
+Якщо надіслати забагато повідомлень, канал «захлинеться», і важливі команди запізнюватимуться.
+Порахувати це — вправа 3 цього уроку.</p>
+<h3 id="sitl-той-самий-автопілот-без-заліза">SITL: той самий автопілот без заліза</h3>
+<p><strong>SITL</strong> (Software In The Loop) — це ArduPilot, зібраний не для STM32, а для твого комп'ютера.
+Замість справжніх датчиків — фізична модель дрона, яка «підробляє» показання IMU, GPS, барометра.
+Замість моторів — та сама модель, яка рахує, як дрон полетить.</p>
+<div class="hl"><pre><span></span><code class="language-text">  Справжній дрон:   датчики ─► ArduPilot (STM32) ─► ESC/мотори ─► фізика світу ─┐
+                       ▲                                                      │
+                       └──────────────────────────────────────────────────────┘
+
+  SITL:      модель датчиків ─► ArduPilot (ПК) ─► модель моторів ─► модель фізики ─┐
+                       ▲                                                          │
+                       └──────────────────────────────────────────────────────────┘
+</code></pre></div>
+
+<p>Код автопілота, параметри, режими польоту, MAVLink — <strong>ті самі</strong>. Тому програма, яку
+ти перевірив у SITL, підключиться до справжнього дрона, змінивши лише адресу підключення
+(<code>tcp:127.0.0.1:5762</code> → <code>serial:/dev/serial0:921600</code>). Але симулятор не замінює польотних
+випробувань: справжні вібрації, вітер і перешкоди радіо він моделює лише приблизно.</p>
+<h3 id="де-живе-твій-код">Де живе твій код</h3>
+<table>
+<thead>
+<tr>
+<th>Що потрібно зробити</th>
+<th>Де писати</th>
+<th>Чим</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Інтерфейс оператора, логування, автоматичні тести</td>
+<td>GCS / ноутбук</td>
+<td>C + MAVLink C library</td>
+</tr>
+<tr>
+<td>Бортовий журнал, складна логіка місії</td>
+<td>companion computer (Raspberry Pi)</td>
+<td>C + MAVLink C library — та сама програма</td>
+</tr>
+<tr>
+<td>Проста перевірка безпеки, що має працювати навіть без зв'язку</td>
+<td>на FC</td>
+<td>Lua-скрипт (урок 7)</td>
+</tr>
+<tr>
+<td>Нова функція в самому автопілоті</td>
+<td>на FC</td>
+<td>зміна прошивки ArduPilot (окремий великий проєкт)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>У цьому уроці немає польоту — порахуємо канал зв'язку і час польоту. Збери вправи:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code/exercises
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>lesson01_exercises.c<span class="w"> </span>-o<span class="w"> </span>ex01<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./ex01
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (поки функції не написані, майже всі перевірки — [FAIL]):</p>
+<div class="hl"><pre><span></span><code class="language-text">[FAIL] 1: GLOBAL_POSITION_INT 40 Б x 5 Гц = 200 Б/с
+[FAIL] 1: HEARTBEAT 21 Б x 1 Гц = 21 Б/с
+[FAIL] 2: 57600 бод = 5760 Б/с
+[FAIL] 2: 921600 бод = 92160 Б/с
+...
+[FAIL] 5: HEARTBEAT не було — втрачено
+
+Ще є над чим попрацювати: 12
+</code></pre></div>
+
+<p>Коли все зробиш — побачиш <code>Усе зроблено!</code>, а <code>echo $?</code> надрукує 0.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Думати, що програма на ноутбуці чи Pi «крутить мотори»</td>
+<td>Спроби керувати газом із Linux-програми, ривки, падіння</td>
+<td>Керуй високорівнево: режими, точки. Стабілізація — справа FC</td>
+</tr>
+<tr>
+<td>Плутати RC і телеметрію</td>
+<td>«Зник зв'язок» — а який саме? Різні failsafe</td>
+<td>RC — пульт пілота, телеметрія — MAVLink до GCS. Це два різні радіоканали</td>
+</tr>
+<tr>
+<td>Вважати GPS-координати «правдою»</td>
+<td>Дрон «стрибає» по карті</td>
+<td>Позицію дає EKF, який змішує GPS, IMU, барометр, компас</td>
+</tr>
+<tr>
+<td>Перевантажити телеметрію частими повідомленнями</td>
+<td>Команди доходять із затримкою, лаги на карті</td>
+<td>Рахуй байти: частоти повідомлень × розмір &lt; ємність каналу</td>
+</tr>
+<tr>
+<td>Вважати SITL повною заміною польотів</td>
+<td>«У симуляторі працювало»</td>
+<td>SITL — для логіки й тестів. Реальний дрон — після стенду без пропелерів і з пілотом</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/exercises/lesson01_exercises.c</code> (розв'язки — у викладача).</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>bytes_per_second</code> — байти за секунду для одного потоку повідомлень (вказівник на struct)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>link_capacity_bytes</code> — ємність UART-каналу в байтах/с (8N1)</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>link_load_percent</code> — завантаження каналу масивом потоків (порожній масив, baud 0)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>flight_time_min</code> — час зависання за ємністю, струмом і запасом</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>link_lost</code> — чи втрачено зв'язок за масивом моментів HEARTBEAT</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>На папері: намалюй схему дрона курсу (урок 8) з підписами інтерфейсів (UART, I2C, PWM/DShot)</td>
+<td>★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому стабілізацію робить польотний контролер, а не Raspberry Pi?</li>
+</ol>
+<details><summary>Відповідь</summary>Внутрішні петлі працюють на ~400 Гц і мають гарантовано відповідати за мілісекунди. Мікроконтролер це гарантує, Linux — ні. Крім того, якщо companion зависне, FC продовжить політ і виконає failsafe.</details>
+
+<ol start="2">
+<li>Що робить EKF?</li>
+</ol>
+<details><summary>Відповідь</summary>Змішує показання IMU, GPS, барометра й компаса в одну оцінку позиції, швидкості й орієнтації. Окремий датчик шумить або зникає, а EKF дає стабільний результат.</details>
+
+<ol start="3">
+<li>Які три канали зв'язку є в системі і що по них іде?</li>
+</ol>
+<details><summary>Відповідь</summary>RC (пульт → дрон, стіки), телеметрія (дрон ↔ GCS, MAVLink через модем), companion (FC ↔ RPi, MAVLink по UART).</details>
+
+<ol start="4">
+<li>Що в SITL справжнє, а що змодельоване?</li>
+</ol>
+<details><summary>Відповідь</summary>Справжній — код ArduPilot, параметри, режими, MAVLink. Змодельовані — датчики, мотори, фізика польоту, вітер.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Польотний контролер з ArduPilot — «мозок» дрона: датчики → EKF → регулятори → ESC → мотори.</li>
+<li>GCS і твоя програма на C дають високорівневі команди, мотори не чіпають.</li>
+<li>Три канали: RC (пілот), телеметрія (MAVLink до GCS), companion (MAVLink по UART).</li>
+<li>SITL — той самий ArduPilot на ПК з моделлю фізики замість заліза.</li>
+<li>Рахуй ємність каналу: телеметрія повільна.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><span></span><a class="next" href="02_ardupilot_sitl_gcs.html">Урок 2. ArduPilot, симулятор SITL, Mission Planner / QGroundControl →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "01", "title": "Урок 1. Архітектура безпілотної системи: автопілот, наземна станція, канал зв'язку", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-system-diagram.js" defer></script>
+</body>
+</html>

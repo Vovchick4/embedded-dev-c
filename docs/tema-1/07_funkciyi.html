@@ -6,6 +6,7 @@
 <title>Урок 7. Функції, параметри, передача через вказівник, область видимості · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html" aria-current="page"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html" aria-current="page"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 7</span> Функції, параметри, передача через вказівник, область видимості</h1><p class="lesson-meta">Тема 1 · аудиторія 5 год · самостійно 7 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson07" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/07_funkciyi.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -39,7 +40,7 @@
 <h3 id="що-таке-функція">Що таке функція</h3>
 <p><strong>Функція</strong> — іменований шматок коду, який приймає вхідні дані (параметри), щось робить і,
 можливо, повертає результат. Як підрозділ, якому дають завдання і отримують звіт.</p>
-<div class="hl"><pre><span></span><code><span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cells</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
@@ -48,7 +49,7 @@
 <span class="p">}</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code>тип результату   ім'я        параметри (тип і ім'я кожного)
+<div class="hl"><pre><span></span><code class="language-text">тип результату   ім'я        параметри (тип і ім'я кожного)
      |             |               |
    double  cell_voltage(double pack_voltage, int cells)
    {
@@ -58,7 +59,7 @@
 </code></pre></div>
 
 <p>Виклик:</p>
-<div class="hl"><pre><span></span><code><span class="kt">double</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell_voltage</span><span class="p">(</span><span class="mf">16.4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">     </span><span class="c1">// v = 4.1</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">double</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cell_voltage</span><span class="p">(</span><span class="mf">16.4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">     </span><span class="c1">// v = 4.1</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"%.2f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">cell_voltage</span><span class="p">(</span><span class="mf">12.6</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
 </code></pre></div>
 
@@ -72,7 +73,7 @@
 <h3 id="прототип">Прототип</h3>
 <p>Компілятор читає файл згори вниз. Якщо <code>main</code> викликає функцію, визначену нижче, компілятор
 ще про неї не знає. Рішення — <strong>прототип</strong> (оголошення) вгорі файлу:</p>
-<div class="hl"><pre><span></span><code><span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">);</span><span class="w">   </span><span class="c1">// прототип: заголовок + ;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">);</span><span class="w">   </span><span class="c1">// прототип: заголовок + ;</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <span class="p">{</span>
@@ -90,7 +91,7 @@
 там лежить прототип <code>printf</code>. Свої <code>.h</code> ми напишемо в <a href="09_struktury_i_moduli.html">уроці 9</a>.</p>
 <h3 id="передача-за-значенням">Передача за значенням</h3>
 <p>У C аргумент <strong>копіюється</strong> в параметр. Функція працює з копією:</p>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">try_reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">counter</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">try_reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">counter</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// змінюється КОПІЯ</span>
 <span class="p">}</span>
@@ -105,7 +106,7 @@
 <h3 id="вказівник-і">Вказівник: &amp; і *</h3><div class="widget" data-widget="pointer-swap"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
 <p>А якщо функція <strong>має</strong> змінити змінну? Треба дати їй не копію значення, а <strong>адресу</strong> змінної —
 місце в пам'яті, де вона лежить. Аналогія: не ксерокопію, а номер шафки, де лежить оригінал.</p>
-<div class="hl"><pre><span></span><code>пам'ять:   адреса      значення
+<div class="hl"><pre><span></span><code class="language-text">пам'ять:   адреса      значення
            0x1000      42        &lt;- змінна packets
            ...
            0x2000      0x1000    &lt;- змінна p (вказівник) зберігає АДРЕСУ packets
@@ -138,7 +139,7 @@
 </tr>
 </tbody>
 </table>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">)</span><span class="w">    </span><span class="c1">// параметр - адреса int</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">)</span><span class="w">    </span><span class="c1">// параметр - адреса int</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="o">*</span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">           </span><span class="c1">// "запиши 0 туди, куди вказує counter"</span>
 <span class="p">}</span>
@@ -155,7 +156,7 @@
 <p>Хочеш, щоб функція змінила змінну: параметр <code>тип *ім'я</code>, у функції <code>*ім'я = ...</code>, при виклику <code>&amp;змінна</code>.</p>
 </blockquote>
 <p><code>swap</code> — класичний приклад, коли без вказівників неможливо:</p>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">swap_int</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">swap_int</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">tmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">a</span><span class="p">;</span>
 <span class="w">    </span><span class="o">*</span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="p">;</span>
@@ -169,7 +170,7 @@
 <h3 id="кілька-результатів-код-повернення-вихідний-параметр">Кілька результатів: код повернення + вихідний параметр</h3>
 <p><code>return</code> повертає лише одне значення. Типовий для C (і для STM32 HAL) прийом: функція повертає
 <strong>успіх / помилку</strong>, а сам результат записує за вказівником:</p>
-<div class="hl"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">percent_out</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">percent_out</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">                </span><span class="c1">// помилка, *percent_out не чіпаємо</span>
@@ -190,7 +191,7 @@
 повертає <code>HAL_OK</code> або код помилки, а прочитані байти кладе за вказівником <code>data</code>.</p>
 <h3 id="const-у-параметрах">const у параметрах</h3>
 <p><code>const</code> перед типом за вказівником означає "функція обіцяє не змінювати дані":</p>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">print_header</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">title</span><span class="p">);</span><span class="w">   </span><span class="c1">// title читаємо, але не змінюємо</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">print_header</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">title</span><span class="p">);</span><span class="w">   </span><span class="c1">// title читаємо, але не змінюємо</span>
 </code></pre></div>
 
 <p>Якщо всередині спробувати змінити <code>*title</code>, компілятор видасть помилку. Це документація, яку
@@ -198,7 +199,7 @@
 <h3 id="область-видимості">Область видимості</h3>
 <p><strong>Локальна</strong> змінна (оголошена всередині <code>{ }</code>) існує тільки в цьому блоці і зникає при виході з
 нього. Різні функції можуть мати змінні з однаковими іменами — це різні змінні.</p>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">      </span><span class="c1">// локальна x функції f</span>
 <span class="p">}</span>
@@ -216,7 +217,7 @@
 <h3 id="static-у-функції">static у функції</h3>
 <p>Звичайна локальна змінна створюється заново при кожному виклику. Локальна змінна з <code>static</code>
 створюється <strong>один раз</strong> і <strong>пам'ятає</strong> значення між викликами:</p>
-<div class="hl"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">next_packet_id</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="nf">next_packet_id</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">    </span><span class="c1">// ініціалізується один раз, при старті програми</span>
 <span class="w">    </span><span class="n">id</span><span class="o">++</span><span class="p">;</span>
@@ -237,12 +238,108 @@
 <li>перевіряє вхідні дані (ділення на 0, <code>NULL</code>).</li>
 </ul>
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson07
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson07
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 7. Функції: параметри, повернення значення, вказівники, static.</span>
+<span class="cm">   Збірка: gcc -std=c11 -Wall -Wextra example.c -o example &amp;&amp; ./example */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="cm">/* Прототип (оголошення): компілятор дізнається про функцію до її визначення */</span>
+<span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">);</span>
+
+<span class="cm">/* Функція без результату: void */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">print_header</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">title</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== %s ===</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* Обмежити значення діапазоном [low, high] */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">clamp_int</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">low</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">low</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">high</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Передача за значенням: функція отримує КОПІЮ, оригінал не зміниться */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">try_reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">counter</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"  всередині try_reset: counter = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">counter</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* Передача через вказівник: функція отримує АДРЕСУ і змінює оригінал */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="o">*</span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Два результати одразу: повертаємо успіх, а значення пишемо за вказівником */</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">percent_from_mah</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">percent_out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w">          </span><span class="cm">/* помилка: значення за вказівником не чіпаємо */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="o">*</span><span class="n">percent_out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">remaining</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* static у функції: змінна живе між викликами і пам'ятає значення */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">next_packet_id</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">         </span><span class="cm">/* ініціалізується один раз, при старті програми */</span>
+<span class="w">    </span><span class="n">id</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">print_header</span><span class="p">(</span><span class="s">"Повернення значення"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"банка 4S при 16.4 В: %.2f В</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">cell_voltage</span><span class="p">(</span><span class="mf">16.4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"clamp_int(1800, 1000, 2000) = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">clamp_int</span><span class="p">(</span><span class="mi">1800</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="mi">2000</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"clamp_int(2300, 1000, 2000) = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">clamp_int</span><span class="p">(</span><span class="mi">2300</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="mi">2000</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">print_header</span><span class="p">(</span><span class="s">"Значення проти вказівника"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">packets</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+<span class="w">    </span><span class="n">try_reset</span><span class="p">(</span><span class="n">packets</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"після try_reset: packets = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">packets</span><span class="p">);</span>
+<span class="w">    </span><span class="n">reset</span><span class="p">(</span><span class="o">&amp;</span><span class="n">packets</span><span class="p">);</span><span class="w">           </span><span class="cm">/* &amp;packets - адреса змінної packets */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"після reset(&amp;packets): packets = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">packets</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">print_header</span><span class="p">(</span><span class="s">"Код повернення + вихідний параметр"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">percent_from_mah</span><span class="p">(</span><span class="mi">1100</span><span class="p">,</span><span class="w"> </span><span class="mi">2200</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">percent</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"заряд: %d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">percent_from_mah</span><span class="p">(</span><span class="mi">1100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">percent</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"помилка: ємність 0, percent лишився %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">print_header</span><span class="p">(</span><span class="s">"static у функції"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"пакет id=%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">next_packet_id</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Визначення функції, оголошеної прототипом угорі */</span>
+<span class="kt">double</span><span class="w"> </span><span class="nf">cell_voltage</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">pack_voltage</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cells</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">pack_voltage</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">cells</span><span class="p">;</span>
+<span class="p">}</span>
 </code></pre></div>
+</details>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>=== Повернення значення ===
+<div class="hl"><pre><span></span><code class="language-text">=== Повернення значення ===
 банка 4S при 16.4 В: 4.10 В
 clamp_int(1800, 1000, 2000) = 1800
 clamp_int(2300, 1000, 2000) = 2000
@@ -315,7 +412,7 @@ clamp_int(2300, 1000, 2000) = 2000
 </table>
 </section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
 <p>Файл: <code>code/lesson07/exercises.c</code>.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
 <table>
@@ -409,6 +506,7 @@ clamp_int(2300, 1000, 2000) = 2000
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "07", "title": "Урок 7. Функції, параметри, передача через вказівник, область видимості", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/pointer-swap.js" defer></script>
 </body>
 </html>

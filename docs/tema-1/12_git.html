@@ -6,6 +6,7 @@
 <title>Урок 12. Контроль версій Git · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html" aria-current="page"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html" aria-current="page"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 12</span> Контроль версій Git</h1><p class="lesson-meta">Тема 1 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson12" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/12_git.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -46,14 +47,14 @@
 прихованій підпапці <code>.git</code>).</p>
 <h3 id="перше-налаштування">Перше налаштування</h3>
 <p>Один раз на комп'ютері вкажи ім'я та пошту — вони підписуватимуть твої коміти:</p>
-<div class="hl"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Oleh Petrenko"</span>
+<div class="hl"><pre><span></span><code class="language-bash">git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">"Oleh Petrenko"</span>
 git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span><span class="s2">"oleh@example.com"</span>
 git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>init.defaultBranch<span class="w"> </span>main
 </code></pre></div>
 
 <p>Пошту бери ту саму, що на GitHub.</p>
 <h3 id="три-зони">Три зони</h3>
-<div class="hl"><pre><span></span><code> робоча папка  --git add--&gt;  індекс (staging)  --git commit--&gt;  історія (репозиторій)
+<div class="hl"><pre><span></span><code class="language-text"> робоча папка  --git add--&gt;  індекс (staging)  --git commit--&gt;  історія (репозиторій)
  (файли, які                 ("що піде в                       (збережені коміти)
   ти редагуєш)                наступний коміт")
 </code></pre></div>
@@ -61,7 +62,7 @@ git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"
 <p>Навіщо проміжний <strong>індекс</strong>? Щоб складати коміт свідомо: змінив три файли, а в коміт
 кладеш тільки два, що стосуються однієї задачі.</p>
 <h3 id="основний-цикл-роботи">Основний цикл роботи</h3>
-<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>drone-config<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>drone-config
+<div class="hl"><pre><span></span><code class="language-bash">mkdir<span class="w"> </span>drone-config<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>drone-config
 git<span class="w"> </span>init<span class="w">                       </span><span class="c1"># створити репозиторій у поточній папці</span>
 nano<span class="w"> </span>config.h<span class="w">                  </span><span class="c1"># створити/змінити файл</span>
 git<span class="w"> </span>status<span class="w">                     </span><span class="c1"># що змінилось?</span>
@@ -71,7 +72,7 @@ git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> 
 </code></pre></div>
 
 <p><code>git status</code> — твоя найчастіша команда. Ось що він показує для нового файлу:</p>
-<div class="hl"><pre><span></span><code>On branch main
+<div class="hl"><pre><span></span><code class="language-text">On branch main
 
 No commits yet
 
@@ -83,7 +84,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 </code></pre></div>
 
 <p>"Untracked" — файл існує, але Git за ним ще не стежить. Після <code>git add</code> і <code>git commit</code>:</p>
-<div class="hl"><pre><span></span><code>[main (root-commit) 82c91ff] Додано ліміт висоти
+<div class="hl"><pre><span></span><code class="language-text">[main (root-commit) 82c91ff] Додано ліміт висоти
  1 file changed, 1 insertion(+)
  create mode 100644 config.h
 </code></pre></div>
@@ -136,7 +137,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 </tbody>
 </table>
 <h3 id="читаємо-git-diff">Читаємо git diff</h3>
-<div class="hl"><pre><span></span><code>diff --git a/config.h b/config.h
+<div class="hl"><pre><span></span><code class="language-text">diff --git a/config.h b/config.h
 index 7ba1e6e..42a7e0e 100644
 --- a/config.h
 +++ b/config.h
@@ -157,14 +158,14 @@ index 7ba1e6e..42a7e0e 100644
 <p><strong>Гілка</strong> (branch) — незалежна лінія розробки. Головна гілка зазвичай <code>main</code>. Для кожної
 задачі створюють окрему гілку, експериментують там, а коли все готово — зливають у <code>main</code>.</p>
 <p>Аналогія: ти пробуєш новий маршрут на копії польотного плану, а оригінал лежить недоторканий.</p>
-<div class="hl"><pre><span></span><code>git<span class="w"> </span>branch<span class="w">                       </span><span class="c1"># список гілок (* — поточна)</span>
+<div class="hl"><pre><span></span><code class="language-bash">git<span class="w"> </span>branch<span class="w">                       </span><span class="c1"># список гілок (* — поточна)</span>
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/low-alt<span class="w">    </span><span class="c1"># створити гілку і перейти на неї</span>
 <span class="c1"># ... змінюємо файли, комітимо ...</span>
 git<span class="w"> </span>switch<span class="w"> </span>main<span class="w">                  </span><span class="c1"># повернутися в main</span>
 git<span class="w"> </span>merge<span class="w"> </span>feature/low-alt<span class="w">        </span><span class="c1"># влити зміни з гілки в поточну</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code>        feature/low-alt:   o---o
+<div class="hl"><pre><span></span><code class="language-text">        feature/low-alt:   o---o
                           /     \
 main:   o---o---o--------o-------M    (M — коміт злиття)
 </code></pre></div>
@@ -173,14 +174,14 @@ main:   o---o---o--------o-------M    (M — коміт злиття)
 <h3 id="конфлікт-злиття">Конфлікт злиття</h3>
 <p>Якщо в обох гілках змінили <strong>той самий рядок</strong>, Git не знає, яку версію обрати, і питає тебе.
 Реальний приклад: у <code>main</code> ліміт змінили на 150, а в гілці — на 80.</p>
-<div class="hl"><pre><span></span><code>$ git merge feature/low-alt
+<div class="hl"><pre><span></span><code class="language-text">$ git merge feature/low-alt
 Auto-merging config.h
 CONFLICT (content): Merge conflict in config.h
 Automatic merge failed; fix conflicts and then commit the result.
 </code></pre></div>
 
 <p>Git вписав у файл обидві версії з маркерами:</p>
-<div class="hl"><pre><span></span><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+<div class="hl"><pre><span></span><code class="language-text">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
 #define MAX_ALT_M 150
 =======
 #define MAX_ALT_M 80
@@ -200,7 +201,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 4. <code>git commit -m "Злиття: ліміт 80 м"</code>.</p>
 <p>Передумав зливати — <code>git merge --abort</code> поверне все як було.</p>
 <p>Історія після злиття (<code>git log --oneline --graph</code>):</p>
-<div class="hl"><pre><span></span><code>*   6076545 Злиття: ліміт 80 м
+<div class="hl"><pre><span></span><code class="language-text">*   6076545 Злиття: ліміт 80 м
 |\
 | * c78650d Знижено ліміт до 80 м
 * | d48f3b4 Ліміт 150 м
@@ -214,7 +215,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 <p>Деякі файли <strong>не повинні</strong> потрапляти в репозиторій: зібрані програми і об'єктні файли (їх
 можна зібрати знову), папки збірки, налаштування редактора, паролі. Створи у корені файл
 <code>.gitignore</code>:</p>
-<div class="hl"><pre><span></span><code># об'єктні файли і результати збірки C
+<div class="hl"><pre><span></span><code class="language-text"># об'єктні файли і результати збірки C
 *.o
 *.d
 *.a
@@ -252,12 +253,12 @@ Git зберігає все, навіть після видалення файл
 <p><strong>Автентифікація.</strong> Пароль від акаунта для <code>git push</code> не підходить. Два варіанти:</p>
 <p><strong>Варіант 1 — SSH-ключ (рекомендовано).</strong> Ключ — пара файлів: приватний (лишається тільки
 в тебе) і публічний (віддаєш GitHub).</p>
-<div class="hl"><pre><span></span><code>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"oleh@example.com"</span><span class="w">   </span><span class="c1"># Enter на всі питання</span>
+<div class="hl"><pre><span></span><code class="language-bash">ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"oleh@example.com"</span><span class="w">   </span><span class="c1"># Enter на всі питання</span>
 cat<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w">                       </span><span class="c1"># скопіюй цей рядок</span>
 </code></pre></div>
 
 <p>На GitHub: Settings -&gt; SSH and GPG keys -&gt; New SSH key -&gt; встав рядок. Перевір:</p>
-<div class="hl"><pre><span></span><code>ssh<span class="w"> </span>-T<span class="w"> </span>git@github.com
+<div class="hl"><pre><span></span><code class="language-bash">ssh<span class="w"> </span>-T<span class="w"> </span>git@github.com
 <span class="c1"># Hi oleh! You've successfully authenticated...</span>
 </code></pre></div>
 
@@ -265,7 +266,7 @@ cat<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w">                
 Generate new token. Під час <code>git push</code> по HTTPS на запит пароля встав токен. Токен — це
 теж секрет: не публікуй його.</p>
 <p><strong>Робота з remote:</strong></p>
-<div class="hl"><pre><span></span><code><span class="c1"># Створи на GitHub порожній репозиторій drone-config (без README), потім:</span>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="c1"># Створи на GitHub порожній репозиторій drone-config (без README), потім:</span>
 git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>git@github.com:oleh/drone-config.git
 git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>main<span class="w">         </span><span class="c1"># перше відправлення; далі просто git push</span>
 
@@ -316,7 +317,7 @@ git<span class="w"> </span>pull<span class="w">                        </span><s
 <p>Цей урок — практичний, коду C для нього немає. Виконай "Практичне завдання" нижче повністю:
 це і є приклад.</p>
 <p>Перевір, що Git встановлено:</p>
-<div class="hl"><pre><span></span><code>git<span class="w"> </span>--version
+<div class="hl"><pre><span></span><code class="language-bash">git<span class="w"> </span>--version
 </code></pre></div>
 
 <p><strong>Що маєш побачити:</strong> рядок на кшталт <code>git version 2.43.0</code> (номер у тебе може бути інший).</p>
@@ -471,6 +472,7 @@ pull request.</p>
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "12", "title": "Урок 12. Контроль версій Git", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/git-graph.js" defer></script>
 </body>
 </html>

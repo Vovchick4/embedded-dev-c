@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 4. GPIO: світлодіод, кнопка, усунення дребезгу · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html" aria-current="page"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 4</span> GPIO: світлодіод, кнопка, усунення дребезгу</h1><p class="lesson-meta">Тема 3 · аудиторія 3 год · самостійно 4 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson04" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/04_gpio.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке GPIO і як налаштувати пін через <code>HAL_GPIO_Init()</code> і структуру <code>GPIO_InitTypeDef</code>.</li>
+<li>Як керувати виходом (<code>HAL_GPIO_WritePin</code>, <code>HAL_GPIO_TogglePin</code>) і читати вхід (<code>HAL_GPIO_ReadPin</code>).</li>
+<li>Навіщо підтягувальний резистор і що таке «активний LOW».</li>
+<li>Що таке дребезг контактів і як його прибрати програмно через <code>HAL_GetTick()</code>.</li>
+<li>Як влаштований модуль <code>board.c</code>, який тепер буде в кожному уроці.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Світлодіоди статусу (арм, GPS-фікс, помилка), кнопка безпеки (safety switch) на Pixhawk-подібних
+контролерах, сигнал увімкнення камери або парашута — усе це GPIO. Кнопка без усунення дребезгу
+може «натиснутись» п'ять разів за одне натискання: для кнопки безпеки чи перемикача режимів це
+неприпустимо.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="модуль-boardc-обвязка-з-уроку-3">Модуль board.c — обв'язка з уроку 3</h3>
+<p>Тактування, <code>SysTick_Handler</code>, консоль USART2 і <code>_write</code> однакові в кожній прошивці. Щоб не
+повторювати 150 рядків, з цього уроку вони живуть у модулі <code>src/board.c</code> + <code>include/board.h</code>
+(файли однакові в уроках 4–14):</p>
+<table>
+<thead>
+<tr>
+<th>Що</th>
+<th>Де</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>board_init()</code> = <code>HAL_Init()</code> + <code>SystemClock_Config()</code> (84 МГц) + консоль</td>
+<td><code>board.c</code></td>
+</tr>
+<tr>
+<td><code>SysTick_Handler()</code> → <code>HAL_IncTick()</code></td>
+<td><code>board.c</code></td>
+</tr>
+<tr>
+<td><code>_write()</code> для <code>printf</code>, ручка <code>huart2</code></td>
+<td><code>board.c</code></td>
+</tr>
+<tr>
+<td><code>Error_Handler()</code> — швидке блимання LD2 при фатальній помилці</td>
+<td><code>board.c</code></td>
+</tr>
+<tr>
+<td><code>LED_PORT/LED_PIN</code> (PA5), <code>BTN_PORT/BTN_PIN</code> (PC13)</td>
+<td><code>board.h</code></td>
+</tr>
+</tbody>
+</table>
+<p>Тепер <code>main()</code> починається з одного рядка <code>board_init();</code>.</p>
+<h3 id="gpio-пін-загального-призначення">GPIO — пін загального призначення</h3>
+<p>GPIO (General Purpose Input/Output) — пін, яким програма може або <strong>керувати</strong> (вихід), або
+<strong>читати</strong> (вхід). Цифровий пін знає два стани:</p>
+<table>
+<thead>
+<tr>
+<th>Стан</th>
+<th>У HAL</th>
+<th>Напруга на Nucleo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Логічна 1</td>
+<td><code>GPIO_PIN_SET</code></td>
+<td>≈ 3.3 В</td>
+</tr>
+<tr>
+<td>Логічний 0</td>
+<td><code>GPIO_PIN_RESET</code></td>
+<td>≈ 0 В</td>
+</tr>
+</tbody>
+</table>
+<p>Налаштування піна в HAL — завжди три кроки:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">GPIO_InitTypeDef</span><span class="w"> </span><span class="n">gpio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w">          </span><span class="cm">/* = {0}: усі поля нулі, нічого випадкового */</span>
+
+<span class="n">__HAL_RCC_GPIOA_CLK_ENABLE</span><span class="p">();</span><span class="w">         </span><span class="cm">/* 1. тактування порту A */</span>
+
+<span class="n">gpio</span><span class="p">.</span><span class="n">Pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_PIN_8</span><span class="p">;</span><span class="w">                </span><span class="cm">/* 2. які піни (можна кілька: GPIO_PIN_5 | GPIO_PIN_8) */</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_MODE_OUTPUT_PP</span><span class="p">;</span><span class="w">      </span><span class="cm">/*    режим */</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Pull</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_NOPULL</span><span class="p">;</span><span class="w">              </span><span class="cm">/*    підтяжка */</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_SPEED_FREQ_LOW</span><span class="p">;</span><span class="w">     </span><span class="cm">/*    швидкість фронтів: для LED досить LOW */</span>
+<span class="n">HAL_GPIO_Init</span><span class="p">(</span><span class="n">GPIOA</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">gpio</span><span class="p">);</span><span class="w">          </span><span class="cm">/* 3. записати в регістри порту */</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значення</th>
+<th>Що означає</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Mode</code></td>
+<td><code>GPIO_MODE_INPUT</code></td>
+<td>цифровий вхід</td>
+</tr>
+<tr>
+<td></td>
+<td><code>GPIO_MODE_OUTPUT_PP</code></td>
+<td>вихід «тяни-штовхай» (push-pull): активно дає і 0, і 1</td>
+</tr>
+<tr>
+<td></td>
+<td><code>GPIO_MODE_OUTPUT_OD</code></td>
+<td>вихід «відкритий стік»: лише тягне до 0 (потрібен для I2C, урок 9)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>GPIO_MODE_AF_PP</code></td>
+<td>пін віддано периферії (UART, таймер) — урок 5, 9</td>
+</tr>
+<tr>
+<td></td>
+<td><code>GPIO_MODE_ANALOG</code></td>
+<td>аналоговий вхід для АЦП — урок 6</td>
+</tr>
+<tr>
+<td></td>
+<td><code>GPIO_MODE_IT_FALLING</code></td>
+<td>вхід з перериванням — урок 7</td>
+</tr>
+<tr>
+<td><code>Pull</code></td>
+<td><code>GPIO_NOPULL</code> / <code>GPIO_PULLUP</code> / <code>GPIO_PULLDOWN</code></td>
+<td>внутрішній резистор ≈ 40 кОм до 3.3 В / до GND</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Функція</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET)</code></td>
+<td>встановити рівень на виході</td>
+</tr>
+<tr>
+<td><code>HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5)</code></td>
+<td>перемкнути вихід на протилежний</td>
+</tr>
+<tr>
+<td><code>HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13)</code></td>
+<td>прочитати вхід: <code>GPIO_PIN_SET</code> або <code>GPIO_PIN_RESET</code></td>
+</tr>
+</tbody>
+</table>
+<p>Порада: для виходу спершу запиши потрібний рівень (<code>WritePin ... RESET</code>), а потім викликай
+<code>HAL_GPIO_Init</code> — тоді в момент перемикання на вихід пін не «смикне» в 1.</p>
+<h3 id="зовнішній-світлодіод">Зовнішній світлодіод</h3>
+<div class="hl"><pre><span></span><code class="language-text"> Nucleo D7 (PA8) ──[ 330 Ом ]──►|── GND
+                              LED (довга ніжка — до резистора)
+</code></pre></div>
+
+<p><code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET)</code> → на піні 3.3 В → струм ≈ (3.3 − 2.0) / 330 ≈ 4 мА.
+Пам'ятай з <a href="01_elektronika.html">уроку 1</a>: не більше ~20 мА на пін.</p>
+<h3 id="кнопка-і-висячий-вхід">Кнопка і «висячий» вхід</h3>
+<p>Якщо кнопка просто з'єднує пін з GND, то поки її не натиснуто, пін ні до чого не підключений —
+він <strong>«висить у повітрі»</strong> і ловить наводки: <code>HAL_GPIO_ReadPin()</code> повертає випадкові 0 і 1.
+Рішення — <strong>підтягувальний резистор</strong> (pull-up): слабкий резистор тягне пін до 3.3 В.</p>
+<div class="hl"><pre><span></span><code class="language-text">          3.3 В
+            │
+          [R pull-up]  (внутрішній, gpio.Pull = GPIO_PULLUP)
+            │
+ D4 (PB5) ──┤
+            │
+          ─┴─  кнопка
+          ─┬─
+            │
+           GND
+</code></pre></div>
+
+<ul>
+<li>Кнопку відпущено → пін через резистор бачить 3.3 В → <code>GPIO_PIN_SET</code>.</li>
+<li>Кнопку натиснуто → пін з'єднаний з GND → <code>GPIO_PIN_RESET</code>.</li>
+</ul>
+<p>Це <strong>активний LOW</strong>: «подія» = низький рівень. Так підключено і синю кнопку B1 на Nucleo (PC13):
+на платі вже стоїть зовнішній резистор підтяжки, тому <code>GPIO_NOPULL</code>.</p>
+<p>Кнопка на макетці має 4 ніжки, попарно з'єднані. Став її <strong>поперек канавки</strong> і використовуй дві
+ніжки по діагоналі — так точно не помилишся.</p>
+<h3 id="дребезг-контактів">Дребезг контактів</h3>
+<p>Механічний контакт при натисканні не замикається один раз — він кілька мілісекунд «скаче»:</p>
+<div class="hl"><pre><span></span><code class="language-text"> рівень   HIGH ────┐ ┌┐ ┌─┐                    ┌┐┌─┐ ┌──────────
+                   │ ││ │ │                    ││││ │ │
+          LOW      └─┘└─┘ └────────────────────┘└┘ └─┘
+                   |&lt;-дребезг-&gt;|               |&lt;-дребезг-&gt;|
+                   ~1–10 мс                     ~1–10 мс
+</code></pre></div>
+
+<p>МК читає пін мільйони разів за секунду і бачить кожен «стрибок» як окреме натискання.</p>
+<h3 id="як-прибрати-дребезг-програмно">Як прибрати дребезг програмно</h3><div class="widget" data-widget="t3-debounce"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Ідея: <strong>приймаємо новий стан, тільки якщо він не змінювався довше, ніж DEBOUNCE_MS</strong> (20–50 мс).
+Час беремо з <code>HAL_GetTick()</code> — мілісекунди від старту (детально — в <a href="07_pereryvannya.html">уроці 7</a>).
+Стан однієї кнопки зберігаємо у <code>struct</code>, а функції отримують на неї вказівник — так працюють
+дві кнопки без копіювання коду (той самий прийом, що в <a href="../tema-1/09_struktury_i_moduli.html">темі 1, урок 9</a>):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">GPIO_TypeDef</span><span class="w"> </span><span class="o">*</span><span class="n">port</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">pin</span><span class="p">;</span>
+<span class="w">    </span><span class="n">GPIO_PinState</span><span class="w"> </span><span class="n">stable</span><span class="p">;</span><span class="w">      </span><span class="cm">/* «чистий» стан після фільтра */</span>
+<span class="w">    </span><span class="n">GPIO_PinState</span><span class="w"> </span><span class="n">last_raw</span><span class="p">;</span><span class="w">    </span><span class="cm">/* останнє сире читання */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">last_change_ms</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">Debouncer</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">debouncer_pressed</span><span class="p">(</span><span class="n">Debouncer</span><span class="w"> </span><span class="o">*</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">now_ms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">GPIO_PinState</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HAL_GPIO_ReadPin</span><span class="p">(</span><span class="n">d</span><span class="o">-&gt;</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">pin</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">raw</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last_raw</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="cm">/* сире значення змінилося */</span>
+<span class="w">        </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last_raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="p">;</span>
+<span class="w">        </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last_change_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now_ms</span><span class="p">;</span><span class="w">        </span><span class="cm">/* перезапускаємо «секундомір» */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">now_ms</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">last_change_ms</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">DEBOUNCE_MS</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="p">;</span><span class="w">                   </span><span class="cm">/* стабільно довше 30 мс — приймаємо */</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">d</span><span class="o">-&gt;</span><span class="n">stable</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">GPIO_PIN_RESET</span><span class="p">;</span><span class="w">   </span><span class="cm">/* true рівно раз на натискання */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>GPIO_TypeDef *</code> — вказівник на структуру регістрів порту; <code>GPIOA</code>, <code>GPIOB</code>, <code>GPIOC</code> — це саме
+такі вказівники (в <a href="08_registry.html">уроці 8</a> заглянемо всередину). Існує й апаратне усунення
+дребезгу (RC-фільтр: резистор + конденсатор 100 нФ) — на Nucleo біля B1 конденсатор уже стоїть,
+але програмний фільтр усе одно потрібен.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Схема (при відключеному USB!):</p>
+<div class="hl"><pre><span></span><code class="language-text"> D7 (PA8) ──[330 Ом]──►|── GND        зовнішній LED
+ D4 (PB5) ──── кнопка ──── GND        зовнішня кнопка (підтяжка — внутрішня)
+ B1 (PC13) і LD2 (PA5) — уже на платі
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson04
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> кожне натискання зовнішньої кнопки перемикає зовнішній LED і дає рівно один
+рядок у моніторі; синя кнопка B1 перемикає LD2:</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 4: натискай кнопки
+Зовнішня кнопка, натискань: 1, LED: ON
+Зовнішня кнопка, натискань: 2, LED: OFF
+Кнопка B1, LD2: ON
+Кнопка B1, LD2: OFF
+</code></pre></div>
+
+<p>Експеримент: постав <code>#define DEBOUNCE_MS 0U</code> і натискай зовнішню кнопку — іноді одне натискання
+дасть 2–3 рядки (це і є дребезг). Поверни 30.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Кнопка на вході без підтяжки (<code>GPIO_NOPULL</code>, зовнішнього резистора немає)</td>
+<td>Випадкові «натискання» без дотику</td>
+<td><code>gpio.Pull = GPIO_PULLUP</code></td>
+</tr>
+<tr>
+<td>Забули <code>__HAL_RCC_GPIOB_CLK_ENABLE()</code></td>
+<td>Пін PB5 завжди читається як 0, LED не світиться</td>
+<td>Увімкни тактування кожного порту, який використовуєш</td>
+</tr>
+<tr>
+<td>Порівнюють з <code>1</code> замість <code>GPIO_PIN_SET</code> / забули про активний LOW</td>
+<td>Логіка навпаки: «натиснуто», коли відпущено</td>
+<td>Натиснута = <code>GPIO_PIN_RESET</code></td>
+</tr>
+<tr>
+<td>Немає фільтра дребезгу</td>
+<td>Одне натискання рахується як кілька</td>
+<td>Фільтр за часом 20–50 мс</td>
+</tr>
+<tr>
+<td><code>HAL_Delay(50)</code> замість фільтра</td>
+<td>Програма «гальмує», пропускає інші події</td>
+<td>Неблокуючий фільтр через <code>HAL_GetTick()</code></td>
+</tr>
+<tr>
+<td>Кнопка вздовж канавки макетки</td>
+<td>Завжди «натиснута» або ніколи</td>
+<td>Постав поперек канавки, ніжки по діагоналі</td>
+</tr>
+<tr>
+<td>Пін для LED не той порт: <code>HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, ...)</code></td>
+<td>Світиться не той пін (PB8 = D15)</td>
+<td>Порт і пін завжди парою: PA8 = <code>GPIOA</code> + <code>GPIO_PIN_8</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson04/exercises.c</code>. Додатково на платі: зроби, щоб утримання B1 довше 1 секунди
+вмикало «режим тривоги» (LD2 блимає 5 разів на секунду), а коротке натискання — вимикало.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Чи натиснута кнопка з активним LOW</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Рівень світлодіода в момент t при блиманні з періодом T</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Порахувати натискання без фільтра (і побачити, як дребезг ламає рахунок)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Порахувати натискання з фільтром дребезгу</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Чому кнопку підключають між піном і GND, а не між піном і 3.3 В?</li>
+</ol>
+<details><summary>Відповідь</summary>Так зручно використовувати внутрішню підтяжку до 3.3 В (`GPIO_PULLUP`), а натискання дає чіткий 0. Можна і навпаки (до 3.3 В з `GPIO_PULLDOWN`), але активний LOW — звичний стандарт.</details>
+
+<ol start="2">
+<li>Що поверне <code>HAL_GPIO_ReadPin()</code> на піні без підтяжки, до якого нічого не підключено?</li>
+</ol>
+<details><summary>Відповідь</summary>Що завгодно: вхід «висить» і ловить наводки, значення випадково стрибає між `GPIO_PIN_SET` і `GPIO_PIN_RESET`.</details>
+
+<ol start="3">
+<li>Чому фільтр дребезгу перевіряє, що стан не змінювався 30 мс, а не просто чекає 30 мс після першого фронту?</li>
+</ol>
+<details><summary>Відповідь</summary>Чекання через `HAL_Delay` блокує програму. Фільтр за часом стабільності неблокуючий і відкидає і дребезг, і короткі завади.</details>
+
+<ol start="4">
+<li>Навіщо <code>Debouncer</code> передається у функцію вказівником?</li>
+</ol>
+<details><summary>Відповідь</summary>Функція змінює поля структури (`last_raw`, `stable`...). Якби структуру передали за значенням, функція змінила б копію, і стан між викликами губився б.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>GPIO: тактування порту → <code>GPIO_InitTypeDef</code> → <code>HAL_GPIO_Init()</code>; потім <code>WritePin</code> / <code>TogglePin</code> / <code>ReadPin</code>.</li>
+<li>Пін у HAL — пара «порт + маска»: <code>GPIOA</code> + <code>GPIO_PIN_5</code>; рівні <code>GPIO_PIN_SET</code> / <code>GPIO_PIN_RESET</code>.</li>
+<li>Вхід без підтяжки «висить»; кнопка до GND + <code>GPIO_PULLUP</code> = активний LOW.</li>
+<li>Дребезг прибираємо фільтром «стан стабільний довше N мс» на <code>HAL_GetTick()</code>, без <code>HAL_Delay</code>.</li>
+<li>Обв'язка плати (84 МГц, SysTick, printf) тепер у <code>board.c</code> — однаковому в усіх уроках.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="03_platformio.html">← Урок 3. Середовище PlatformIO, serial monitor, перша прошивка</a><a class="next" href="05_taimery_shim.html">Урок 5. Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "04", "title": "Урок 4. GPIO: світлодіод, кнопка, усунення дребезгу", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-debounce.js" defer></script>
+</body>
+</html>

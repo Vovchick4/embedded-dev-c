@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 10. Робота з бітами та типи фіксованого розміру · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_shvydkist_o_notaciya.html"><span class="nav-num">1</span><span class="nav-name">Швидкість алгоритму: рахуємо кроки (O-нотація)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_masyvy_poshuk.html"><span class="nav-num">2</span><span class="nav-name">Масиви: пошук, сума, мінімум і максимум</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_sortuvannya_binarnyi_poshuk.html"><span class="nav-num">3</span><span class="nav-name">Сортування та бінарний пошук</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_stek_cherga_kilcevyi_bufer.html"><span class="nav-num">4</span><span class="nav-name">Стек, черга, кільцевий буфер</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_slovnyky_hesh.html"><span class="nav-num">5</span><span class="nav-name">Словники і хеш-таблиці</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_grafy_bfs.html"><span class="nav-num">6</span><span class="nav-name">Карта як граф, пошук шляху в обхід перешкод (BFS)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_filtraciya_syhnaliv.html"><span class="nav-num">7</span><span class="nav-name">Фільтрація сигналів датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_koordynaty.html"><span class="nav-num">8</span><span class="nav-name">Вектори та координатні системи, широта і довгота</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_vidstan_shvydkist.html"><span class="nav-num">9</span><span class="nav-name">Відстань між точками, швидкість, траєкторія</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_bity.html" aria-current="page"><span class="nav-num">10</span><span class="nav-name">Робота з бітами та типи фіксованого розміру</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 2. Алгоритми, структури даних і математика</a></p><h1><span class="lesson-num">Урок 10</span> Робота з бітами та типи фіксованого розміру</h1><p class="lesson-meta">Тема 2 · аудиторія 3 год · самостійно 4 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy/code/lesson10" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-2-algorytmy/10_bity.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Двійкова і шістнадцяткова системи числення: як читати <code>1011 0010</code> і <code>0xB2</code>.</li>
+<li>Типи фіксованого розміру: <code>uint8_t</code>, <code>uint16_t</code>, <code>int16_t</code> — і навіщо вони.</li>
+<li>Бітові операції <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code> і пастка «розширення до <code>int</code>».</li>
+<li>Маски і прапорці: як 8 станів дрона вміщуються в один байт; бітові поля <code>struct</code> і чому вони непереносні.</li>
+<li>Пакування телеметрії в <code>uint8_t buf[]</code> (little-endian вручну) і контрольні суми XOR та CRC8.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Мікроконтролер керує залізом через <strong>регістри</strong> — комірки пам'яті, де кожен біт щось вмикає: світлодіод, таймер, UART. Телеметрійний модем передає дані повільно, тому кожен байт на рахунку: висоту шлють не текстом «123.4», а двома байтами. А радіоканал псує дані — без контрольної суми дрон може прийняти сміття за команду. Протокол MAVLink, з яким ти працюватимеш у <a href="../tema-4/03_mavlink_c.html">темі 4, урок 3</a>, побудований саме так: байти, поля little-endian і CRC. Регістри чекають на тебе в <a href="../tema-3/08_registry.html">темі 3, урок 8</a>. C — мова, створена саме для такої роботи.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="біт-і-байт">Біт і байт</h3>
+<p><strong>Біт</strong> — найменша одиниця інформації: 0 або 1 (вимкнено/увімкнено). <strong>Байт</strong> — 8 бітів. Біти нумерують справа наліво, з нуля:</p>
+<div class="hl"><pre><span></span><code class="language-text">номер біта:   7   6   5   4   3   2   1   0
+значення:     1   0   1   1   0   0   1   0     = 1011 0010
+вага:       128  64  32  16   8   4   2   1
+            128 +    32 + 16 +         2      = 178
+</code></pre></div>
+
+<p>Біт 7 — <strong>старший</strong> (найбільша вага), біт 0 — <strong>молодший</strong>.</p>
+<h3 id="три-системи-числення">Три системи числення</h3>
+<p>Десяткове <code>178</code> у C можна записати як шістнадцяткове <code>0xB2</code> (префікс <code>0x</code>, цифри 0–9 і A–F).</p>
+<p>Запис <code>0b10110010</code> — розширення компілятора GCC/Clang, у стандарт він потрапив лише в C23. З <code>-std=c11 -pedantic</code> компілятор попередить. Тому в C-коді біти записують у <strong>hex</strong>, а двійковий вигляд дають у коментарі: <code>0xB2 /* 1011 0010 */</code>.</p>
+<p><strong>Чому шістнадцяткова?</strong> Одна шістнадцяткова цифра = рівно 4 біти. Байт = дві цифри. Перекладати дуже просто — групуємо біти по 4:</p>
+<div class="hl"><pre><span></span><code class="language-text">  1011  0010
+   B     2      -&gt;  0xB2
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Біти</th>
+<th>0000</th>
+<th>0001</th>
+<th>0010</th>
+<th>0011</th>
+<th>0100</th>
+<th>0101</th>
+<th>0110</th>
+<th>0111</th>
+<th>1000</th>
+<th>1001</th>
+<th>1010</th>
+<th>1011</th>
+<th>1100</th>
+<th>1101</th>
+<th>1110</th>
+<th>1111</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hex</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>A</td>
+<td>B</td>
+<td>C</td>
+<td>D</td>
+<td>E</td>
+<td>F</td>
+</tr>
+</tbody>
+</table>
+<p>Тому в документації на мікроконтролери, у дампах пакетів і логах усе пишуть у hex: <code>0xFF</code> = 255 = <code>1111 1111</code>. Друкувати hex: <code>printf("0x%02X", v)</code> — дві цифри, великі літери, з нулем попереду.</p>
+<h3 id="типи-фіксованого-розміру">Типи фіксованого розміру</h3>
+<p>Розмір <code>int</code> у C не гарантований: на ноутбуці і STM32 — 4 байти, на 8-бітних МК (AVR) — 2. Для заліза і протоколів потрібна точність до біта, тому використовують типи з <code>&lt;stdint.h&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Розмір</th>
+<th>Діапазон</th>
+<th>Приклад</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uint8_t</code></td>
+<td>1 байт</td>
+<td>0 … 255</td>
+<td>заряд %, прапорці, байт пакета</td>
+</tr>
+<tr>
+<td><code>int8_t</code></td>
+<td>1 байт</td>
+<td>−128 … 127</td>
+<td>температура, °C</td>
+</tr>
+<tr>
+<td><code>uint16_t</code></td>
+<td>2 байти</td>
+<td>0 … 65 535</td>
+<td>висота в дм, показ АЦП</td>
+</tr>
+<tr>
+<td><code>int16_t</code></td>
+<td>2 байти</td>
+<td>−32 768 … 32 767</td>
+<td>осі акселерометра MPU-6050</td>
+</tr>
+<tr>
+<td><code>uint32_t</code></td>
+<td>4 байти</td>
+<td>0 … ~4.29 млрд</td>
+<td>час у мс від старту</td>
+</tr>
+</tbody>
+</table>
+<p><code>u</code> — unsigned (беззнаковий), число — кількість бітів. Межі — готові макроси <code>UINT8_MAX</code>, <code>INT16_MIN</code> тощо.</p>
+<p>Три пастки:</p>
+<ol>
+<li><strong>Переповнення по колу.</strong> <code>uint8_t x = 255; x = x + 1;</code> → <code>x == 0</code>. Як лічильник кілометрів, що після 999 999 показує 000 000. Для беззнакових типів це гарантована поведінка, для знакових — невизначена.</li>
+<li><strong><code>printf</code> і <code>uint8_t</code>.</strong> <code>%c</code> надрукує символ (65 → <code>A</code>), <code>%u</code> або <code>%d</code> — число. Для точних форматів є макроси з <code>&lt;inttypes.h&gt;</code>: <code>printf("%" PRIu16, alt)</code>.</li>
+<li><strong>Розширення до <code>int</code></strong> (integer promotion). Перед будь-якою арифметичною чи бітовою операцією <code>uint8_t</code> і <code>uint16_t</code> автоматично перетворюються на <code>int</code>. Тому <code>~a</code> для <code>a = 0xCA</code> дає не <code>0x35</code>, а <code>int</code> −203 (усі старші біти теж перевернулись). Результат, який має бути байтом, <strong>приводимо явно</strong>: <code>(uint8_t)~a</code>, <code>(uint8_t)(a &lt;&lt; 2)</code>.</li>
+</ol>
+<h3 id="бітові-операції">Бітові операції</h3>
+<p>Працюють з кожним бітом окремо:</p>
+<table>
+<thead>
+<tr>
+<th>Операція</th>
+<th>Правило для біта</th>
+<th>Аналогія</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &amp; b</code> (І)</td>
+<td>1, якщо <strong>обидва</strong> 1</td>
+<td>обидва ключі повернуті</td>
+</tr>
+<tr>
+<td><code>a \| b</code> (АБО)</td>
+<td>1, якщо <strong>хоч один</strong> 1</td>
+<td>будь-який вимикач</td>
+</tr>
+<tr>
+<td><code>a ^ b</code> (виключне АБО)</td>
+<td>1, якщо біти <strong>різні</strong></td>
+<td>прохідний вимикач у коридорі</td>
+</tr>
+<tr>
+<td><code>~a</code> (НЕ)</td>
+<td>перевертає кожен біт</td>
+<td>негатив фото</td>
+</tr>
+<tr>
+<td><code>a &lt;&lt; n</code></td>
+<td>зсув вліво на n (справа нулі)</td>
+<td>множення на 2ⁿ</td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; n</code></td>
+<td>зсув вправо на n</td>
+<td>ділення на 2ⁿ</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-text">a     = 1100 1010
+b     = 1010 0110
+a &amp; b = 1000 0010     a | b = 1110 1110     a ^ b = 0110 1100
+~a    = 0011 0101     a &lt;&lt; 2 = 0010 1000    a &gt;&gt; 3 = 0001 1001
+</code></pre></div>
+
+<p>Не плутай з логічними <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> — ті працюють з умовами цілком, а не з окремими бітами. І для бітових операцій бери <strong>беззнакові</strong> типи: зсув від'ємного числа чи зсув у знаковий біт — невизначена або залежна від компілятора поведінка.</p>
+<h3 id="маски-і-прапорці">Маски і прапорці</h3>
+<p>Один байт = 8 незалежних «так/ні». Кожному стану дрона даємо свій біт:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cp">#define FLAG_ARMED    (1u &lt;&lt; 0)   </span><span class="cm">/* 0000 0001 мотори активовані */</span>
+<span class="cp">#define FLAG_GPS_OK   (1u &lt;&lt; 1)   </span><span class="cm">/* 0000 0010 є GPS-фікс */</span>
+<span class="cp">#define FLAG_BATT_LOW (1u &lt;&lt; 2)   </span><span class="cm">/* 0000 0100 низький заряд */</span>
+<span class="cp">#define FLAG_FAILSAFE (1u &lt;&lt; 3)   </span><span class="cm">/* 0000 1000 аварійний режим */</span>
+</code></pre></div>
+
+<p><code>1u &lt;&lt; n</code> — одиниця на позиції n (<code>u</code> — беззнакова одиниця). Такий байт з однією одиницею називають <strong>маскою</strong>: він «вирізає» потрібний біт. Дужки в <code>#define</code> обов'язкові: макрос підставляється як текст, і без дужок <code>~FLAG_ARMED</code> перетворився б на <code>~1u &lt;&lt; 0</code> з іншим пріоритетом.</p>
+<p>Чотири базові дії (запам'ятай — це 90% роботи з регістрами):</p>
+<table>
+<thead>
+<tr>
+<th>Дія</th>
+<th>Код</th>
+<th>Як працює</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Увімкнути біт</td>
+<td><code>status \|= FLAG;</code></td>
+<td>АБО з 1 дає 1, решта не змінюється</td>
+</tr>
+<tr>
+<td>Вимкнути біт</td>
+<td><code>status &amp;= (uint8_t)~FLAG;</code></td>
+<td><code>~FLAG</code> = всі 1, крім потрібного 0; І з 0 дає 0</td>
+</tr>
+<tr>
+<td>Перемкнути біт</td>
+<td><code>status ^= FLAG;</code></td>
+<td>XOR з 1 перевертає біт</td>
+</tr>
+<tr>
+<td>Перевірити біт</td>
+<td><code>if (status &amp; FLAG)</code></td>
+<td>результат ненульовий, лише якщо біт увімкнений</td>
+</tr>
+</tbody>
+</table>
+<p>Саме так у темі 3 вмикатимеш периферію STM32: <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOAEN;</code> — той самий <code>|=</code> з маскою.</p>
+<h3 id="поле-з-кількох-бітів">Поле з кількох бітів</h3>
+<p>Іноді в байті зберігають не прапорець, а число з кількох бітів. Наприклад, режим польоту (0–15) у старших 4 бітах:</p>
+<div class="hl"><pre><span></span><code class="language-text">регістр = 0101 0011
+          ^^^^ режим   ^^^^ прапорці
+
+режим    = (reg &gt;&gt; 4) &amp; 0x0F   -&gt; 0101 = 5
+прапорці = reg &amp; 0x0F          -&gt; 0011
+</code></pre></div>
+
+<p>Зсуваємо потрібні біти вниз і «вирізаємо» маскою <code>0x0F</code> (= <code>0000 1111</code>). Записати нове значення в поле: спершу очистити його, потім вписати — <code>reg = (uint8_t)((reg &amp; 0x0F) | (mode &lt;&lt; 4));</code>.</p>
+<h3 id="бітові-поля-struct-коротко-і-з-застереженням">Бітові поля <code>struct</code> — коротко і з застереженням</h3>
+<p>C уміє пакувати поля структури в окремі біти сам:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">armed</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 1 біт */</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">gps_ok</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">batt_low</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">failsafe</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w">       </span><span class="cm">/* 4 біти: 0..15 */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">StatusBits</span><span class="p">;</span><span class="w">                </span><span class="cm">/* використання: sb.armed = 1; sb.mode = 5; */</span>
+</code></pre></div>
+
+<p>Читається приємно, але стандарт <strong>не визначає</strong>, у якому порядку біти лягають у байт (з молодшого чи старшого), скільки байтів займе структура і чи можна брати типи, крім <code>unsigned</code>/<code>int</code>/<code>bool</code>. Різні компілятори і процесори роблять по-різному — приклад показує, що наші 8 бітів зайняли цілих 4 байти. Тому правило:</p>
+<ul>
+<li>бітові поля — лише для <strong>внутрішнього</strong> стану програми;</li>
+<li>для пакетів, файлів, протоколів і регістрів — <strong>маски і зсуви</strong> вручну. Так зроблено і в CMSIS для STM32 (макроси <code>..._Pos</code> і <code>..._Msk</code>), і в MAVLink.</li>
+</ul>
+<h3 id="пакування-в-байти-little-endian">Пакування в байти: little-endian</h3>
+<p>Висота 123.4 м. Текстом <code>"123.4"</code> — 5 байтів. Числом у дециметрах <code>uint16_t alt_dm = 1234</code> — 2 байти. Але канал передає по одному байту — 16-бітне число треба розрізати:</p>
+<div class="hl"><pre><span></span><code class="language-text">1234 = 0x04D2 = 0000 0100  1101 0010
+                старший     молодший
+                (0x04)      (0xD2)
+</code></pre></div>
+
+<p>У якому порядку слати? <strong>Little-endian</strong> — молодший байт першим. Так працюють STM32, x86, ARM і протокол MAVLink.</p>
+<div class="hl"><pre><span></span><code class="language-text">пакет:  [0xD2] [0x04]
+         молод.  старш.
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">write_u16_le</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">value</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFFu</span><span class="p">);</span><span class="w">   </span><span class="cm">/* молодший байт */</span>
+<span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span><span class="w">      </span><span class="cm">/* старший байт */</span>
+<span class="p">}</span>
+
+<span class="kt">uint16_t</span><span class="w"> </span><span class="nf">read_u16_le</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)(</span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">buf</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Пакет — це звичайний масив <code>uint8_t buf[N]</code>, а функції пишуть і читають за вказівником: <code>write_u16_le(&amp;buf[1], alt)</code> пише в <code>buf[1]</code> і <code>buf[2]</code>.</p>
+<p><strong>Чому не <code>memcpy(buf, &amp;telemetry, sizeof(telemetry))</code>?</strong> Спокусливо, але це помилка:</p>
+<p><strong>Вирівнювання:</strong> компілятор розставляє поля структури так, щоб процесору було зручно їх читати, і додає «порожні» байти. Приклад показує: у <code>struct { uint8_t start; uint16_t alt_dm; uint8_t battery; }</code> 4 байти даних, а <code>sizeof</code> = 6 — після <code>start</code> і після <code>battery</code> по байту «дірки». А <strong>порядок байтів</strong> у полях залежить від процесора.</p>
+<p>Ручне пакування по байтах однаково працює скрізь — на ноутбуці, Raspberry Pi і STM32.</p>
+<h3 id="контрольні-суми">Контрольні суми</h3>
+<p>Радіоканал іноді перевертає біти. Щоб приймач помітив пошкодження, відправник дописує в кінець пакета <strong>контрольну суму</strong>, обчислену з даних. Приймач рахує її сам і порівнює: збіглася — приймаємо, ні — відкидаємо.</p>
+<p><strong>XOR-сума</strong> — найпростіша: XOR усіх байтів. Ловить будь-яку одиночну помилку біта, але пропускає, наприклад, два однакові пошкодження.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint8_t</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>CRC8</strong> (Cyclic Redundancy Check) — надійніша: кожен біт даних «перемішується» з усім попереднім. Використовується в датчиках (Sensirion, датчики температури), у протоколах ESC і модемів. Варіант з поліномом <code>0x07</code>:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint8_t</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">crc</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x80u</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                          </span><span class="cm">/* старший біт = 1? */</span>
+<span class="w">            </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)((</span><span class="n">crc</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0x07u</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">crc</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Приведення <code>(uint8_t)</code> після зсуву обов'язкове: через розширення до <code>int</code> вираз <code>crc &lt;&lt; 1</code> може стати 9-бітним, і без обрізання CRC вийде неправильною.</p>
+<p>Як переконатися, що CRC реалізовано правильно? Для кожного варіанту CRC є <strong>еталон</strong>: контрольна сума рядка <code>"123456789"</code>. Для CRC-8/0x07 — <code>0xF4</code>. Збіглося — реалізація правильна. Рядок C можна передати у функцію, що чекає байти, приведенням: <code>crc8((const uint8_t *)"123456789", 9)</code>.</p>
+<h3 id="пакет-телеметрії-підсумкова-вправа">Пакет телеметрії (підсумкова вправа)</h3><div class="widget" data-widget="t2-bit-packer"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Збираємо все разом — 6 байтів замість рядка на кілька десятків символів:</p>
+<div class="hl"><pre><span></span><code class="language-text"> байт:   [0]      [1]        [2]        [3]       [4]     [5]
+       +------+----------+----------+---------+-------+------+
+       | 0xA5 | alt lo   | alt hi   | battery | flags | CRC8 |
+       +------+----------+----------+---------+-------+------+
+        старт  uint16_t висота, дм    uint8_t  uint8_t  від [0]..[4]
+</code></pre></div>
+
+<p><strong>Стартовий байт</strong> <code>0xA5</code> допомагає приймачу знайти початок пакета в потоці байтів. CRC рахується по всіх попередніх байтах, включно зі стартовим.</p>
+<p>Функції пакування в C виглядають так:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">size_t</span><span class="w"> </span><span class="nf">pack_telemetry</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Telemetry</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">out_size</span><span class="p">);</span><span class="w">  </span><span class="cm">/* -&gt; 6 або 0 */</span>
+<span class="kt">bool</span><span class="w"> </span><span class="nf">unpack_telemetry</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">packet</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">Telemetry</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">);</span><span class="w">  </span><span class="cm">/* перевірки! */</span>
+</code></pre></div>
+
+<p><code>pack_telemetry</code> перевіряє, що в буфері є місце; <code>unpack_telemetry</code> не довіряє жодному байту з ефіру: довжина, стартовий байт, CRC, правдоподібність значень (заряд не більше 100%) — і лише потім заповнює <code>*out</code>.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-2-algorytmy/code/lesson10
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
+</code></pre></div><details class="run-example"><summary>Повний код <code>example.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* Урок 10. Робота з бітами та типи фіксованого розміру</span>
+<span class="cm"> * Збірка: gcc -std=c11 -Wall -Wextra example.c -o example -lm &amp;&amp; ./example</span>
+<span class="cm"> */</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;inttypes.h&gt;</span><span class="w"> </span><span class="cm">/* PRIu16 і подібні макроси для printf; підключає stdint.h */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cm">/* Прапорці статусу дрона: кожен займає свій біт */</span>
+<span class="cp">#define FLAG_ARMED    (1u &lt;&lt; 0) </span><span class="cm">/* 0000 0001 — мотори активовані (arm) */</span>
+<span class="cp">#define FLAG_GPS_OK   (1u &lt;&lt; 1) </span><span class="cm">/* 0000 0010 — є GPS-фікс */</span>
+<span class="cp">#define FLAG_BATT_LOW (1u &lt;&lt; 2) </span><span class="cm">/* 0000 0100 — низький заряд */</span>
+<span class="cp">#define FLAG_FAILSAFE (1u &lt;&lt; 3) </span><span class="cm">/* 0000 1000 — аварійний режим */</span>
+
+<span class="cm">/* Байт у вигляді "0000 0000" (out — місце на 10 символів) */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">to_binary</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="o">--</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">bit</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1u</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="sc">'1'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="sc">'0'</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bit</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="o">++</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">' '</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'\0'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Друк байта двійково — щоб не заводити буфер у кожному місці */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">print_bin</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">print_status</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">status</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">bin</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">names</span><span class="p">[</span><span class="mi">64</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"["</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_ARMED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">strcat</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="s">" ARMED"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_GPS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">strcat</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="s">" GPS_OK"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_BATT_LOW</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">strcat</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="s">" BATT_LOW"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_FAILSAFE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">strcat</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="s">" FAILSAFE"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">strcat</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="s">" ]"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s  %-28s%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* Записати 16-бітне число двома байтами, little-endian (молодший байт першим) */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">write_u16_le</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">value</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xFFu</span><span class="p">);</span>
+<span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">value</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">uint16_t</span><span class="w"> </span><span class="nf">read_u16_le</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)(</span><span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">buf</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">xor_checksum</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* CRC-8, поліном 0x07 (x^8 + x^2 + x + 1), початкове значення 0 */</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">crc8</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">crc</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"> </span><span class="n">bit</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">crc</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x80u</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)((</span><span class="n">crc</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mh">0x07u</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">crc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">crc</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">crc</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Бітові поля: компілятор сам пакує поля в біти. Зручно, але НЕпереносно! */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">armed</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">gps_ok</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">batt_low</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">failsafe</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="cm">/* 0..15 */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">StatusBits</span><span class="p">;</span>
+
+<span class="cm">/* Структура з «дірками»: компілятор вирівнює uint16_t на парну адресу */</span>
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">alt_dm</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">battery</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">PaddedPacket</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"=== Системи числення ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xB2</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">bin</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"двійкова %s = десяткова %u = шістнадцяткова 0x%02X</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"0xFF = %d, 0x10 = %d, 0x80 = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mh">0xFF</span><span class="p">,</span><span class="w"> </span><span class="mh">0x10</span><span class="p">,</span><span class="w"> </span><span class="mh">0x80</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Типи фіксованого розміру ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"uint8_t: %d байт, 0..%u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)</span><span class="n">UINT8_MAX</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"uint16_t: %d байти, 0..%u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="p">)</span><span class="n">UINT16_MAX</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"int16_t: %d байти, %d..%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int16_t</span><span class="p">),</span><span class="w"> </span><span class="n">INT16_MIN</span><span class="p">,</span><span class="w"> </span><span class="n">INT16_MAX</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">255</span><span class="p">;</span>
+<span class="w">    </span><span class="n">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">full</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="cm">/* переповнення: по колу до 0 */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"uint8_t 255 + 1 = %u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">full</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">letter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">65</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"uint8_t 65 через %%c: %c, через %%u: %u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">letter</span><span class="p">,</span><span class="w"> </span><span class="n">letter</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">alt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1234</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"uint16_t через PRIu16: %"</span><span class="w"> </span><span class="n">PRIu16</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">alt</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Бітові операції (a = 1100 1010, b = 1010 0110) ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xCA</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xA6</span><span class="p">;</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"a &amp; b  = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">a</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">));</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"a | b  = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">a</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">b</span><span class="p">));</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"a ^ b  = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">a</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">b</span><span class="p">));</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"~a     = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)</span><span class="o">~</span><span class="n">a</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"a &lt;&lt; 2 = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">a</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="w">    </span><span class="n">print_bin</span><span class="p">(</span><span class="s">"a &gt;&gt; 3 = "</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"~a без приведення до uint8_t: %d (бо a спершу стає int!)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="o">~</span><span class="n">a</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Прапорці статусу ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"старт"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">FLAG_GPS_OK</span><span class="p">;</span><span class="w"> </span><span class="cm">/* встановити біт */</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"GPS зловив"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">FLAG_ARMED</span><span class="p">;</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"мотори активовано"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">FLAG_BATT_LOW</span><span class="p">;</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"заряд низький"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">)</span><span class="o">~</span><span class="n">FLAG_GPS_OK</span><span class="p">;</span><span class="w"> </span><span class="cm">/* скинути біт */</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"GPS втрачено"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">FLAG_FAILSAFE</span><span class="p">;</span><span class="w"> </span><span class="cm">/* перемкнути біт */</span>
+<span class="w">    </span><span class="n">print_status</span><span class="p">(</span><span class="s">"увімкнено failsafe"</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">can_fly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_ARMED</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FLAG_GPS_OK</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Можна летіти по точках? %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">can_fly</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"так"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"ні"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Поле з кількох бітів: режим польоту у старших 4 бітах ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x53</span><span class="p">;</span><span class="w"> </span><span class="cm">/* 0101 0011: режим 5, прапорці 0011 */</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">(</span><span class="n">reg</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">low</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+<span class="w">    </span><span class="n">to_binary</span><span class="p">((</span><span class="kt">uint8_t</span><span class="p">)(</span><span class="n">reg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x0Fu</span><span class="p">),</span><span class="w"> </span><span class="n">low</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"регістр %s: режим = %u, прапорці = %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">bin</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">reg</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x0Fu</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Пакування в байти (little-endian) ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">packet</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="w">    </span><span class="n">write_u16_le</span><span class="p">(</span><span class="n">packet</span><span class="p">,</span><span class="w"> </span><span class="n">alt</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"1234 = 0x%04X -&gt; байти: 0x%02X 0x%02X</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">alt</span><span class="p">,</span><span class="w"> </span><span class="n">packet</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">packet</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"прочитали назад: %u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">read_u16_le</span><span class="p">(</span><span class="n">packet</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Контрольні суми ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">data</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x02</span><span class="p">,</span><span class="w"> </span><span class="mh">0x03</span><span class="p">,</span><span class="w"> </span><span class="mh">0xF0</span><span class="p">};</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"XOR {01 02 03 F0} = 0x%02X</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">xor_checksum</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">)));</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"123456789"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"CRC8(</span><span class="se">\"</span><span class="s">123456789</span><span class="se">\"</span><span class="s">) = 0x%02X (еталон 0xF4)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="n">crc8</span><span class="p">((</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">test</span><span class="p">,</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">test</span><span class="p">)));</span>
+<span class="w">    </span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x03</span><span class="p">;</span><span class="w"> </span><span class="cm">/* "пошкодили" один біт */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"один біт змінився: XOR = 0x%02X, CRC8 = 0x%02X</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">xor_checksum</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">)),</span>
+<span class="w">           </span><span class="n">crc8</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">)));</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">=== Бітові поля і вирівнювання ===</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">StatusBits</span><span class="w"> </span><span class="n">sb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="w">    </span><span class="n">sb</span><span class="p">.</span><span class="n">armed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">sb</span><span class="p">.</span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"StatusBits: armed=%u mode=%u, sizeof = %d байти</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">sb</span><span class="p">.</span><span class="n">armed</span><span class="p">,</span><span class="w"> </span><span class="n">sb</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span>
+<span class="w">           </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">sb</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"PaddedPacket: даних 4 байти, а sizeof = %d (компілятор додав вирівнювання)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">PaddedPacket</span><span class="p">));</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"offsetof(alt_dm) = %d, offsetof(battery) = %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">offsetof</span><span class="p">(</span><span class="n">PaddedPacket</span><span class="p">,</span><span class="w"> </span><span class="n">alt_dm</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">offsetof</span><span class="p">(</span><span class="n">PaddedPacket</span><span class="p">,</span><span class="w"> </span><span class="n">battery</span><span class="p">));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong> (останній блок про бітові поля і вирівнювання на іншому компіляторі чи процесорі може відрізнятися — у цьому й суть застереження)</p>
+<div class="hl"><pre><span></span><code class="language-text">=== Системи числення ===
+двійкова 1011 0010 = десяткова 178 = шістнадцяткова 0xB2
+0xFF = 255, 0x10 = 16, 0x80 = 128
+
+=== Типи фіксованого розміру ===
+uint8_t: 1 байт, 0..255
+uint16_t: 2 байти, 0..65535
+int16_t: 2 байти, -32768..32767
+uint8_t 255 + 1 = 0
+uint8_t 65 через %c: A, через %u: 65
+uint16_t через PRIu16: 1234
+
+=== Бітові операції (a = 1100 1010, b = 1010 0110) ===
+a &amp; b  = 1000 0010
+a | b  = 1110 1110
+a ^ b  = 0110 1100
+~a     = 0011 0101
+a &lt;&lt; 2 = 0010 1000
+a &gt;&gt; 3 = 0001 1001
+~a без приведення до uint8_t: -203 (бо a спершу стає int!)
+
+=== Прапорці статусу ===
+0000 0000  [ ]                         старт
+0000 0010  [ GPS_OK ]                  GPS зловив
+0000 0011  [ ARMED GPS_OK ]            мотори активовано
+0000 0111  [ ARMED GPS_OK BATT_LOW ]   заряд низький
+0000 0101  [ ARMED BATT_LOW ]          GPS втрачено
+0000 1101  [ ARMED BATT_LOW FAILSAFE ] увімкнено failsafe
+Можна летіти по точках? ні
+
+=== Поле з кількох бітів: режим польоту у старших 4 бітах ===
+регістр 0101 0011: режим = 5, прапорці = 0000 0011
+
+=== Пакування в байти (little-endian) ===
+1234 = 0x04D2 -&gt; байти: 0xD2 0x04
+прочитали назад: 1234
+
+=== Контрольні суми ===
+XOR {01 02 03 F0} = 0xF0
+CRC8("123456789") = 0xF4 (еталон 0xF4)
+один біт змінився: XOR = 0xF1, CRC8 = 0x4A
+
+=== Бітові поля і вирівнювання ===
+StatusBits: armed=1 mode=5, sizeof = 4 байти
+PaddedPacket: даних 4 байти, а sizeof = 6 (компілятор додав вирівнювання)
+offsetof(alt_dm) = 2, offsetof(battery) = 4
+</code></pre></div>
+
+<p>Зверни увагу на рядок про <code>~a</code>: −203 замість 53 — це розширення до <code>int</code> у дії. І на рядок контрольних сум: зміна одного біта в даних змінила і XOR, і CRC — приймач відкине такий пакет.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code> замість <code>&amp;</code> (або <code>\|\|</code> замість <code>\|</code>)</td>
+<td>Результат 0/1 замість маски, прапорці ламаються</td>
+<td>Для бітів — одинарні <code>&amp;</code>, <code>\|</code></td>
+</tr>
+<tr>
+<td><code>status &amp; FLAG == FLAG</code> без дужок</td>
+<td><code>==</code> виконується першим, хибний результат</td>
+<td><code>(status &amp; FLAG) != 0</code></td>
+</tr>
+<tr>
+<td>Вимикати біт через <code>status &amp; FLAG</code></td>
+<td>Обнуляються всі інші біти</td>
+<td><code>status &amp; ~FLAG</code></td>
+</tr>
+<tr>
+<td><code>~a</code> чи <code>a &lt;&lt; 1</code> без приведення для <code>uint8_t</code></td>
+<td>Старші біти <code>int</code>, неправильні порівняння і CRC</td>
+<td><code>(uint8_t)~a</code>, <code>(uint8_t)(crc &lt;&lt; 1)</code></td>
+</tr>
+<tr>
+<td><code>0b1010</code> у коді на C11</td>
+<td>Попередження з <code>-pedantic</code>, не компілюється іншими компіляторами</td>
+<td>Hex + двійковий вигляд у коментарі</td>
+</tr>
+<tr>
+<td><code>memcpy</code> структури в пакет</td>
+<td>Байти вирівнювання і чужий порядок байтів у пакеті</td>
+<td>Пакувати вручну по байтах</td>
+</tr>
+<tr>
+<td>Неправильний порядок байтів</td>
+<td>1234 читається як 53764</td>
+<td>Обидві сторони — little-endian, молодший першим</td>
+</tr>
+<tr>
+<td>Рахувати CRC без стартового байта на одній стороні і з ним на іншій</td>
+<td>Усі пакети «пошкоджені»</td>
+<td>Чітко зафіксувати в описі формату, які байти входять у CRC</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson10/exercises.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>set_flag</code>, <code>clear_flag</code>, <code>has_flag</code> — робота з прапорцями статусу</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>to_binary</code> — байт як рядок з 8 нулів/одиниць у <code>char out[9]</code></td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>write_u16_le</code>, <code>read_u16_le</code> — 16-бітне число в байти little-endian і назад</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>xor_checksum</code> — контрольна сума XOR</td>
+<td>★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>crc8</code> — CRC-8 з поліномом 0x07, перевірка за еталоном 0xF4</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Підсумкова:</strong> <code>pack_telemetry</code> / <code>unpack_telemetry</code> — пакет <code>A5 \| alt lo \| alt hi \| battery \| flags \| CRC8</code> з перевірками</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li><code>status = 0000 1011</code>. Що дасть <code>status &amp; ~0x02</code>?</li>
+</ol>
+<details><summary>Відповідь</summary><code>~0x02</code> = ...1111 1101; результат 0000 1001 — біт 1 вимкнено, решта без змін.</details>
+
+<ol start="2">
+<li>Як у little-endian передається <code>uint16_t</code> зі значенням 0x1234?</li>
+</ol>
+<details><summary>Відповідь</summary>Двома байтами: спершу 0x34 (молодший), потім 0x12 (старший).</details>
+
+<ol start="3">
+<li>Чому пакет не можна зібрати через <code>memcpy</code> структури <code>Telemetry</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>У структурі можуть бути байти вирівнювання, а порядок байтів у полях залежить від процесора. Пакет вийде іншого розміру і формату на різних системах. Пакуємо вручну по байтах.</details>
+
+<ol start="4">
+<li>Навіщо перевіряти CRC на рядку "123456789"?</li>
+</ol>
+<details><summary>Відповідь</summary>Це загальноприйнятий еталон: для кожного варіанту CRC відомий правильний результат (для CRC-8/0x07 — 0xF4). Збіг означає, що реалізація правильна.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Байт = 8 бітів; hex-цифра = 4 біти; <code>0xB2</code> = <code>1011 0010</code> = 178; двійкових літералів у C11 немає.</li>
+<li>Для заліза і протоколів — <code>uint8_t</code>, <code>uint16_t</code>, <code>int16_t</code> з <code>&lt;stdint.h&gt;</code>; пам'ятай про переповнення і розширення до <code>int</code> — приводь результат <code>(uint8_t)</code>.</li>
+<li>Прапорці: увімкнути <code>|=</code>, вимкнути <code>&amp;= ~</code>, перемкнути <code>^=</code>, перевірити <code>&amp;</code>; бітові поля — лише для внутрішнього стану.</li>
+<li>Little-endian вручну: <code>buf[0] = value &amp; 0xFF</code>, <code>buf[1] = value &gt;&gt; 8</code>; не <code>memcpy</code> структур.</li>
+<li>Контрольна сума (XOR, CRC8) дозволяє приймачу відкинути пошкоджений пакет; розпакування перевіряє все.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="09_vidstan_shvydkist.html">← Урок 9. Відстань між точками, швидкість, траєкторія</a><span></span></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-2", "id": "10", "title": "Урок 10. Робота з бітами та типи фіксованого розміру", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t2-bit-packer.js" defer></script>
+</body>
+</html>

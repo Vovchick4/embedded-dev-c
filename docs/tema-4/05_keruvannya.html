@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 5. Керування: режим, ARM, зліт, політ у точку, посадка · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_arkhitektura.html"><span class="nav-num">1</span><span class="nav-name">Архітектура безпілотної системи: автопілот, наземна станція, канал зв&#x27;язку</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_ardupilot_sitl_gcs.html"><span class="nav-num">2</span><span class="nav-name">ArduPilot, симулятор SITL, Mission Planner / QGroundControl</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_mavlink_c.html"><span class="nav-num">3</span><span class="nav-name">MAVLink на C: пакет, MAVLink C library, TCP-клієнт</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_telemetriya.html"><span class="nav-num">4</span><span class="nav-name">Телеметрія: позиція, висота, батарея, режими</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_keruvannya.html" aria-current="page"><span class="nav-num">5</span><span class="nav-name">Керування: режим, ARM, зліт, політ у точку, посадка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_marshruty_geozony_rtl.html"><span class="nav-num">6</span><span class="nav-name">Маршрути, геозони, повернення додому (RTL)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_parametry_lua.html"><span class="nav-num">7</span><span class="nav-name">Параметри автопілота та Lua-скрипти на борту</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_elektronika_drona_i_raspberry_pi.html"><span class="nav-num">8</span><span class="nav-name">Електроніка дрона і Raspberry Pi</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_testuvannya_bezpeka.html"><span class="nav-num">9</span><span class="nav-name">Тестування та безпека: автотести в SITL, failsafe</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_pidsumkovyi_proekt.html"><span class="nav-num">10</span><span class="nav-name">Підсумковий проєкт</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></p><h1><span class="lesson-num">Урок 5</span> Керування: режим, ARM, зліт, політ у точку, посадка</h1><p class="lesson-meta">Тема 4 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech/code/lesson05" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-4-miltech/05_keruvannya.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Перемикати режим: MAV_CMD_DO_SET_MODE (або повідомлення SET_MODE), GUIDED = 4.</li>
+<li>Вмикати мотори MAV_CMD_COMPONENT_ARM_DISARM і робити повтори, поки EKF «прогрівається».</li>
+<li>Злітати MAV_CMD_NAV_TAKEOFF і чекати висоту за телеметрією.</li>
+<li>Летіти в точку повідомленням SET_POSITION_TARGET_GLOBAL_INT: <code>type_mask</code> «лише позиція», frame <code>MAV_FRAME_GLOBAL_RELATIVE_ALT_INT</code>.</li>
+<li>Сідати: режим LAND (9) або MAV_CMD_NAV_LAND, і чекати DISARM.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Це ядро автономного польоту: зліт, політ до точки, посадка. З цих «цеглинок» складаються
+маршрути, автоматичні тести, обстеження поля. На практиці найбільше помилок не в самих командах,
+а в <strong>очікуванні</strong>: команду прийнято, а дрон ще не там. Хто вміє правильно чекати й перевіряти —
+пише програми, які не «ламаються» на справжньому дроні.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="команда-command-long-очікування-command-ack">Команда = COMMAND_LONG + очікування COMMAND_ACK</h3>
+<p>Майже все керування — це COMMAND_LONG з номером команди і сімома параметрами <code>float</code>.
+Автопілот відповідає COMMAND_ACK (урок 4). У <code>common/drone.c</code> це одна функція:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="nf">drone_command</span><span class="p">(</span><span class="n">Drone</span><span class="w"> </span><span class="o">*</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p1</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p2</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p3</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p4</span><span class="p">,</span>
+<span class="w">                  </span><span class="kt">float</span><span class="w"> </span><span class="n">p5</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p6</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">p7</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">timeout_ms</span><span class="p">);</span>
+<span class="cm">/* повертає MAV_RESULT (0 = ACCEPTED) або -1, якщо відповіді немає */</span>
+</code></pre></div>
+
+<p>Усередині — цикл: надіслати → читати повідомлення (<code>drone_poll</code>) до тайм-ауту, поки не прийде ACK
+саме на цю команду → якщо не прийшов, повторити (до 3 разів, поле <code>confirmation</code> 0, 1, 2).
+Повтор потрібен, бо в радіоканалі пакет може загубитися.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Номер</th>
+<th>Параметри</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAV_CMD_DO_SET_MODE</code></td>
+<td>176</td>
+<td>p1 = 1 (<code>MAV_MODE_FLAG_CUSTOM_MODE_ENABLED</code>), p2 = номер режиму</td>
+<td>змінити режим</td>
+</tr>
+<tr>
+<td><code>MAV_CMD_COMPONENT_ARM_DISARM</code></td>
+<td>400</td>
+<td>p1 = 1 ARM / 0 DISARM</td>
+<td>мотори</td>
+</tr>
+<tr>
+<td><code>MAV_CMD_NAV_TAKEOFF</code></td>
+<td>22</td>
+<td>p7 = висота над домом, м</td>
+<td>зліт (лише GUIDED)</td>
+</tr>
+<tr>
+<td><code>MAV_CMD_NAV_LAND</code></td>
+<td>21</td>
+<td>p5, p6 = lat/lon (0 — тут)</td>
+<td>посадка</td>
+</tr>
+<tr>
+<td><code>MAV_CMD_NAV_RETURN_TO_LAUNCH</code></td>
+<td>20</td>
+<td>—</td>
+<td>RTL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ACCEPTED означає «автопілот прийняв команду»</strong>, а не «дрон уже злетів». Результат завжди
+перевіряємо телеметрією.</p>
+<h3 id="порядок-дій">Порядок дій</h3><div class="widget" data-widget="t4-command-flow"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text"> HEARTBEAT ─► частота телеметрії ─► позиція від EKF ─► GUIDED ─► ARM (з повторами) ─► TAKEOFF
+                                                                                        │
+     ◄─ чекати DISARM ◄─ LAND ◄─ чекати «долетіли» ◄─ SET_POSITION_TARGET ◄─ чекати висоту ┘
+</code></pre></div>
+
+<h3 id="режим-guided">Режим GUIDED</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">int</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">drone_command</span><span class="p">(</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">MAV_CMD_DO_SET_MODE</span><span class="p">,</span><span class="w"> </span><span class="n">MAV_MODE_FLAG_CUSTOM_MODE_ENABLED</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">COPTER_GUIDED</span><span class="w"> </span><span class="cm">/* 4 */</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Альтернатива — окреме повідомлення SET_MODE (<code>mavlink_msg_set_mode_pack(..., target_system,
+MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, 4)</code>). Воно старіше і не має ACK; ArduPilot розуміє обидва способи.
+Після ACK <code>drone_set_mode()</code> ще й чекає, поки <code>custom_mode</code> у HEARTBEAT стане 4: так ми знаємо
+напевно, що режим змінився.</p>
+<h3 id="arm-з-повторами">ARM з повторами</h3>
+<p>Після старту SITL автопілот кілька десятків секунд відповідає на ARM відмовою (<code>FAILED</code> / <code>DENIED</code>):
+не пройдені <strong>pre-arm checks</strong> — EKF ще не зійшовся, немає 3D-фіксу GPS тощо. Причину автопілот
+пише в STATUSTEXT: <code>PreArm: EKF3 waiting for GPS config data</code>. Тому — чекаємо і повторюємо:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="n">armed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">attempt</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">armed</span><span class="p">;</span><span class="w"> </span><span class="n">attempt</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">drone_command</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">MAV_CMD_COMPONENT_ARM_DISARM</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1500</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MAV_RESULT_ACCEPTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">drone_spin</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">);</span><span class="w">            </span><span class="cm">/* дати HEARTBEAT показати ARMED */</span>
+<span class="w">        </span><span class="n">armed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">armed</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">armed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">drone_spin</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mi">3000</span><span class="p">);</span><span class="w">           </span><span class="cm">/* чекаємо, АЛЕ читаємо повідомлення! */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>drone_spin(&amp;d, 3000)</code> замість <code>sleep(3)</code>: за ці 3 секунди прийдуть десятки повідомлень, і їх треба
+прочитати, інакше стан застаріє, а буфер сокета переповниться. Не роби нескінченний цикл: якщо за
+~30 с не вийшло — щось не так (на справжньому дроні, наприклад, не відкалібровано компас).</p>
+<h3 id="зліт-і-очікування-висоти">Зліт і очікування висоти</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">drone_command</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">MAV_CMD_NAV_TAKEOFF</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0f</span><span class="w"> </span><span class="cm">/* p7: висота, м */</span><span class="p">,</span><span class="w"> </span><span class="mi">1500</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">40</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">rel_alt_m</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">10.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.95</span><span class="p">;</span><span class="w"> </span><span class="n">s</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">drone_spin</span><span class="p">(</span><span class="o">&amp;</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Порівнюємо з 95 % цілі: автопілот зупиняється «біля» 10 м (9.8, 9.9) — чекати рівно 10.0 можна вічно.
+І завжди є <strong>тайм-аут</strong>. TAKEOFF треба дати одразу після ARM: якщо мотори крутяться на землі довше
+<code>DISARM_DELAY</code> (10 с), ArduPilot їх вимкне сам.</p>
+<h3 id="політ-у-точку-set-position-target-global-int">Політ у точку: SET_POSITION_TARGET_GLOBAL_INT</h3>
+<p>У GUIDED ціль задається не командою, а окремим повідомленням (у нього немає ACK — результат бачимо
+з телеметрії):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint16_t</span><span class="w"> </span><span class="n">type_mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">POSITION_TARGET_TYPEMASK_VX_IGNORE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">POSITION_TARGET_TYPEMASK_VY_IGNORE</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                     </span><span class="n">POSITION_TARGET_TYPEMASK_VZ_IGNORE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">POSITION_TARGET_TYPEMASK_AX_IGNORE</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                     </span><span class="n">POSITION_TARGET_TYPEMASK_AY_IGNORE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">POSITION_TARGET_TYPEMASK_AZ_IGNORE</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                     </span><span class="n">POSITION_TARGET_TYPEMASK_YAW_IGNORE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">POSITION_TARGET_TYPEMASK_YAW_RATE_IGNORE</span><span class="p">;</span>
+<span class="n">mavlink_msg_set_position_target_global_int_pack</span><span class="p">(</span>
+<span class="w">    </span><span class="n">sysid</span><span class="p">,</span><span class="w"> </span><span class="n">compid</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="cm">/* time_boot_ms */</span><span class="p">,</span><span class="w"> </span><span class="n">target_sysid</span><span class="p">,</span><span class="w"> </span><span class="n">target_compid</span><span class="p">,</span>
+<span class="w">    </span><span class="n">MAV_FRAME_GLOBAL_RELATIVE_ALT_INT</span><span class="p">,</span><span class="w">     </span><span class="cm">/* lat/lon * 1e7, висота НАД ДОМОМ */</span>
+<span class="w">    </span><span class="n">type_mask</span><span class="p">,</span>
+<span class="w">    </span><span class="n">geo_deg_to_e7</span><span class="p">(</span><span class="n">target</span><span class="p">.</span><span class="n">lat_deg</span><span class="p">),</span><span class="w"> </span><span class="n">geo_deg_to_e7</span><span class="p">(</span><span class="n">target</span><span class="p">.</span><span class="n">lon_deg</span><span class="p">),</span><span class="w"> </span><span class="mf">15.0f</span><span class="p">,</span>
+<span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">             </span><span class="cm">/* швидкості, прискорення, yaw — ігноруються */</span>
+</code></pre></div>
+
+<p><strong><code>type_mask</code></strong> — біти «ігнорувати це поле» (1 = ігнорувати). Ми хочемо лише позицію, тому ставимо
+біти швидкостей (3–5), прискорень (6–8), yaw (10) і yaw_rate (11). Разом 0x0DF8 = 3576 (вправа 3).
+Біт 9 («сила замість прискорення») не ставимо.</p>
+<p><strong>Frame</strong> визначає, від чого рахується висота:</p>
+<table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Висота</th>
+<th>Коли</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAV_FRAME_GLOBAL_RELATIVE_ALT_INT</code> (6)</td>
+<td>над домом</td>
+<td><strong>наш вибір</strong>: «15 м над точкою зльоту»</td>
+</tr>
+<tr>
+<td><code>MAV_FRAME_GLOBAL_INT</code> (5)</td>
+<td>над рівнем моря (AMSL)</td>
+<td>якщо знаєш абсолютну висоту</td>
+</tr>
+<tr>
+<td><code>MAV_FRAME_GLOBAL_TERRAIN_ALT_INT</code> (11)</td>
+<td>над рельєфом</td>
+<td>потрібна карта рельєфу</td>
+</tr>
+</tbody>
+</table>
+<p>Якщо переплутати frame і передати 15 як AMSL, а дім на висоті 180 м над морем, дрон спробує знизитися
+на 165 м — у землю. ArduPilot має захисти, але покладатися на них не можна.</p>
+<h3 id="точка-n-метрів-на-північ-e-на-схід-і-долетіли">Точка «N метрів на північ, E на схід» і «долетіли?»</h3>
+<p>У <code>common/geo.c</code> — функції з теми 2 (урок 8–9):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">LatLon</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">geo_offset_m</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">home</span><span class="p">,</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span><span class="w"> </span><span class="mf">30.0</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 50 м пн, 30 м сх */</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">dist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">geo_distance_m</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">);</span><span class="w">        </span><span class="cm">/* haversine, м */</span>
+</code></pre></div>
+
+<p><code>drone_goto()</code> надсилає ціль і раз на секунду перевіряє відстань, поки вона не стане меншою за радіус
+(2 м). Якщо хтось у GCS перемкнув режим з GUIDED (наприклад, пілот увімкнув LOITER) — функція
+припиняє політ: людина завжди головніша за програму.</p>
+<h3 id="посадка">Посадка</h3>
+<p>Режим LAND (9) або <code>MAV_CMD_NAV_LAND</code> — дрон сідає, а ArduPilot <strong>сам вимикає мотори</strong> після торкання
+землі. Тому кінець польоту — це момент, коли ARMED зникло з HEARTBEAT.</p>
+<h3 id="спільні-цеглинки-commondronec">Спільні «цеглинки» <code>common/drone.c</code></h3>
+<p><code>lesson05_takeoff_land.c</code> розписує кожну команду явно. <code>lesson05_goto.c</code> і наступні уроки
+користуються готовими функціями:</p>
+<table>
+<thead>
+<tr>
+<th>Функція</th>
+<th>Що робить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drone_wait_heartbeat(&amp;d, 10000)</code></td>
+<td>чекати HEARTBEAT автопілота, запам'ятати його sysid/compid</td>
+</tr>
+<tr>
+<td><code>drone_request_default_streams(&amp;d)</code></td>
+<td>SET_MESSAGE_INTERVAL: позиція 4 Гц, батарея і GPS 1 Гц</td>
+</tr>
+<tr>
+<td><code>drone_wait_position(&amp;d, 90)</code></td>
+<td>чекати позицію від EKF</td>
+</tr>
+<tr>
+<td><code>drone_set_mode(&amp;d, COPTER_GUIDED, 3000)</code></td>
+<td>режим + перевірка в HEARTBEAT</td>
+</tr>
+<tr>
+<td><code>drone_arm(&amp;d, 10, 3000)</code></td>
+<td>ARM з повторами, запам'ятати дім</td>
+</tr>
+<tr>
+<td><code>drone_takeoff(&amp;d, 15.0f, 40)</code></td>
+<td>зліт і очікування 95 % висоти</td>
+</tr>
+<tr>
+<td><code>drone_goto(&amp;d, target, 15.0f, 2.0, 60)</code></td>
+<td>політ у точку (висота над домом)</td>
+</tr>
+<tr>
+<td><code>drone_wait_disarmed(&amp;d, 60)</code></td>
+<td>чекати посадки й DISARM</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>SITL і GCS запущені, дрон на землі в режимі STABILIZE. Дивись одночасно на карту в GCS.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-4-miltech/code
+./scripts/run.sh<span class="w"> </span>lesson05_takeoff_land
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (вивід з імітатора з <code>--speedup 5</code>, тому висота змінюється великими кроками;
+у SITL кроків більше, а на початку будуть рядки <code>ARM: відмова (FAILED), спроба 1/10</code> і
+<code>[автопілот] PreArm: ...</code>, поки EKF не готовий):</p>
+<div class="hl"><pre><span></span><code class="language-text">Підключаюся до tcp:127.0.0.1:5762 ...
+Автопілот знайдено (sysid 1).
+Чекаю позицію від EKF ...
+Режим GUIDED.
+  [автопілот] Arming motors
+ARM: успішно
+Злітаю на 10 м ...
+  висота 0.0 м
+  висота 10.0 м
+Висоту набрано, висимо 5 с.
+LAND: режим увімкнено.
+  висота 9.6 м
+  висота 7.0 м
+  висота 4.6 м
+  висота 2.2 м
+  [автопілот] Land complete
+  [автопілот] Disarming motors
+Сіли, мотори вимкнено. Готово.
+</code></pre></div>
+
+<p>Потім політ до точки і назад:</p>
+<div class="hl"><pre><span></span><code class="language-bash">./scripts/run.sh<span class="w"> </span>lesson05_goto
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text">Автопілот знайдено (sysid 1)
+Чекаю позицію від EKF ...
+Позиція готова.
+  [автопілот] Arming motors
+ARM: успішно (спроба 1)
+Злітаю на 15.0 м ...
+  висота 0.0 м
+  висота 12.4 м
+  висота 15.0 м
+Висоту 15.0 м досягнуто.
+Дім:   50.4501000, 30.5234000 (AMSL 180.0 м)
+Ціль:  50.4505497, 30.5238237 (відстань 58.3 м)
+У MAVLink: lat 504505497, lon 305238237 (градуси * 10^7), висота 15.0 м НАД ДОМОМ
+Летимо до цілі ...
+  до точки 58.3 м, висота 15.0 м
+  до точки 10.7 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+Прилетіли. Висимо 5 с.
+Летимо назад до дому ...
+  до точки 58.3 м, висота 15.0 м
+  до точки 9.7 м, висота 15.0 м
+  до точки 0.0 м, висота 15.0 м
+Сідаємо.
+  висота 14.1 м, режим LAND
+  висота 8.7 м, режим LAND
+  висота 6.3 м, режим LAND
+  висота 3.8 м, режим LAND
+  висота 1.2 м, режим LAND
+  [автопілот] Land complete
+  [автопілот] Disarming motors
+Мотори вимкнено (DISARM).
+Сіли за 0.0 м від дому. Готово.
+</code></pre></div>
+
+<p>У SITL «до точки» зменшуватиметься поступово (~10 м/с при <code>WPNAV_SPEED = 1000</code>), а точність посадки
+буде 0.2–1 м, не 0.0. Без SITL обидві програми завершуються з кодом 1:
+<code>Автопілот не знайдено. Чи запущено SITL?</code></p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ARM одразу після старту SITL, без повторів</td>
+<td><code>ARM: відмова</code>, програма завершилась</td>
+<td>Чекати позицію і повторювати ARM 10 разів з паузою 3 с</td>
+</tr>
+<tr>
+<td><code>sleep()</code> замість <code>drone_spin()</code> під час очікування</td>
+<td>Стан застарів, ACK «загубився», буфер переповнився</td>
+<td>Під час будь-якого очікування читати повідомлення</td>
+</tr>
+<tr>
+<td>TAKEOFF не в GUIDED</td>
+<td>ACK <code>FAILED</code>, дрон стоїть</td>
+<td>Спершу <code>drone_set_mode(GUIDED)</code></td>
+</tr>
+<tr>
+<td>Немає очікування після TAKEOFF</td>
+<td>Політ у точку на висоті 1 м, «по траві»</td>
+<td>Чекати 95 % висоти з тайм-аутом</td>
+</tr>
+<tr>
+<td><code>MAV_FRAME_GLOBAL_INT</code> з висотою «над домом»</td>
+<td>Дрон іде вниз до «15 м над морем»</td>
+<td><code>MAV_FRAME_GLOBAL_RELATIVE_ALT_INT</code> або AMSL = дім + висота</td>
+</tr>
+<tr>
+<td><code>type_mask = 0</code></td>
+<td>Автопілот бере і позицію, і нульові швидкості — поведінка непередбачувана</td>
+<td>Маска «лише позиція» 0x0DF8</td>
+</tr>
+<tr>
+<td>lat/lon як <code>double</code> у полі <code>int32_t</code></td>
+<td>Ціль біля (0°, 0°)</td>
+<td><code>geo_deg_to_e7()</code> — × 10⁷ з округленням</td>
+</tr>
+<tr>
+<td>Довго чекав після ARM</td>
+<td>Мотори вимкнулися самі (~10 с без зльоту)</td>
+<td>Між ARM і TAKEOFF — без пауз</td>
+</tr>
+<tr>
+<td>Програма впала посеред польоту</td>
+<td>Дрон висить у GUIDED</td>
+<td>Пілот/GCS перемикає LOITER або RTL. Потім додай обробку помилок</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/exercises/lesson05_exercises.c</code>. SITL-вправи — зміни копію <code>src/lesson05_goto.c</code>.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>to_amsl</code> / <code>to_relative</code> — перетворення висот</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>altitude_reached</code> — 95 % цілі, некоректна ціль</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>position_only_mask</code> — зібрати <code>type_mask</code> з бітів</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>offset_m</code> — зсув точки на N м пн / E м сх</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>distance_m</code> — формула гаверсинусів</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>mission_time_s</code> — оцінка часу «зліт → політ → посадка», округлення вгору</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SITL: зміни <code>lesson05_goto</code>, щоб дрон летів 100 м на захід на висоті 25 м і сідав там (не вдома)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SITL: передай у SET_POSITION_TARGET frame <code>MAV_FRAME_GLOBAL_INT</code> з висотою 15. Що зробив дрон? Що написав автопілот у Messages? Поверни правильно</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>TAKEOFF повернув ACCEPTED. Дрон уже на 10 м?</li>
+</ol>
+<details><summary>Відповідь</summary>Ні. ACCEPTED — команду прийнято. Висоту чекаємо за GLOBAL_POSITION_INT з тайм-аутом.</details>
+
+<ol start="2">
+<li>Чому під час очікування не можна просто <code>sleep(3)</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>За цей час не читаються повідомлення: стан (`armed`, висота) застаріває, можна пропустити COMMAND_ACK, а буфер сокета переповнюється. `drone_spin()` і чекає, і читає.</details>
+
+<ol start="3">
+<li>Що означає <code>type_mask = 0x0DF8</code>?</li>
+</ol>
+<details><summary>Відповідь</summary>Біти 3–8, 10, 11 = 1: ігнорувати швидкості, прискорення, yaw і yaw_rate. Біти 0–2 = 0: використати позицію. Тобто «лети в цю точку».</details>
+
+<ol start="4">
+<li>Як програма дізнається, що дрон сів?</li>
+</ol>
+<details><summary>Відповідь</summary>ArduPilot сам вимикає мотори після посадки: біт ARMED у `base_mode` HEARTBEAT стає 0.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Команди — COMMAND_LONG + очікування COMMAND_ACK з повторами; ACCEPTED = «прийнято», не «виконано».</li>
+<li>GUIDED (DO_SET_MODE, p2 = 4) → ARM (400, p1 = 1, з повторами) → TAKEOFF (22, p7 = висота) → чекати 95 %.</li>
+<li>Політ у точку — SET_POSITION_TARGET_GLOBAL_INT: <code>type_mask</code> 0x0DF8, frame <code>GLOBAL_RELATIVE_ALT_INT</code>, lat/lon × 1e7.</li>
+<li>Посадка — LAND (9); кінець польоту — зник біт ARMED.</li>
+<li>Під час очікування — <code>drone_spin()</code>, не <code>sleep()</code>; кожне очікування — з тайм-аутом.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="04_telemetriya.html">← Урок 4. Телеметрія: позиція, висота, батарея, режими</a><a class="next" href="06_marshruty_geozony_rtl.html">Урок 6. Маршрути, геозони, повернення додому (RTL) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-4", "id": "05", "title": "Урок 5. Керування: режим, ARM, зліт, політ у точку, посадка", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t4-command-flow.js" defer></script>
+</body>
+</html>

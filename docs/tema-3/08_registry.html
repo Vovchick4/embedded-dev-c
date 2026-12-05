@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 8. Регістри мікроконтролера, бітові операції · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html" aria-current="page"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 8</span> Регістри мікроконтролера, бітові операції</h1><p class="lesson-meta">Тема 3 · аудиторія 3 год · самостійно 5 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson08" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/08_registry.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке регістр периферії і як CMSIS дає до нього доступ (<code>RCC-&gt;AHB1ENR</code>, <code>GPIOA-&gt;MODER</code>).</li>
+<li>Як без HAL увімкнути тактування порту, налаштувати пін і керувати ним: <code>MODER</code>, <code>ODR</code>, <code>BSRR</code>, <code>IDR</code>.</li>
+<li>Як та сама робота виглядає в HAL і що HAL робить «під капотом».</li>
+<li>Як виміряти швидкість коду лічильником тактів DWT і порівняти HAL з прямим доступом.</li>
+<li>Бітові маски на практиці: встановити, скинути, записати поле.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>HAL зручний, але колись тобі знадобиться: прочитати чужий драйвер, налагодити «пін не працює» в
+режимі перегляду регістрів, написати критичну за часом ділянку (обробник з частотою 8 кГц у
+польотному контролері) або перенести код на чип, для якого немає HAL. Reference Manual STM32 описує
+саме регістри — без цього уроку його не прочитати. А бітові маски — щоденна робота з протоколами
+(тема 2, урок 10).</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="регістр-це-адреса-в-памяті">Регістр — це адреса в пам'яті</h3>
+<p>Уся периферія STM32 керується <strong>регістрами</strong> — 32-бітними комірками за фіксованими адресами.
+Запис у таку «змінну» не зберігає число, а <strong>змінює стан заліза</strong>: вмикає пін, запускає таймер.</p>
+<table>
+<thead>
+<tr>
+<th>Блок</th>
+<th>Базова адреса</th>
+<th>Регістр</th>
+<th>Зміщення</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RCC (тактування)</td>
+<td>0x4002 3800</td>
+<td>AHB1ENR</td>
+<td>0x30</td>
+</tr>
+<tr>
+<td>GPIOA</td>
+<td>0x4002 0000</td>
+<td>MODER / OTYPER / OSPEEDR / PUPDR</td>
+<td>0x00 / 0x04 / 0x08 / 0x0C</td>
+</tr>
+<tr>
+<td>GPIOC</td>
+<td>0x4002 0800</td>
+<td>IDR / ODR / BSRR</td>
+<td>0x10 / 0x14 / 0x18</td>
+</tr>
+</tbody>
+</table>
+<p>Адреси вручну не пишемо. <strong>CMSIS</strong> — набір заголовків від ARM і ST (<code>stm32f446xx.h</code>, його підключає
+<code>stm32f4xx_hal.h</code>), де вже описано все: структура <code>GPIO_TypeDef</code> з полями-регістрами, вказівник
+<code>GPIOA</code> на неї, імена бітів <code>RCC_AHB1ENR_GPIOAEN</code>...</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">MODER</span><span class="p">;</span><span class="w">    </span><span class="cm">/* 0x00 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">OTYPER</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 0x04 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">OSPEEDR</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 0x08 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">PUPDR</span><span class="p">;</span><span class="w">    </span><span class="cm">/* 0x0C */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">IDR</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 0x10 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ODR</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 0x14 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">BSRR</span><span class="p">;</span><span class="w">     </span><span class="cm">/* 0x18 */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">LCKR</span><span class="p">;</span><span class="w">     </span><span class="cm">/* 0x1C */</span>
+<span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">AFR</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w">   </span><span class="cm">/* 0x20, 0x24 */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">GPIO_TypeDef</span><span class="p">;</span><span class="w">                 </span><span class="cm">/* так (спрощено) у stm32f446xx.h */</span>
+
+<span class="cp">#define GPIOA ((GPIO_TypeDef *)0x40020000UL)</span>
+<span class="cm">/* GPIOA-&gt;ODR — те саме, що *(volatile uint32_t *)(0x40020000 + 0x14) */</span>
+</code></pre></div>
+
+<p>Це структура і вказівник з <a href="../tema-1/09_struktury_i_moduli.html">теми 1</a>, тільки «накладені» на
+адреси заліза. <code>volatile</code> обов'язковий: значення регістра змінює залізо, і компілятор не має права
+«оптимізувати» читання й запис. Тепер зрозуміло, чому в HAL пишуть <code>HAL_GPIO_Init(GPIOA, ...)</code>:
+функція отримує вказівник на регістри порту.</p>
+<h3 id="крок-1-тактування-rcc-ahb1enr">Крок 1. Тактування: RCC-&gt;AHB1ENR</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">AHB1ENR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">RCC_AHB1ENR_GPIOAEN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">RCC_AHB1ENR_GPIOCEN</span><span class="p">;</span><span class="w">   </span><span class="cm">/* біти 0 і 2: порти A і C */</span>
+<span class="k">volatile</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">read_back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RCC</span><span class="o">-&gt;</span><span class="n">AHB1ENR</span><span class="p">;</span><span class="w">                  </span><span class="cm">/* коротка пауза: такт має «дійти» */</span>
+<span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">read_back</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Без цього запис у <code>GPIOA-&gt;MODER</code> просто ігнорується. Макрос HAL <code>__HAL_RCC_GPIOA_CLK_ENABLE()</code> робить
+рівно це (і теж читає регістр назад).</p>
+<h3 id="крок-2-режим-піна-moder-2-біти-на-пін">Крок 2. Режим піна: MODER (2 біти на пін)</h3><div class="widget" data-widget="t3-gpio-registers"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<div class="hl"><pre><span></span><code class="language-text"> GPIOx-&gt;MODER:  біти 31..30  29..28  ...  11..10  ...  1..0
+                 пін 15   пін 14        пін 5        пін 0
+ 00 — вхід   01 — вихід   10 — альтернативна функція (UART, SPI, ШІМ)   11 — аналоговий (АЦП)
+</code></pre></div>
+
+<p>Поле піна 5 — біти 11:10, тобто зсув <code>5 * 2 = 10</code>. Щоб записати <code>01</code>, <strong>спершу скидаємо поле</strong>,
+потім встановлюємо потрібне:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">MODER</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="p">(</span><span class="mi">3UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span><span class="w">   </span><span class="cm">/* поле PA5 = 00, решта бітів не змінилась */</span>
+<span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">MODER</span><span class="w"> </span><span class="o">|=</span><span class="w">  </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span><span class="w">   </span><span class="cm">/* поле PA5 = 01 — вихід */</span>
+</code></pre></div>
+
+<p>Якщо лише зробити <code>|=</code>, а в полі вже було <code>10</code>, отримаємо <code>11</code> — аналоговий режим замість виходу.
+Інші регістри налаштування (теж по 1–2 біти на пін): <code>OTYPER</code> (0 — push-pull, 1 — відкритий стік),
+<code>OSPEEDR</code> (швидкість фронтів), <code>PUPDR</code> (00 — без підтяжки, 01 — pull-up, 10 — pull-down), <code>AFR[0]</code>/<code>AFR[1]</code>
+(номер альтернативної функції, по 4 біти на пін — вправа 6).</p>
+<h3 id="крок-3-вихід-odr-і-bsrr">Крок 3. Вихід: ODR і BSRR</h3>
+<p><code>ODR</code> (Output Data Register) — поточні рівні виходів, біт на пін.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">ODR</span><span class="w"> </span><span class="o">|=</span><span class="w">  </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">   </span><span class="cm">/* PA5 = HIGH */</span>
+<span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">ODR</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">   </span><span class="cm">/* PA5 = LOW */</span>
+<span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">ODR</span><span class="w"> </span><span class="o">^=</span><span class="w">  </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">   </span><span class="cm">/* інвертувати */</span>
+</code></pre></div>
+
+<p>Проблема: <code>|=</code> — це три кроки (прочитати → змінити → записати). Якщо між читанням і записом
+спрацює переривання і змінить інший пін того ж порту, його зміну буде затерто.</p>
+<p><code>BSRR</code> (Bit Set/Reset Register) вирішує це: в нього тільки <strong>пишуть</strong>, і кожна одиниця — окрема команда.</p>
+<div class="hl"><pre><span></span><code class="language-text"> BSRR: біти 31..16 = RESET піна 15..0      біти 15..0 = SET піна 15..0
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">BSRR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">          </span><span class="cm">/* PA5 = HIGH   (атомарно, один запис) */</span>
+<span class="n">GPIOA</span><span class="o">-&gt;</span><span class="n">BSRR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">16</span><span class="p">));</span><span class="w">   </span><span class="cm">/* PA5 = LOW */</span>
+</code></pre></div>
+
+<p>Нулі в BSRR нічого не змінюють, тому <code>=</code>, а не <code>|=</code>. Якщо одночасно задано set і reset одного піна —
+перемагає set.</p>
+<h3 id="крок-4-вхід-idr">Крок 4. Вхід: IDR</h3>
+<p><code>IDR</code> (Input Data Register) — поточні рівні всіх пінів порту.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">bool</span><span class="w"> </span><span class="n">pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">GPIOC</span><span class="o">-&gt;</span><span class="n">IDR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">(</span><span class="mi">1UL</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">13</span><span class="p">))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* B1 на PC13: натиснута = 0 */</span>
+</code></pre></div>
+
+<h3 id="hal-і-регістри-поруч">HAL і регістри поруч</h3>
+<table>
+<thead>
+<tr>
+<th>Дія</th>
+<th>HAL</th>
+<th>Регістри</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Тактування порту A</td>
+<td><code>__HAL_RCC_GPIOA_CLK_ENABLE()</code></td>
+<td><code>RCC-&gt;AHB1ENR \|= RCC_AHB1ENR_GPIOAEN</code></td>
+</tr>
+<tr>
+<td>PA5 — вихід</td>
+<td><code>HAL_GPIO_Init(GPIOA, &amp;gpio)</code> з <code>GPIO_MODE_OUTPUT_PP</code></td>
+<td><code>MODER</code> поле 5 = 01, <code>OTYPER</code> біт 5 = 0</td>
+</tr>
+<tr>
+<td>PA5 = HIGH</td>
+<td><code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET)</code></td>
+<td><code>GPIOA-&gt;BSRR = 1UL &lt;&lt; 5</code></td>
+</tr>
+<tr>
+<td>PA5 = LOW</td>
+<td><code>HAL_GPIO_WritePin(..., GPIO_PIN_RESET)</code></td>
+<td><code>GPIOA-&gt;BSRR = 1UL &lt;&lt; 21</code></td>
+</tr>
+<tr>
+<td>Перемкнути</td>
+<td><code>HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5)</code></td>
+<td><code>GPIOA-&gt;ODR ^= 1UL &lt;&lt; 5</code> (не атомарно!)</td>
+</tr>
+<tr>
+<td>Прочитати PC13</td>
+<td><code>HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13)</code></td>
+<td><code>(GPIOC-&gt;IDR &gt;&gt; 13) &amp; 1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Відкрий у пакеті HAL файл <code>stm32f4xx_hal_gpio.c</code> (у PlatformIO: <code>~/.platformio/packages/framework-stm32cubef4/Drivers/STM32F4xx_HAL_Driver/Src/</code>)
+і знайди <code>HAL_GPIO_WritePin</code> — це кілька рядків з записом у <code>BSRR</code>. HAL — не магія, а той самий
+доступ до регістрів плюс перевірки аргументів і зручні імена. Ціна — виклик функції і кілька зайвих
+інструкцій. Між HAL і регістрами є ще проміжний рівень від ST — <strong>LL</strong> (Low Layer, <code>stm32f4xx_ll_gpio.h</code>):
+inline-функції на кшталт <code>LL_GPIO_SetOutputPin(GPIOA, LL_GPIO_PIN_5)</code>, які компілюються рівно в запис
+регістра. Змішувати HAL, LL і прямий доступ в одному проєкті — нормально.</p>
+<h3 id="лічильник-тактів-dwt">Лічильник тактів DWT</h3>
+<p>У Cortex-M4 є блок налагодження DWT з 32-бітним лічильником тактів ядра <code>DWT-&gt;CYCCNT</code>:</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">CoreDebug</span><span class="o">-&gt;</span><span class="n">DEMCR</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">CoreDebug_DEMCR_TRCENA_Msk</span><span class="p">;</span><span class="w">   </span><span class="cm">/* увімкнути блок трасування */</span>
+<span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CTRL</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">DWT_CTRL_CYCCNTENA_Msk</span><span class="p">;</span><span class="w">              </span><span class="cm">/* запустити лічильник */</span>
+
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="p">;</span>
+<span class="cm">/* ... код, який міряємо ... */</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DWT</span><span class="o">-&gt;</span><span class="n">CYCCNT</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">;</span><span class="w">            </span><span class="cm">/* на 84 МГц: 84 такти = 1 мкс */</span>
+</code></pre></div>
+
+<h3 id="шпаргалка-бітових-операцій">Шпаргалка бітових операцій</h3>
+<table>
+<thead>
+<tr>
+<th>Що зробити</th>
+<th>Код</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>встановити біт n</td>
+<td><code>reg \|= (1UL &lt;&lt; n);</code></td>
+</tr>
+<tr>
+<td>скинути біт n</td>
+<td><code>reg &amp;= ~(1UL &lt;&lt; n);</code></td>
+</tr>
+<tr>
+<td>інвертувати біт n</td>
+<td><code>reg ^= (1UL &lt;&lt; n);</code></td>
+</tr>
+<tr>
+<td>перевірити біт n</td>
+<td><code>if (reg &amp; (1UL &lt;&lt; n))</code></td>
+</tr>
+<tr>
+<td>записати поле шириною 2 біти</td>
+<td><code>reg = (reg &amp; ~(3UL &lt;&lt; s)) \| (value &lt;&lt; s);</code></td>
+</tr>
+<tr>
+<td>прочитати поле</td>
+<td><code>(reg &gt;&gt; s) &amp; 3UL</code></td>
+</tr>
+</tbody>
+</table>
+<p>Пиши <code>1UL</code>, а не <code>1</code>: <code>1 &lt;&lt; 31</code> для <code>int</code> — невизначена поведінка.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Нічого підключати не треба.</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson08
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> LD2 повільно блимає (1 Гц), поки B1 затиснута — швидко (5 Гц). У моніторі:</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 8: регістри
+RCC-&gt;AHB1ENR &amp; 0xFF = 0x05
+GPIOA-&gt;MODER = 0xA80004A0
+GPIOC-&gt;MODER = 0x00000000
+1000 перемикань: HAL_GPIO_TogglePin = 13012 тактів, GPIOA-&gt;ODR ^= = 5006 тактів
+Натиснуто, GPIOC-&gt;IDR = 0x0000
+Відпущено, GPIOC-&gt;IDR = 0x2000
+</code></pre></div>
+
+<p>Розберемо: у молодшому байті <code>AHB1ENR</code> увімкнені біти 0 (GPIOA) і 2 (GPIOC) — саме ті, що ввімкнули ми
+(старші біти регістра керують DMA та іншими блоками, тому друкуємо лише байт портів). <code>GPIOA-&gt;MODER = 0xA80004A0</code>: <code>A8</code> у старших бітах — PA13/PA14/PA15 (SWD, альтернативні),
+<code>0x400</code> — PA5 вихід (поле 01), <code>0xA0</code> — PA2/PA3 альтернативні (USART2 з <code>board_init</code>). Числа тактів
+у тебе можуть відрізнятися (залежать від компілятора й оптимізації), але HAL помітно повільніший.
+Біти <code>IDR</code> інших пінів можуть бути ненульовими — нас цікавить лише біт 13. (Плату під час підготовки
+курсу не запускали — числа показують порядок величин.)</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Не ввімкнули такт порту в <code>RCC-&gt;AHB1ENR</code></td>
+<td>Записи в регістри порту ігноруються</td>
+<td>Спочатку тактування</td>
+</tr>
+<tr>
+<td><code>MODER \|= 1 &lt;&lt; 10</code> без скидання поля</td>
+<td>Може вийти <code>11</code> (аналог) замість <code>01</code></td>
+<td>Спершу <code>&amp;= ~(3UL &lt;&lt; 10)</code></td>
+</tr>
+<tr>
+<td><code>BSRR \|= ...</code></td>
+<td>Зайве читання; BSRR читається як 0, але сенсу немає</td>
+<td>Для BSRR — тільки <code>=</code></td>
+</tr>
+<tr>
+<td><code>1 &lt;&lt; 31</code></td>
+<td>Невизначена поведінка для <code>int</code></td>
+<td><code>1UL &lt;&lt; 31</code></td>
+</tr>
+<tr>
+<td>Змінили PA13/PA14</td>
+<td>Плата перестала прошиватися через ST-LINK</td>
+<td>Не чіпай SWD-піни; проший із затиснутим RESET</td>
+</tr>
+<tr>
+<td>Свій покажчик без <code>volatile</code> на регістр</td>
+<td>Компілятор викидає «зайві» читання/записи</td>
+<td>CMSIS-імена (<code>GPIOA-&gt;ODR</code>) вже <code>volatile</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson08/exercises.c</code>. Додатково на платі: налаштуй зовнішній LED на PA8 (урок 4)
+регістрами, без HAL, і зроби «біжучий вогник» LD2 ↔ PA8 одним записом у <code>BSRR</code> на кожен крок.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Записати режим піна в значення MODER</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Прочитати режим піна з MODER</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Значення BSRR для set і reset</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Змоделювати дію запису в BSRR на ODR</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Прочитати пін з IDR, кнопка B1</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Записати альтернативну функцію в AFR[0]/AFR[1]</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Яке значення записати в <code>GPIOA-&gt;BSRR</code>, щоб вимкнути PA5 і водночас увімкнути PA6?</li>
+</ol>
+<details><summary>Відповідь</summary>`(1UL << (5 + 16)) | (1UL << 6)` = 0x00200040. Один атомарний запис.</details>
+
+<ol start="2">
+<li>Чому <code>GPIOA-&gt;ODR ^= (1UL &lt;&lt; 5)</code> може бути небезпечним, якщо переривання теж змінює порт A?</li>
+</ol>
+<details><summary>Відповідь</summary>Це читання-зміна-запис. Якщо переривання змінить інший пін між читанням і записом, ця зміна буде затерта старим значенням.</details>
+
+<ol start="3">
+<li>Що робить <code>__HAL_RCC_GPIOC_CLK_ENABLE()</code> на рівні регістрів?</li>
+</ol>
+<details><summary>Відповідь</summary>Встановлює біт `RCC_AHB1ENR_GPIOCEN` (біт 2) у `RCC->AHB1ENR` і читає регістр назад, щоб такт встиг дійти до порту.</details>
+
+<ol start="4">
+<li>Як прочитати режим піна 14 з MODER?</li>
+</ol>
+<details><summary>Відповідь</summary>`(GPIOA->MODER >> (14 * 2)) & 3UL`.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Регістр — <code>volatile</code> комірка за фіксованою адресою; CMSIS дає імена: <code>GPIOA-&gt;MODER</code>, <code>RCC-&gt;AHB1ENR</code>.</li>
+<li>Порядок: тактування (<code>AHB1ENR</code>) → режим (<code>MODER</code>) → робота (<code>BSRR</code>/<code>ODR</code>/<code>IDR</code>).</li>
+<li>Поле в регістрі: спершу скинути маскою, потім записати; <code>BSRR</code> — атомарний set/reset.</li>
+<li>HAL робить те саме, але з перевірками і повільніше; LL — проміжний рівень; змішувати можна.</li>
+<li><code>DWT-&gt;CYCCNT</code> — лічильник тактів ядра для вимірювання швидкості коду.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="07_pereryvannya.html">← Урок 7. Переривання та неблокуючий код (замість HAL_Delay)</a><a class="next" href="09_protokoly_uart_i2c_spi.html">Урок 9. Протоколи UART, I2C, SPI: підключення датчиків →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "08", "title": "Урок 8. Регістри мікроконтролера, бітові операції", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-gpio-registers.js" defer></script>
+</body>
+</html>

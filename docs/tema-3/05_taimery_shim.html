@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 5. Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html" aria-current="page"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 5</span> Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</h1><p class="lesson-meta">Тема 3 · аудиторія 4 год · самостійно 6 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson05" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/05_taimery_shim.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке апаратний таймер STM32 і як він генерує ШІМ без участі процесора.</li>
+<li>Регістри PSC, ARR, CCR і як порахувати їх для потрібної частоти й ширини імпульсу.</li>
+<li>HAL: <code>TIM_HandleTypeDef</code>, <code>HAL_TIM_PWM_Init</code>, <code>HAL_TIM_PWM_ConfigChannel</code>, <code>HAL_TIM_PWM_Start</code>,
+  <code>__HAL_TIM_SET_COMPARE</code>.</li>
+<li>Як вибрати таймер і пін: альтернативні функції <code>GPIO_AF1_TIM2</code>, <code>GPIO_AF2_TIM3</code>.</li>
+<li>Як керувати яскравістю LD2, сервоприводом SG90 (1000–2000 мкс при 50 Гц) і ESC — і <strong>як не травмуватися</strong>.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Кожен мотор дрона керується ШІМ-сигналом (або цифровим протоколом DShot, який теж генерують
+таймери). Польотний контролер сотні разів за секунду оновлює ширину імпульсу для кожного з
+чотирьох ESC. Сервоприводи літаків керують елеронами й кермом тим самим сигналом 1000–2000 мкс.
+Зрозумівши таймер, ти зрозумієш, що саме «виходить» з польотного контролера на мотори.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="таймер-апаратний-лічильник">Таймер — апаратний лічильник</h3>
+<p>Таймер — блок периферії, що рахує такти незалежно від процесора: 0, 1, 2, ... до значення <strong>ARR</strong>
+(auto-reload, у HAL — <code>Init.Period</code>), потім знову з 0. Перед лічильником стоїть дільник <strong>PSC</strong>
+(prescaler, <code>Init.Prescaler</code>). Для кожного каналу є поріг <strong>CCR</strong> (<code>Pulse</code>).</p>
+<div class="hl"><pre><span></span><code class="language-text"> 84 МГц ──► [ PSC: ділить на PSC+1 ] ──► лічильник 0,1,2 ... ARR,0,1,2 ...
+                                               │
+                               порівняння з CCR каналу (режим PWM1)
+                                               │
+                              пін: HIGH, поки лічильник &lt; CCR, далі LOW
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text"> f_лічильника = f_таймера / (PSC + 1)
+ f_ШІМ        = f_лічильника / (ARR + 1)
+ ширина       = CCR / f_лічильника;    заповнення = CCR / (ARR + 1)
+</code></pre></div>
+
+<p><strong>Звідки 84 МГц.</strong> TIM2 і TIM3 сидять на шині APB1 (42 МГц), але за правилом STM32F4, якщо подільник
+APB не дорівнює 1, таймери отримують <strong>подвоєну</strong> частоту шини: 2 × 42 = 84 МГц. Звідси зручний
+вибір <strong>PSC = 83</strong>: 84 МГц / 84 = 1 МГц, тобто <strong>1 тік лічильника = 1 мкс</strong>, і CCR можна писати
+прямо в мікросекундах.</p>
+<h3 id="шім-заповнення">ШІМ: заповнення</h3><div class="widget" data-widget="t3-pwm-scope"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>ШІМ (широтно-імпульсна модуляція, PWM) — пін дуже швидко перемикається між 0 і 3.3 В. Середня
+напруга пропорційна частці часу у HIGH:</p>
+<div class="hl"><pre><span></span><code class="language-text"> 25 %  ┌─┐   ┌─┐   ┌─┐          75 %  ┌───┐ ┌───┐ ┌───┐
+       │ │   │ │   │ │                │   │ │   │ │   │
+     ──┘ └───┘ └───┘ └──            ──┘   └─┘   └─┘   └─
+</code></pre></div>
+
+<p>Світлодіод на 1 кГц не блимає для ока, а здається тьмянішим. У прикладі LD2 «дихає»:
+TIM2, PSC = 83, ARR = 999 → 1 МГц / 1000 = <strong>1 кГц</strong>, CCR від 0 до 1000 = яскравість 0..100 %.</p>
+<h3 id="який-таймер-і-пін">Який таймер і пін</h3>
+<p>Не кожен пін уміє ШІМ, а лише ті, де до нього можна підключити канал таймера (<strong>альтернативна
+функція</strong>, AF). Таблиця «Alternate function mapping» — у даташиті STM32F446; у HAL номер AF має ім'я:</p>
+<table>
+<thead>
+<tr>
+<th>Пін (Arduino)</th>
+<th>Канал</th>
+<th>AF у HAL</th>
+<th>Для чого в курсі</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PA5 (D13, LD2)</td>
+<td>TIM2_CH1</td>
+<td><code>GPIO_AF1_TIM2</code></td>
+<td>яскравість вбудованого світлодіода</td>
+</tr>
+<tr>
+<td>PC7 (D9)</td>
+<td>TIM3_CH2</td>
+<td><code>GPIO_AF2_TIM3</code></td>
+<td>сервопривід</td>
+</tr>
+<tr>
+<td>PB10 (D6)</td>
+<td>TIM2_CH3</td>
+<td><code>GPIO_AF1_TIM2</code></td>
+<td>ESC (приклад <code>examples/esc_test.c</code>)</td>
+</tr>
+<tr>
+<td>PB4 (D5), PB3 (D3)</td>
+<td>TIM3_CH1, TIM2_CH2</td>
+<td>AF2, AF1</td>
+<td>вільні для своїх експериментів</td>
+</tr>
+</tbody>
+</table>
+<p>TIM2 — 32-бітний, TIM3 — 16-бітний (ARR до 65535). Усі канали одного таймера мають <strong>однакову
+частоту</strong> (спільні PSC і ARR), різний лише CCR. Тому LED (1 кГц) і сервопривід (50 Гц) — на різних
+таймерах.</p>
+<h3 id="шім-у-hal-крок-за-кроком">ШІМ у HAL: крок за кроком</h3>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">TIM_HandleTypeDef</span><span class="w"> </span><span class="n">htim3</span><span class="p">;</span>
+<span class="n">TIM_OC_InitTypeDef</span><span class="w"> </span><span class="n">oc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+
+<span class="n">__HAL_RCC_GPIOC_CLK_ENABLE</span><span class="p">();</span>
+<span class="n">__HAL_RCC_TIM3_CLK_ENABLE</span><span class="p">();</span><span class="w">                     </span><span class="cm">/* 1. тактування порту і таймера */</span>
+
+<span class="n">gpio</span><span class="p">.</span><span class="n">Pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_PIN_7</span><span class="p">;</span><span class="w">                           </span><span class="cm">/* 2. PC7 -&gt; TIM3_CH2 */</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_MODE_AF_PP</span><span class="p">;</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Alternate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_AF2_TIM3</span><span class="p">;</span>
+<span class="n">HAL_GPIO_Init</span><span class="p">(</span><span class="n">GPIOC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">gpio</span><span class="p">);</span>
+
+<span class="n">htim3</span><span class="p">.</span><span class="n">Instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM3</span><span class="p">;</span><span class="w">                           </span><span class="cm">/* 3. база таймера */</span>
+<span class="n">htim3</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Prescaler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">84</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                   </span><span class="cm">/*    1 тік = 1 мкс */</span>
+<span class="n">htim3</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">Period</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20000</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                   </span><span class="cm">/*    20 мс = 50 Гц */</span>
+<span class="n">htim3</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">CounterMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_COUNTERMODE_UP</span><span class="p">;</span>
+<span class="n">htim3</span><span class="p">.</span><span class="n">Init</span><span class="p">.</span><span class="n">AutoReloadPreload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_AUTORELOAD_PRELOAD_ENABLE</span><span class="p">;</span>
+<span class="n">HAL_TIM_PWM_Init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim3</span><span class="p">);</span>
+
+<span class="n">oc</span><span class="p">.</span><span class="n">OCMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_OCMODE_PWM1</span><span class="p">;</span><span class="w">                     </span><span class="cm">/* 4. канал: HIGH, поки лічильник &lt; CCR */</span>
+<span class="n">oc</span><span class="p">.</span><span class="n">Pulse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1500</span><span class="p">;</span><span class="w">                                 </span><span class="cm">/*    1500 мкс — центр */</span>
+<span class="n">oc</span><span class="p">.</span><span class="n">OCPolarity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIM_OCPOLARITY_HIGH</span><span class="p">;</span>
+<span class="n">HAL_TIM_PWM_ConfigChannel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim3</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">oc</span><span class="p">,</span><span class="w"> </span><span class="n">TIM_CHANNEL_2</span><span class="p">);</span>
+<span class="n">HAL_TIM_PWM_Start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim3</span><span class="p">,</span><span class="w"> </span><span class="n">TIM_CHANNEL_2</span><span class="p">);</span><span class="w">        </span><span class="cm">/* 5. запуск — далі все робить залізо */</span>
+
+<span class="n">__HAL_TIM_SET_COMPARE</span><span class="p">(</span><span class="o">&amp;</span><span class="n">htim3</span><span class="p">,</span><span class="w"> </span><span class="n">TIM_CHANNEL_2</span><span class="p">,</span><span class="w"> </span><span class="mi">1200</span><span class="p">);</span><span class="w">   </span><span class="cm">/* змінити ширину на ходу */</span>
+</code></pre></div>
+
+<p>Кожна HAL-функція повертає <code>HAL_StatusTypeDef</code> (<code>HAL_OK</code>, <code>HAL_ERROR</code>, <code>HAL_BUSY</code>, <code>HAL_TIMEOUT</code>);
+у прикладі всі виклики перевіряються, і при помилці — <code>Error_Handler()</code>. Новий CCR застосовується
+з початку наступного періоду (бо увімкнено preload), тож імпульс ніколи не «рветься» посередині.</p>
+<p>У прикладах CubeMX налаштування пінів таймера лежить в окремій функції <code>HAL_TIM_MspPostInit()</code>
+(«MSP» — MCU Support Package). Ми пишемо його прямо поруч — так видно все в одному місці.</p>
+<h3 id="сервопривід-важлива-ширина-імпульсу-а-не-заповнення">Сервопривід: важлива ширина імпульсу, а не заповнення</h3>
+<p>Сервопривід SG90 чекає імпульс раз на 20 мс (50 Гц). Кут задає <strong>ширина</strong> імпульсу:</p>
+<div class="hl"><pre><span></span><code class="language-text"> 1000 мкс ──► 0°        1500 мкс ──► 90°        2000 мкс ──► 180°
+ ┌┐                     ┌─┐                     ┌──┐
+ ││     20 мс           │ │                     │  │
+─┘└──────────────── ... ┘ └──────────────── ... ┘  └───────────────
+</code></pre></div>
+
+<p><code>angle_to_us(angle)</code> = 1000 + 1000 × angle / 180 — і це число йде прямо в CCR (1 тік = 1 мкс).
+Деякі SG90 мають ширший діапазон (500–2400 мкс): починай з 1000–2000 і розширюй обережно, інакше
+сервопривід упреться в механічний упор і гудітиме.</p>
+<p><strong>Живлення SG90:</strong> до 0.5–0.7 А в піку. Пін Nucleo дає тільки сигнал. Червоний дріт — до окремого
+джерела 5 В (або на 5V Nucleo для одного сервопривода без навантаження), <strong>GND спільний</strong>.</p>
+<h3 id="esc-і-безколекторний-мотор">ESC і безколекторний мотор</h3>
+<p>ESC (Electronic Speed Controller) — регулятор, який перетворює той самий сигнал 50 Гц / 1000–2000 мкс
+на трифазне живлення безколекторного мотора: 1000 мкс — мотор стоїть, 2000 мкс — повний газ.
+Живиться ESC від LiPo-батареї (3S = 11.1–12.6 В), а мотор може споживати десятки ампер.</p>
+<div class="hl"><pre><span></span><code class="language-text"> LiPo 3S ══(XT60)══&gt; ESC ══(3 фази)══&gt; мотор (БЕЗ ПРОПЕЛЕРА)
+                      │
+          сигнал ─────┤  білий/жовтий  -&gt; D6 (PB10, TIM2_CH3)
+          GND    ─────┤  чорний        -&gt; GND Nucleo
+          BEC 5В ─────┘  червоний      -&gt; НЕ ПІДКЛЮЧАТИ, якщо Nucleo від USB
+</code></pre></div>
+
+<p>Багато ESC приймають і частіший сигнал (до 400–490 Гц, як у польотних контролерах) — тоді ARR
+менший, а CCR у мікросекундах лишається тим самим. Для навчального стенда тримаємося 50 Гц.</p>
+<h3 id="жорсткі-правила-безпеки-мотор-і-lipo">ЖОРСТКІ ПРАВИЛА БЕЗПЕКИ (мотор і LiPo)</h3>
+<ol>
+<li><strong>Пропелер ЗНЯТИЙ.</strong> Завжди. Без винятків. Навіть «на секундочку».</li>
+<li>Мотор <strong>прикручений</strong> до стенда; стенд закріплений на столі.</li>
+<li>LiPo — у <strong>вогнетривкому мішку</strong>, і під час роботи, і під час зарядки. Не залишати без нагляду.</li>
+<li>Батарею підключаємо <strong>останньою</strong>, відключаємо <strong>першою</strong>. Перед підключенням — газ на мінімумі.</li>
+<li>Роздута, пошкоджена, гаряча батарея — не використовувати, покласти в мішок і повідомити викладача.</li>
+<li>Руки, волосся, дроти — подалі від мотора. Окуляри — бажано.</li>
+<li>Робота з мотором — <strong>тільки на груповому стенді і під наглядом викладача</strong>.</li>
+<li>У прошивці газ обмежений <code>THROTTLE_LIMIT_US = 1300</code>, а кнопка B1 — аварійна зупинка.
+   Не прибирай ці обмеження.</li>
+</ol>
+<h3 id="арм-і-калібрування-esc">Арм і калібрування ESC</h3>
+<p><strong>Арм (arming)</strong> — ESC після ввімкнення чекає мінімальний сигнал (1000 мкс) кілька секунд і подає
+звуковий сигнал «готовий». Якщо на старті газ не мінімальний — ESC не запуститься (захист). Тому
+<code>esc_test.c</code> налаштовує канал одразу з <code>Pulse = 1000</code>. Є і програмний арм: поки не натиснув <code>a</code>,
+прошивка завжди шле 1000 мкс.</p>
+<p><strong>Калібрування</strong> — ESC «запам'ятовує», яка ширина імпульсу є мінімумом і максимумом. Типова
+процедура (точну дивись в інструкції свого ESC!): пропелер знято, LiPo відключено, прошивка подає
+2000 мкс → підключити LiPo, ESC пищить «максимум» → протягом 2 с подати 1000 мкс → ESC пищить
+«мінімум» → відключити LiPo. Калібрування робить викладач, і лише один раз для кожного ESC.</p>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Схема сервоприводу (при відключеному USB):</p>
+<div class="hl"><pre><span></span><code class="language-text"> SG90 помаранчевий (сигнал) -&gt; D9 (PC7)
+ SG90 червоний (+5 В)       -&gt; 5V Nucleo (один сервопривід без навантаження) або окреме 5 В
+ SG90 коричневий (GND)      -&gt; GND Nucleo (і GND окремого джерела, якщо воно є)
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson05
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити:</strong> LD2 плавно розгорається і згасає (≈ 2 с на цикл), сервопривід стає в центр.
+Введи в моніторі число і Enter:</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 5: таймер 84000000 Гц; введи кут 0..180 і натисни Enter
+Кут: 90 -&gt; імпульс, мкс: 1500
+Кут: 0 -&gt; імпульс, мкс: 1000
+Кут: 180 -&gt; імпульс, мкс: 2000
+Кут: 180 -&gt; імпульс, мкс: 2000
+</code></pre></div>
+
+<p>(останній рядок — після введення 250: кут обмежується до 180). У Serial Monitor PlatformIO введений
+текст надсилається після Enter; якщо символи не доходять — перевір, що не відкрито другий монітор.</p>
+<p><strong>ESC (лише на груповому стенді з викладачем):</strong> тимчасово заміни <code>src/main.c</code> вмістом
+<code>examples/esc_test.c</code>, проший, перевір правила безпеки, підключи LiPo останньою. Команди: <code>a</code> — арм,
+<code>+</code>/<code>-</code> — газ ±25 мкс (не більше 1300), <code>0</code>, пробіл або кнопка B1 — негайна зупинка.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сервопривід живиться від 3V3</td>
+<td>Сіпається, плата перезавантажується</td>
+<td>5 В, спільний GND</td>
+</tr>
+<tr>
+<td>Немає спільного GND з ESC/живленням сервоприводу</td>
+<td>Сервопривід/ESC не реагує або смикається</td>
+<td>З'єднати всі GND</td>
+</tr>
+<tr>
+<td>Пін без потрібної альтернативної функції або не той <code>GPIO_AFx_TIMy</code></td>
+<td>На піні тиша</td>
+<td>Звір пін і AF з таблицею даташита</td>
+</tr>
+<tr>
+<td>Забули <code>HAL_TIM_PWM_Start</code></td>
+<td>Таймер налаштовано, але виходу немає</td>
+<td>Старт каналу — останній крок</td>
+</tr>
+<tr>
+<td>Порахували PSC/ARR від 42 МГц (частота APB1)</td>
+<td>Частота вдвічі нижча: 25 Гц замість 50</td>
+<td>Таймери APB1 отримують 84 МГц (×2)</td>
+</tr>
+<tr>
+<td>ARR &gt; 65535 на TIM3</td>
+<td>Значення обрізається, частота інша</td>
+<td>16-бітні таймери: ARR ≤ 65535 (або більший PSC)</td>
+</tr>
+<tr>
+<td>Червоний дріт BEC з ESC на 5V Nucleo + USB</td>
+<td>Два джерела 5 В «борються», можна спалити USB ПК</td>
+<td>Не підключати BEC, коли є USB</td>
+</tr>
+<tr>
+<td>Тест мотора з пропелером</td>
+<td>Травма</td>
+<td>Пропелер знімаємо ЗАВЖДИ</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson05/exercises.c</code>. Додатково на платі: додай на D5 (PB4, TIM3_CH1, <code>GPIO_AF2_TIM3</code>)
+другий сервопривід, який завжди дзеркалить перший (кут 180 − α) — зверни увагу, що TIM3 спільний.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Частота таймера від HCLK і подільника APB (правило «×2»)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PSC і ARR для заданої частоти ШІМ з тіком 1 мкс</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Заповнення у відсотках → CCR</td>
+<td>★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Кут сервоприводу → мікросекунди</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Мікросекунди → кут</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Безпечний газ ESC з армом і лімітом</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>TIM3 тактується 84 МГц. Які PSC і ARR дадуть 50 Гц з тіком 1 мкс?</li>
+</ol>
+<details><summary>Відповідь</summary>PSC = 84 − 1 = 83 (1 МГц), ARR = 1 000 000 / 50 − 1 = 19999 (20 мс).</details>
+
+<ol start="2">
+<li>Чим сигнал сервоприводу відрізняється від ШІМ для яскравості світлодіода?</li>
+</ol>
+<details><summary>Відповідь</summary>Для LED важливе заповнення (частка часу у HIGH), частота будь-яка висока. Для сервоприводу важлива абсолютна ширина імпульсу 1000–2000 мкс при періоді ~20 мс.</details>
+
+<ol start="3">
+<li>Чому LED і сервопривід у прикладі на різних таймерах?</li>
+</ol>
+<details><summary>Відповідь</summary>Усі канали одного таймера мають спільні PSC і ARR, тобто однакову частоту. LED потрібен 1 кГц, сервоприводу — 50 Гц.</details>
+
+<ol start="4">
+<li>Чому ESC не запускається, якщо після ввімкнення одразу подати 1500 мкс?</li>
+</ol>
+<details><summary>Відповідь</summary>Це захист: ESC «армиться», лише побачивши мінімальний газ (1000 мкс) після ввімкнення, щоб мотор не закрутився несподівано.</details>
+
+<ol start="5">
+<li>Назви три правила безпеки під час тесту мотора.</li>
+</ol>
+<details><summary>Відповідь</summary>Пропелер знятий; мотор прикручений до стенда; LiPo у вогнетривкому мішку, підключається останньою і тільки під наглядом викладача.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>Таймер рахує незалежно від процесора: f_ШІМ = f_таймера / ((PSC+1)(ARR+1)), ширина = CCR тіків.</li>
+<li>Таймери APB1 на нашій платі отримують 84 МГц; PSC = 83 дає тік 1 мкс.</li>
+<li>HAL: <code>HAL_TIM_PWM_Init</code> → <code>HAL_TIM_PWM_ConfigChannel</code> → <code>HAL_TIM_PWM_Start</code> → <code>__HAL_TIM_SET_COMPARE</code>.</li>
+<li>Пін для ШІМ — лише з потрібною альтернативною функцією: PA5 = TIM2_CH1 (AF1), PC7 = TIM3_CH2 (AF2).</li>
+<li>Сервопривід і ESC: 50 Гц, 1000–2000 мкс. Мотор — тільки без пропелера, на стенді, з викладачем.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="04_gpio.html">← Урок 4. GPIO: світлодіод, кнопка, усунення дребезгу</a><a class="next" href="06_acp.html">Урок 6. АЦП (ADC): вимірювання напруги батареї, потенціометр →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "05", "title": "Урок 5. Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-pwm-scope.js" defer></script>
+</body>
+</html>

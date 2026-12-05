@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 1. Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html" aria-current="page"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 1</span> Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</h1><p class="lesson-meta">Тема 3 · аудиторія 3 год · самостійно 4 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson01" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/01_elektronika.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Що таке напруга, струм і опір — і як вони пов'язані законом Ома.</li>
+<li>Як підключити світлодіод і порахувати для нього резистор.</li>
+<li>Як працює дільник напруги (знадобиться, щоб міряти батарею дрона).</li>
+<li>Чим відрізняються логічні рівні 3.3 В і 5 В і чому це важливо.</li>
+<li>Як користуватися макетною платою і мультиметром, не спаливши ні себе, ні плату.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Програміст мікроконтролерів пише код, який керує реальними дротами. Якщо ти не знаєш, скільки
+струму витримує пін, то одним рядком <code>HAL_GPIO_WritePin()</code> можна спалити плату. Датчик напруги батареї
+в кожному польотному контролері — це звичайний дільник із двох резисторів, а програма лише рахує
+формулу з цього уроку у зворотний бік.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="напруга-струм-опір-аналогія-з-водою">Напруга, струм, опір — аналогія з водою</h3>
+<table>
+<thead>
+<tr>
+<th>Величина</th>
+<th>Позначення</th>
+<th>Одиниця</th>
+<th>Аналогія з водогоном</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Напруга</td>
+<td>U (або V)</td>
+<td>вольт, В</td>
+<td>тиск води в трубі</td>
+</tr>
+<tr>
+<td>Струм</td>
+<td>I</td>
+<td>ампер, А (1 мА = 0.001 А)</td>
+<td>скільки води протікає за секунду</td>
+</tr>
+<tr>
+<td>Опір</td>
+<td>R</td>
+<td>ом, Ом (1 кОм = 1000 Ом)</td>
+<td>наскільки вузька труба</td>
+</tr>
+</tbody>
+</table>
+<p>Напруга завжди міряється <strong>між двома точками</strong>. Коли кажуть «на піні 3.3 В», мають на увазі
+«між піном і GND (землею, мінусом)». GND — це точка відліку, «нуль».</p>
+<p>Струм тече тільки по <strong>замкненому колу</strong>: від «+» джерела через навантаження назад до «−» (GND).
+Немає замкненого кола — немає струму.</p>
+<h3 id="закон-ома">Закон Ома</h3>
+<div class="hl"><pre><span></span><code class="language-text">        U
+I = ─────        U = I * R        R = U / I
+        R
+</code></pre></div>
+
+<p>Приклад: 3.3 В на резисторі 330 Ом → I = 3.3 / 330 = 0.01 А = 10 мА.</p>
+<p>Потужність, яку резистор перетворює в тепло: <strong>P = U * I = I * I * R</strong>. Звичайний маленький
+резистор на макетці витримує 0.25 Вт. 10 мА через 330 Ом — це 0.033 Вт, нормально.</p>
+<h3 id="світлодіод-резистор">Світлодіод + резистор</h3><div class="widget" data-widget="t3-ohm-led"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>Світлодіод (LED) — це діод, який світиться. У нього є полярність:</p>
+<div class="hl"><pre><span></span><code class="language-text">  довга ніжка  = анод   (+)  ──►|──  катод (−) = коротка ніжка, з боку «зрізу» на корпусі
+</code></pre></div>
+
+<p>Світлодіод <strong>не обмежує струм сам</strong>. Якщо підключити його прямо до 3.3 В, струм буде величезним —
+світлодіод або пін згорить. Тому ПОСЛІДОВНО завжди ставимо резистор:</p>
+<div class="hl"><pre><span></span><code class="language-text">  3.3 В ──[ R ]──►|── GND
+</code></pre></div>
+
+<p>На світлодіоді «падає» майже стала напруга (пряма напруга Uf): червоний ≈ 2.0 В, зелений ≈ 2.2 В,
+синій/білий ≈ 3.0–3.4 В. Решта напруги лягає на резистор:</p>
+<div class="hl"><pre><span></span><code class="language-text">R = (Uживлення − Uf) / I
+</code></pre></div>
+
+<p>Для червоного LED від 3.3 В при 10 мА: R = (3.3 − 2.0) / 0.010 = 130 Ом. Такого номіналу
+в продажу немає, тому беремо <strong>найближчий більший</strong>: 150 Ом (струм буде трохи менший — це безпечно).
+На практиці для індикатора вистачає 2–5 мА, тому на заняттях використовуємо <strong>330 Ом – 1 кОм</strong>.</p>
+<p>Ряд номіналів E12 (повторюється ×10, ×100...): 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82.</p>
+<p>Кольорове маркування вчити напам'ять не треба: виміряй резистор мультиметром (режим Ω).</p>
+<h3 id="дільник-напруги">Дільник напруги</h3>
+<p>Два резистори послідовно ділять напругу пропорційно своїм опорам:</p>
+<div class="hl"><pre><span></span><code class="language-text">  Uвх ──┬──
+        R1   (верхній)
+        ├────── Uвих  = Uвх * R2 / (R1 + R2)
+        R2   (нижній)
+  GND ──┴──
+</code></pre></div>
+
+<p>Навіщо: АЦП мікроконтролера (урок 6) міряє тільки 0…3.3 В. Батарея 3S LiPo заряджена до 12.6 В.
+Беремо R1 = 33 кОм, R2 = 10 кОм: Uвих = 12.6 * 10 / 43 = <strong>2.93 В</strong> — безпечно. Програма потім
+множить виміряне на (R1 + R2) / R2 = 4.3 і отримує напругу батареї.</p>
+<p>Великі опори (десятки кОм) вибирають, щоб дільник не розряджав батарею: струм через нього
+12.6 / 43000 ≈ 0.3 мА.</p>
+<h3 id="33-в-проти-5-в">3.3 В проти 5 В</h3>
+<table>
+<thead>
+<tr>
+<th>Плата</th>
+<th>Живлення логіки</th>
+<th>«1» (HIGH) на виході</th>
+<th>Безпечно на вхід</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STM32 Nucleo-F446RE</td>
+<td>3.3 В</td>
+<td>≈ 3.3 В</td>
+<td>0…3.3 В</td>
+</tr>
+<tr>
+<td>ESP32</td>
+<td>3.3 В</td>
+<td>≈ 3.3 В</td>
+<td>0…3.3 В</td>
+</tr>
+<tr>
+<td>Arduino Uno</td>
+<td>5 В</td>
+<td>≈ 5 В</td>
+<td>0…5 В</td>
+</tr>
+</tbody>
+</table>
+<p>Правило курсу: <strong>на піни Nucleo подаємо не більше 3.3 В</strong>. У STM32 частина пінів формально
+витримує 5 В (позначка FT у документації), але не в усіх режимах. Не ризикуй — перевіряй мультиметром,
+скільки видає датчик, і живи датчики від 3V3, якщо модуль це дозволяє.</p>
+<p>Обмеження по струму для STM32F446: не більше ~<strong>20 мА на пін</strong>, і сумарно на всі піни — близько
+120 мА. Пін — це сигнал, а не джерело живлення. Мотори, сервоприводи, реле — тільки через драйвер
+або окреме живлення.</p>
+<h3 id="макетна-плата-breadboard">Макетна плата (breadboard)</h3>
+<div class="hl"><pre><span></span><code class="language-text">   a b c d e   f g h i j
+ 1 o-o-o-o-o   o-o-o-o-o     &lt;- у рядку 1: a..e з'єднані між собою, f..j — між собою
+ 2 o-o-o-o-o   o-o-o-o-o        (через канавку посередині — НЕ з'єднані)
+ 3 o-o-o-o-o   o-o-o-o-o
+ ...
+ + o o o o o o o o o o o     &lt;- шини живлення: уся довга лінія «+» з'єднана,
+ - o o o o o o o o o o o        уся лінія «−» з'єднана (на деяких платах розрив посередині!)
+</code></pre></div>
+
+<p>Правила: усе збирай при <strong>вимкненому</strong> живленні; червоні перемички — «+», чорні/сині — GND;
+одна шина = одна напруга (не змішуй 3.3 В і 5 В на одній шині).</p>
+<h3 id="мультиметр">Мультиметр</h3>
+<table>
+<thead>
+<tr>
+<th>Що міряємо</th>
+<th>Режим</th>
+<th>Як підключаємо</th>
+<th>Щупи</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Напругу</td>
+<td>V⎓ (постійна)</td>
+<td><strong>паралельно</strong>: щупи на дві точки</td>
+<td>чорний у COM, червоний у VΩ</td>
+</tr>
+<tr>
+<td>Опір</td>
+<td>Ω</td>
+<td>на <strong>знеструмлену</strong> деталь</td>
+<td>COM, VΩ</td>
+</tr>
+<tr>
+<td>Продзвонку</td>
+<td>значок діода/звуку</td>
+<td>на знеструмлене коло</td>
+<td>COM, VΩ</td>
+</tr>
+<tr>
+<td>Струм</td>
+<td>A / mA</td>
+<td><strong>послідовно</strong>: розірвати коло і вставити прилад</td>
+<td>COM, mA (або 10A)</td>
+</tr>
+</tbody>
+</table>
+<p>Найчастіша аварія: щупи в гнізді mA/10A, а ти міряєш напругу батареї — це коротке замикання.
+Після вимірювання струму <strong>одразу</strong> переставляй червоний щуп назад у VΩ.</p>
+<h3 id="безпека">Безпека</h3>
+<ul>
+<li>Збирай і перебудовуй схему тільки без живлення. Перед увімкненням перевір, чи немає перемички між «+» і GND.</li>
+<li>Коротке замикання LiPo-батареї — це сотні ампер, розплавлені дроти і пожежа. З LiPo працюємо тільки на
+  групових стендах, за інструкцією викладача.</li>
+<li>Якщо щось нагрілося, запахло чи задиміло — <strong>одразу вимкни живлення</strong> (висмикни USB).</li>
+<li>Не торкайся контактів під напругою вище 12 В мокрими руками; на курсі працюємо з 3.3–12.6 В.</li>
+</ul>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Прошивки в цьому уроці немає. Використаємо Nucleo лише як джерело 3.3 В (просто підключи її USB-кабелем).</p>
+<div class="hl"><pre><span></span><code class="language-text"> Nucleo (роз'єм CN6)         Макетна плата
+   3V3  ───────────────────  [ 330 Ом ] ──┐
+                                          ▼  LED (довга ніжка до резистора)
+   GND  ──────────────────────────────────┘  (коротка ніжка до GND)
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Крок</th>
+<th>Що зробити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Зібрати схему при відключеному USB.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Мультиметр у V⎓, щупи на 3V3 і GND → записати напругу.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Щупи на ніжки LED → пряма напруга Uf.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Щупи на резистор → напруга на ньому. Порахувати I = Uрезистора / 330.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Замінити 330 Ом на 1 кОм — порівняти яскравість.</td>
+</tr>
+</tbody>
+</table>
+<p>Потім розв'яжи вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson01
+gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div><details class="run-example"><summary>Повний код <code>exercises.c</code> з репозиторію</summary><div class="hl"><pre><span></span><code class="language-c"><span class="cm">/*</span>
+<span class="cm"> * Тема 3, урок 1. Вправи: закон Ома, резистор для світлодіода, дільник напруги.</span>
+<span class="cm"> * Збірка: gcc -std=c11 -Wall -Wextra exercises.c -o exercises -lm &amp;&amp; ./exercises</span>
+<span class="cm"> * Заміни заглушки з TODO на код, поки не побачиш «Усе зроблено!».</span>
+<span class="cm"> */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;math.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdbool.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">g_failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"[OK]   %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"[FAIL] %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">        </span><span class="n">g_failed</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">near</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">eps</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fabs</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">eps</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 1 (★): закон Ома. Струм I (ампери) = U (вольти) / R (оми).</span>
+<span class="cm">   Якщо R &lt;= 0 — поверни 0 (ділити на нуль не можна, а від'ємного опору не буває). */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">current_amps</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">volts</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">ohms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">volts</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">ohms</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 2 (★): резистор для світлодіода. R = (Uживлення - Uсвітлодіода) / I.</span>
+<span class="cm">   Струм передаємо в МІЛІамперах (10 мА = 0.010 А).</span>
+<span class="cm">   Якщо струм &lt;= 0 або напруги не вистачає (Uживлення &lt;= Uсвітлодіода) — поверни 0. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">led_resistor_ohms</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">supply_v</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">led_v</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">current_ma</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">supply_v</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">led_v</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">current_ma</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 3 (★★): вибрати резистор із ряду, що реально продається.</span>
+<span class="cm">   Розрахунок дав, наприклад, 130 Ом — такого номіналу немає. Беремо НАЙБЛИЖЧИЙ БІЛЬШИЙ (або рівний)</span>
+<span class="cm">   з масиву series (count елементів, відсортований за зростанням): струм стане трохи меншим — безпечно.</span>
+<span class="cm">   Якщо всі номінали менші за потрібний (або масив порожній) — поверни 0. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">pick_standard_resistor</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">needed_ohms</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">series</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO: пройди по series і поверни перший елемент, що &gt;= needed_ohms */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">needed_ohms</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">series</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 4 (★★): дільник напруги. Uвих = Uвх * R2 / (R1 + R2).</span>
+<span class="cm">   R1 — верхній резистор (до «+»), R2 — нижній (до GND). Якщо R1 + R2 &lt;= 0 — поверни 0. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">divider_output</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">vin</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">r1</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">r2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">vin</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">r1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">r2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 5 (★★): потужність на резисторі P = I * I * R (вати).</span>
+<span class="cm">   Звичайний резистор на макетці витримує 0.25 Вт. Поверни true, якщо P &lt;= max_watts. */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">resistor_power_ok</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">current_a</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">ohms</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">max_watts</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">current_a</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">ohms</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">max_watts</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Вправа 6 (★★★): чи безпечно подати вихід дільника на пін мікроконтролера з живленням 3.3 В?</span>
+<span class="cm">   Безпечно, якщо напруга від 0 до 3.3 В включно (з допуском 0.05 В на неточність резисторів).</span>
+<span class="cm">   На вхід дільника (r1 зверху, r2 знизу) подали vin. Використай divider_output(). */</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">divider_safe_for_3v3</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">vin</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">r1</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">r2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* TODO */</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">vin</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">r1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">r2</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">current_amps</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">),</span><span class="w"> </span><span class="mf">0.005</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">),</span><span class="w"> </span><span class="s">"1: 5 В на 1 кОм = 5 мА"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">current_amps</span><span class="p">(</span><span class="mf">3.3</span><span class="p">,</span><span class="w"> </span><span class="mf">330.0</span><span class="p">),</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">),</span><span class="w"> </span><span class="s">"1: 3.3 В на 330 Ом = 10 мА"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">current_amps</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"1: опір 0 -&gt; 0, а не ділення на нуль"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">led_resistor_ohms</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">),</span><span class="w"> </span><span class="mf">300.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-6</span><span class="p">),</span><span class="w"> </span><span class="s">"2: 5 В, червоний LED 2 В, 10 мА -&gt; 300 Ом"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">led_resistor_ohms</span><span class="p">(</span><span class="mf">3.3</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">),</span><span class="w"> </span><span class="mf">130.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-6</span><span class="p">),</span><span class="w"> </span><span class="s">"2: 3.3 В, червоний LED, 10 мА -&gt; 130 Ом"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">led_resistor_ohms</span><span class="p">(</span><span class="mf">3.3</span><span class="p">,</span><span class="w"> </span><span class="mf">3.2</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"2: струм 0 -&gt; 0"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">led_resistor_ohms</span><span class="p">(</span><span class="mf">3.3</span><span class="p">,</span><span class="w"> </span><span class="mf">3.4</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"2: синій LED 3.4 В від 3.3 В не засвітиться -&gt; 0"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">e12</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span><span class="w"> </span><span class="mi">180</span><span class="p">,</span><span class="w"> </span><span class="mi">220</span><span class="p">,</span><span class="w"> </span><span class="mi">270</span><span class="p">,</span><span class="w"> </span><span class="mi">330</span><span class="p">,</span><span class="w"> </span><span class="mi">390</span><span class="p">,</span><span class="w"> </span><span class="mi">470</span><span class="p">,</span><span class="w"> </span><span class="mi">560</span><span class="p">,</span><span class="w"> </span><span class="mi">680</span><span class="p">,</span><span class="w"> </span><span class="mi">820</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">};</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">e12</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">e12</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">pick_standard_resistor</span><span class="p">(</span><span class="mf">130.0</span><span class="p">,</span><span class="w"> </span><span class="n">e12</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">150.0</span><span class="p">,</span><span class="w"> </span><span class="s">"3: 130 Ом -&gt; беремо 150 Ом"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">pick_standard_resistor</span><span class="p">(</span><span class="mf">330.0</span><span class="p">,</span><span class="w"> </span><span class="n">e12</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">330.0</span><span class="p">,</span><span class="w"> </span><span class="s">"3: рівно 330 -&gt; 330"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">pick_standard_resistor</span><span class="p">(</span><span class="mf">5000.0</span><span class="p">,</span><span class="w"> </span><span class="n">e12</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"3: 5 кОм немає в наборі -&gt; 0"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">pick_standard_resistor</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"3: порожній набір -&gt; 0"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">divider_output</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">),</span><span class="w"> </span><span class="s">"4: 10к/10к ділить навпіл"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">near</span><span class="p">(</span><span class="n">divider_output</span><span class="p">(</span><span class="mf">12.6</span><span class="p">,</span><span class="w"> </span><span class="mf">33000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="mf">2.9302</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">),</span><span class="w"> </span><span class="s">"4: 3S LiPo 12.6 В через 33к/10к ~ 2.93 В"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">divider_output</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="s">"4: обидва 0 -&gt; 0"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">resistor_power_ok</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span><span class="w"> </span><span class="mf">330.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">),</span><span class="w"> </span><span class="s">"5: 10 мА через 330 Ом — 0.033 Вт, норм"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="o">!</span><span class="n">resistor_power_ok</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="mf">100.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">),</span><span class="w"> </span><span class="s">"5: 100 мА через 100 Ом — 1 Вт, резистор згорить"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">divider_safe_for_3v3</span><span class="p">(</span><span class="mf">12.6</span><span class="p">,</span><span class="w"> </span><span class="mf">33000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="s">"6: 3S через 33к/10к — безпечно"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="o">!</span><span class="n">divider_safe_for_3v3</span><span class="p">(</span><span class="mf">12.6</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="s">"6: 3S через 10к/10к = 6.3 В — СПАЛИШ пін"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="o">!</span><span class="n">divider_safe_for_3v3</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="s">"6: 5 В напряму (R1 = 0) — небезпечно"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="n">divider_safe_for_3v3</span><span class="p">(</span><span class="mf">3.3</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10000.0</span><span class="p">),</span><span class="w"> </span><span class="s">"6: 3.3 В напряму — можна"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">g_failed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Усе зроблено!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Ще є над чим попрацювати: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">g_failed</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">g_failed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+
+<p><strong>Що маєш побачити:</strong> світлодіод світиться; мультиметр показує приблизно 3.28–3.32 В на 3V3,
+≈ 1.9–2.1 В на червоному LED і ≈ 1.2–1.4 В на резисторі (струм ≈ 4 мА). Сума напруг на LED
+і резисторі дорівнює напрузі живлення. З 1 кОм світлодіод помітно тьмяніший. Вправи спочатку
+покажуть рядки <code>[FAIL]</code>:</p>
+<div class="hl"><pre><span></span><code class="language-text">[FAIL] 1: 5 В на 1 кОм = 5 мА
+[FAIL] 1: 3.3 В на 330 Ом = 10 мА
+[FAIL] 1: опір 0 -&gt; 0, а не ділення на нуль
+...
+Ще є над чим попрацювати: 17
+</code></pre></div>
+
+<p>Після виконання всіх TODO — 20 рядків <code>[OK]</code> і <code>Усе зроблено!</code>.</p>
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Світлодіод без резистора</td>
+<td>LED або пін згорить</td>
+<td>Завжди послідовно резистор 150 Ом – 1 кОм</td>
+</tr>
+<tr>
+<td>LED перевернутий</td>
+<td>Не світиться (але й не згорить)</td>
+<td>Довга ніжка — до «+»</td>
+</tr>
+<tr>
+<td>Обидві ніжки в одному рядку макетки</td>
+<td>Деталь закорочена, не працює</td>
+<td>Ніжки — в різні рядки</td>
+</tr>
+<tr>
+<td>Мультиметр у режимі mA на вимірюванні напруги</td>
+<td>Коротке замикання, згорів запобіжник приладу</td>
+<td>Червоний щуп — у VΩ</td>
+</tr>
+<tr>
+<td>5 В з датчика на пін Nucleo</td>
+<td>Пін може вийти з ладу назавжди</td>
+<td>Дільник або модуль на 3.3 В</td>
+</tr>
+<tr>
+<td>Немає спільного GND між двома платами</td>
+<td>Сигнали «плавають», дивні показники</td>
+<td>З'єднай усі GND між собою</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson01/exercises.c</code> (плата не потрібна; на Windows — у WSL, як у темах 1–2).</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Закон Ома: струм за напругою й опором</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Резистор для світлодіода</td>
+<td>★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Вибрати найближчий більший номінал із масиву-ряду</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Вихідна напруга дільника</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Перевірка потужності резистора</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Чи безпечний вихід дільника для піна 3.3 В</td>
+<td>★★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>Яка напруга на резисторі, якщо через 1 кОм тече 3 мА?</li>
+</ol>
+<details><summary>Відповідь</summary>U = I * R = 0.003 * 1000 = 3 В.</details>
+
+<ol start="2">
+<li>Чому для LED ми беремо найближчий БІЛЬШИЙ номінал резистора, а не менший?</li>
+</ol>
+<details><summary>Відповідь</summary>Більший опір — менший струм. Світлодіод світитиме трохи тьмяніше, зате ні він, ні пін не перевантажаться. Менший опір дав би струм вище розрахованого.</details>
+
+<ol start="3">
+<li>Дільник 10 кОм / 10 кОм на 3S LiPo (12.6 В). Можна підключати до АЦП Nucleo?</li>
+</ol>
+<details><summary>Відповідь</summary>Ні: на виході 6.3 В, а пін витримує 3.3 В. Потрібно співвідношення щонайменше 3:1, наприклад 33 кОм / 10 кОм (2.93 В).</details>
+
+<ol start="4">
+<li>Як підключити мультиметр, щоб виміряти струм світлодіода?</li>
+</ol>
+<details><summary>Відповідь</summary>Послідовно: розірвати коло (наприклад, між резистором і LED) і вставити мультиметр у розрив, червоний щуп у гнізді mA. Після вимірювання повернути щуп у VΩ.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>U = I * R; струм тече тільки замкненим колом; напруга міряється відносно GND.</li>
+<li>Світлодіод — тільки з послідовним резистором R = (Uживлення − Uf) / I.</li>
+<li>Дільник Uвих = Uвх * R2 / (R1 + R2) дозволяє міряти 12.6 В батареї АЦП на 3.3 В.</li>
+<li>Nucleo — 3.3-вольтова плата: не більше 3.3 В на вхід і ~20 мА з піна.</li>
+<li>Схему збираємо без живлення; мультиметр: напруга паралельно, струм послідовно.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><span></span><a class="next" href="02_mikrokontroler.html">Урок 2. Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "01", "title": "Урок 1. Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-ohm-led.js" defer></script>
+</body>
+</html>

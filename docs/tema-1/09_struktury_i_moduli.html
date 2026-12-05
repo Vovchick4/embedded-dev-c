@@ -6,6 +6,7 @@
 <title>Урок 9. Структури і модулі · Embedded Dev C</title>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
 <script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
 </header>
 <div class="layout">
-  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html" aria-current="page"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-2-algorytmy" target="_blank" rel="noopener">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded" target="_blank" rel="noopener">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-4-miltech" target="_blank" rel="noopener">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-5-merezhi-instrumenty" target="_blank" rel="noopener">Тема 5. Мережі та інструменти інженера</a></li></ul></nav>
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 1. Основи програмування на C</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_yak_pracyuye_kompyuter.html"><span class="nav-num">1</span><span class="nav-name">Як працює комп&#x27;ютер і програма</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_linux_i_terminal.html"><span class="nav-num">2</span><span class="nav-name">Linux і термінал</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_persha_programa.html"><span class="nav-num">3</span><span class="nav-name">Перша програма на C, компілятор gcc, читання помилок</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_zminni_i_typy.html"><span class="nav-num">4</span><span class="nav-name">Змінні та типи даних, переповнення</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_umovy.html"><span class="nav-num">5</span><span class="nav-name">Керування потоком виконання (if, switch)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_cykly.html"><span class="nav-num">6</span><span class="nav-name">Цикли (for, while), вкладені цикли</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_funkciyi.html"><span class="nav-num">7</span><span class="nav-name">Функції, параметри, передача через вказівник, область видимості</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_masyvy_i_ryadky.html"><span class="nav-num">8</span><span class="nav-name">Масиви і рядки</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_struktury_i_moduli.html" aria-current="page"><span class="nav-num">9</span><span class="nav-name">Структури і модулі</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_vkazivnyky_i_pamyat.html"><span class="nav-num">10</span><span class="nav-name">Вказівники та пам&#x27;ять: стек і купа</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pomylky_i_vidlagodzhennya.html"><span class="nav-num">11</span><span class="nav-name">Обробка помилок та відлагодження</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_git.html"><span class="nav-num">12</span><span class="nav-name">Контроль версій Git</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_make_i_cmake.html"><span class="nav-num">13</span><span class="nav-name">Make і CMake</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-3/index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
   <main id="main" class="content">
     <p class="crumbs"><a href="index.html">Тема 1. Основи програмування на C</a></p><h1><span class="lesson-num">Урок 9</span> Структури і модулі</h1><p class="lesson-meta">Тема 1 · аудиторія 5 год · самостійно 7 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-1-c/code/lesson09" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-1-c/09_struktury_i_moduli.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
 <ul>
@@ -38,7 +39,7 @@
 <code>.c</code>) — це спосіб розкласти прошивку на частини: драйвер барометра, фільтр, протокол.</p>
 </section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
 <h3 id="struct">struct</h3><div class="widget" data-widget="struct-layout"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
-<div class="hl"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">GeoPoint</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">struct</span><span class="w"> </span><span class="nc">GeoPoint</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lat</span><span class="p">;</span><span class="w">   </span><span class="c1">// широта, градуси</span>
 <span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lon</span><span class="p">;</span><span class="w">   </span><span class="c1">// довгота, градуси</span>
 <span class="p">};</span>
@@ -52,7 +53,7 @@
 журналу з графами "час", "координати", "висота" — кожен запис заповнює ті самі графи.</p>
 <h3 id="typedef">typedef</h3>
 <p>Писати щоразу <code>struct GeoPoint</code> довго. <code>typedef</code> дає типу коротке ім'я:</p>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lat</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">lon</span><span class="p">;</span>
 <span class="p">}</span><span class="w"> </span><span class="n">GeoPoint</span><span class="p">;</span>
@@ -63,11 +64,11 @@
 <p>Так у C зазвичай і пишуть. Імена типів — <code>ВеликоюЛітерою</code> (<code>GeoPoint</code>, <code>Battery</code>), щоб відрізняти
 від змінних.</p>
 <p>Ініціалізація з іменами полів (C99) — читається краще і не залежить від порядку полів:</p>
-<div class="hl"><pre><span></span><code><span class="n">GeoPoint</span><span class="w"> </span><span class="n">wp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">lat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">50.4520</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.5260</span><span class="p">};</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">GeoPoint</span><span class="w"> </span><span class="n">wp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">lat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">50.4520</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.5260</span><span class="p">};</span>
 </code></pre></div>
 
 <h3 id="вкладені-структури-і-масив-структур">Вкладені структури і масив структур</h3>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">time_ms</span><span class="p">;</span>
 <span class="w">    </span><span class="n">GeoPoint</span><span class="w"> </span><span class="n">position</span><span class="p">;</span><span class="w">     </span><span class="c1">// структура всередині структури</span>
 <span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">altitude</span><span class="p">;</span>
@@ -87,7 +88,7 @@
 <p>Структура, як і <code>int</code>, передається <strong>за значенням</strong> — копіюється вся. Для маленьких (дві
 координати) це нормально. Для великих — і щоб функція могла змінити структуру — передають
 вказівник:</p>
-<div class="hl"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">print_telemetry</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Telemetry</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="p">)</span><span class="w">    </span><span class="c1">// const: тільки читаємо</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">void</span><span class="w"> </span><span class="nf">print_telemetry</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Telemetry</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="p">)</span><span class="w">    </span><span class="c1">// const: тільки читаємо</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"alt=%.1f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">altitude</span><span class="p">);</span><span class="w">      </span><span class="c1">// -&gt; для доступу через вказівник</span>
 <span class="p">}</span>
@@ -101,7 +102,7 @@
 (<strong>вирівнювання</strong>), щоб процесору було зручно читати поля. У нашому прикладі поля займають
 4 + 16 + 4 + 4 = 28 байтів, а <code>sizeof</code> дає 32.</p>
 <h3 id="enum">enum</h3>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">MODE_STABILIZE</span><span class="p">,</span><span class="w">   </span><span class="c1">// 0</span>
 <span class="w">    </span><span class="n">MODE_LOITER</span><span class="p">,</span><span class="w">      </span><span class="c1">// 1</span>
 <span class="w">    </span><span class="n">MODE_RTL</span><span class="p">,</span><span class="w">         </span><span class="c1">// 2</span>
@@ -117,7 +118,7 @@
 <h3 id="union-коротко">union — коротко</h3>
 <p><code>union</code> схожий на <code>struct</code>, але всі поля лежать в <strong>одних і тих самих байтах</strong>. Розмір — як у
 найбільшого поля. У кожен момент "справжнє" лише одне поле.</p>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
 <span class="p">}</span><span class="w"> </span><span class="n">FloatBytes</span><span class="p">;</span>
@@ -138,7 +139,7 @@ UART) або щоб зберегти "або те, або інше" повідо
 <li>функції, що працюють з цими даними, приймають <strong>вказівник на структуру першим параметром</strong>
    і мають спільний префікс у назві.</li>
 </ol>
-<div class="hl"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">cells</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">capacity_mah</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">used_mah</span><span class="p">;</span>
@@ -151,7 +152,7 @@ UART) або щоб зберегти "або те, або інше" повідо
 </code></pre></div>
 
 <p>Використання:</p>
-<div class="hl"><pre><span></span><code><span class="n">Battery</span><span class="w"> </span><span class="n">pack</span><span class="p">;</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">Battery</span><span class="w"> </span><span class="n">pack</span><span class="p">;</span>
 <span class="n">battery_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5000</span><span class="p">);</span><span class="w">       </span><span class="c1">// "конструктор": привести в початковий стан</span>
 <span class="n">battery_consume</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"%d%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">battery_percent</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pack</span><span class="p">));</span>
@@ -213,7 +214,7 @@ UART) або щоб зберегти "або те, або інше" повідо
 </tr>
 </tbody>
 </table>
-<div class="hl"><pre><span></span><code><span class="cm">/* battery.h */</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* battery.h */</span>
 <span class="cp">#ifndef BATTERY_H          </span><span class="c1">// include guard: якщо BATTERY_H ще не визначено...</span>
 <span class="cp">#define BATTERY_H          </span><span class="c1">// ...визначити і включити вміст</span>
 
@@ -231,7 +232,7 @@ UART) або щоб зберегти "або те, або інше" повідо
 <span class="cp">#endif </span><span class="cm">/* BATTERY_H */</span><span class="cp">     </span><span class="c1">// при повторному #include вміст буде пропущено</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code><span class="cm">/* battery.c */</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* battery.c */</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">"battery.h"</span><span class="w">       </span><span class="c1">// свій заголовок - у лапках</span>
 
 <span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">clamp</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">high</span><span class="p">)</span><span class="w">   </span><span class="c1">// static: видно ЛИШЕ в battery.c</span>
@@ -246,7 +247,7 @@ UART) або щоб зберегти "або те, або інше" повідо
 <span class="p">}</span>
 </code></pre></div>
 
-<div class="hl"><pre><span></span><code><span class="cm">/* example.c */</span>
+<div class="hl"><pre><span></span><code class="language-c"><span class="cm">/* example.c */</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span><span class="w">         </span><span class="c1">// стандартний - у кутових дужках</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">"battery.h"</span><span class="w">       </span><span class="c1">// тепер example.c знає тип Battery і функції battery_...</span>
 </code></pre></div>
@@ -263,19 +264,19 @@ UART) або щоб зберегти "або те, або інше" повідо
   заголовка у два <code>.c</code> лінкер скаже <code>multiple definition</code>.</li>
 </ul>
 <p>Збирати потрібно <strong>всі</strong> <code>.c</code> файли разом:</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>battery.c<span class="w"> </span>-o<span class="w"> </span>example
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>battery.c<span class="w"> </span>-o<span class="w"> </span>example
 </code></pre></div>
 
 <p>Кожен <code>.c</code> компілюється окремо, а лінкер з'єднує результати (урок 1). Якщо забути <code>battery.c</code>,
 буде помилка лінкування <code>undefined reference to 'battery_init'</code>. Коли файлів десятки,
 збирати їх руками незручно — для цього Make і CMake (<a href="13_make_i_cmake.html">урок 13</a>).</p>
 </section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
-<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson09
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-1-c/code/lesson09
 gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>example.c<span class="w"> </span>battery.c<span class="w"> </span>-o<span class="w"> </span>example<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./example
 </code></pre></div>
 
 <p><strong>Що маєш побачити:</strong></p>
-<div class="hl"><pre><span></span><code>=== struct ===
+<div class="hl"><pre><span></span><code class="language-text">=== struct ===
 t=1000 мс  50.45010, 30.52340  alt=35.5 м  LOITER
 t=1000 мс  50.45010, 30.52340  alt=42.0 м  RTL
 sizeof(Telemetry) = 32 байт
@@ -356,7 +357,7 @@ WP3: 50.4535, 30.5301
 </table>
 </section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
 <p>Файл: <code>code/lesson09/exercises.c</code>.</p>
-<div class="hl"><pre><span></span><code>gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
 </code></pre></div>
 
 <table>
@@ -439,6 +440,7 @@ guards і збери <code>exercises.c</code> разом з <code>geo.c</code>.<
 </div>
 <script>window.LESSON = {"topic": "tema-1", "id": "09", "title": "Урок 9. Структури і модулі", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"]};</script>
 <script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
 <script src="../assets/widgets/struct-layout.js" defer></script>
 </body>
 </html>

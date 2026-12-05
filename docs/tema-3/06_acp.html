@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 6. АЦП (ADC): вимірювання напруги батареї, потенціометр · Embedded Dev C</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/code.css">
+<link rel="stylesheet" href="../assets/runner.css">
+<script>try{var t=localStorage.getItem('edc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">До змісту</a>
+<header class="topbar">
+  <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">Embedded Dev C</a>
+  <div class="progress-mini" aria-live="polite"></div>
+  <button class="theme-toggle" aria-label="Світла / темна тема">◐</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Уроки"><p class="nav-topic"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><ol class="nav-lessons"><li data-lesson="01"><a href="01_elektronika.html"><span class="nav-num">1</span><span class="nav-name">Електроніка для програміста: напруга, струм, резистор, макетна плата, мультиметр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="02"><a href="02_mikrokontroler.html"><span class="nav-num">2</span><span class="nav-name">Мікроконтролер (STM32 / ESP32 / Arduino): будова, прошивка через USB</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="03"><a href="03_platformio.html"><span class="nav-num">3</span><span class="nav-name">Середовище PlatformIO, serial monitor, перша прошивка</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="04"><a href="04_gpio.html"><span class="nav-num">4</span><span class="nav-name">GPIO: світлодіод, кнопка, усунення дребезгу</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="05"><a href="05_taimery_shim.html"><span class="nav-num">5</span><span class="nav-name">Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="06"><a href="06_acp.html" aria-current="page"><span class="nav-num">6</span><span class="nav-name">АЦП (ADC): вимірювання напруги батареї, потенціометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="07"><a href="07_pereryvannya.html"><span class="nav-num">7</span><span class="nav-name">Переривання та неблокуючий код (замість HAL_Delay)</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="08"><a href="08_registry.html"><span class="nav-num">8</span><span class="nav-name">Регістри мікроконтролера, бітові операції</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="09"><a href="09_protokoly_uart_i2c_spi.html"><span class="nav-num">9</span><span class="nav-name">Протоколи UART, I2C, SPI: підключення датчиків</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="10"><a href="10_datchyky.html"><span class="nav-num">10</span><span class="nav-name">Датчики: IMU (акселерометр, гіроскоп), барометр, GPS, магнітометр</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="11"><a href="11_pamyat.html"><span class="nav-num">11</span><span class="nav-name">Пам&#x27;ять на мікроконтролері: Flash, RAM, стек</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="12"><a href="12_freertos.html"><span class="nav-num">12</span><span class="nav-name">Основи RTOS (FreeRTOS): задачі, черги, пріоритети</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="13"><a href="13_nadiynist.html"><span class="nav-num">13</span><span class="nav-name">Надійність: watchdog, обробка збоїв, логування</span><span class="nav-done" aria-hidden="true"></span></a></li><li data-lesson="14"><a href="14_mini_proekt_telemetriya.html"><span class="nav-num">14</span><span class="nav-name">Міні-проєкт: телеметрійний модуль (датчики → UART → ПК)</span><span class="nav-done" aria-hidden="true"></span></a></li></ol><p class="nav-other">Інші теми</p><ul class="nav-topics"><li><a href="../tema-1/index.html">Тема 1. Основи програмування на C</a></li><li><a href="../tema-2/index.html">Тема 2. Алгоритми, структури даних і математика</a></li><li><a href="../tema-4/index.html">Тема 4. MilTech системи: автопілот, дрони, симуляція</a></li><li><a href="../tema-5/index.html">Тема 5. Мережі та інструменти інженера</a></li><li><a href="../pisochnytsia.html">Пісочниця C (компілятор у браузері)</a></li></ul></nav>
+  <main id="main" class="content">
+    <p class="crumbs"><a href="index.html">Тема 3. Embedded-розробка на мікроконтролерах</a></p><h1><span class="lesson-num">Урок 6</span> АЦП (ADC): вимірювання напруги батареї, потенціометр</h1><p class="lesson-meta">Тема 3 · аудиторія 3 год · самостійно 4 год · <a href="https://github.com/Vovchick4/embedded-dev-cpp/tree/main/tema-3-embedded/code/lesson06" target="_blank" rel="noopener">Код уроку на GitHub</a> · <a href="https://github.com/Vovchick4/embedded-dev-cpp/blob/main/tema-3-embedded/06_acp.md" target="_blank" rel="noopener">Markdown-версія</a></p><section class="lesson-section sec-goals"><h2 id="що-вивчимо">Що вивчимо</h2>
+<ul>
+<li>Як працює 12-бітний АЦП STM32F446 і як перевести «сире» число у вольти.</li>
+<li>HAL: <code>ADC_HandleTypeDef</code>, <code>HAL_ADC_Init</code>, <code>HAL_ADC_ConfigChannel</code>, <code>HAL_ADC_Start</code>,
+  <code>HAL_ADC_PollForConversion</code>, <code>HAL_ADC_GetValue</code>.</li>
+<li>Як безпечно міряти батарею 3S LiPo (до 12.6 В) через дільник напруги.</li>
+<li>Як рахувати в цілих мілівольтах без <code>float</code>.</li>
+<li>Як прибрати шум: ковзне середнє, експоненційний фільтр, гістерезис для попередження.</li>
+</ul>
+</section><section class="lesson-section "><h2 id="навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</h2>
+<p>Напруга батареї — найважливіший параметр безпеки польоту: на ній базуються failsafe «повернутися
+додому» і «сісти негайно». У польотному контролері ArduPilot є параметри <code>BATT_VOLT_PIN</code> і
+<code>BATT_VOLT_MULT</code> — це рівно той пін АЦП і той множник дільника, які ми сьогодні порахуємо.
+Потенціометри стоять у стіках пульта оператора.</p>
+</section><section class="lesson-section "><h2 id="теорія">Теорія</h2>
+<h3 id="що-робить-ацп">Що робить АЦП</h3>
+<p>АЦП (аналого-цифровий перетворювач, ADC) міряє напругу на піні відносно GND і видає ціле число.</p>
+<div class="hl"><pre><span></span><code class="language-text"> напруга 0 В ... 3.3 В   ──►  [ АЦП 12 біт ]  ──►  число 0 ... 4095
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Роздільність</th>
+<th>Діапазон чисел</th>
+<th>Крок (при 3.3 В)</th>
+<th>Де</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 біт</td>
+<td>0…1023</td>
+<td>3.2 мВ</td>
+<td>Arduino Uno</td>
+</tr>
+<tr>
+<td>12 біт</td>
+<td>0…4095</td>
+<td>0.8 мВ</td>
+<td>АЦП STM32F446 (<code>ADC_RESOLUTION_12B</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code class="language-text"> U = raw * Vref / 4095        (12 біт, Vref = 3.3 В)
+ U_мВ = raw * 3300 / 4095     (те саме в цілих мілівольтах)
+</code></pre></div>
+
+<p>Опорна напруга Vref на Nucleo — це живлення 3.3 В. Вона буває 3.28–3.32 В, тому для точних вимірювань
+виміряй 3V3 мультиметром і підстав у константу <code>VREF_MV</code>.</p>
+<p>Аналогові входи Nucleo і канали ADC1: A0 = PA0 = <strong>IN0</strong>, A1 = PA1 = <strong>IN1</strong>, A2 = PA4 = IN4,
+A3 = PB0 = IN8, A4 = PC1 = IN11, A5 = PC0 = IN10. <strong>Більше 3.3 В на аналоговий вхід подавати не можна.</strong></p>
+<h3 id="ацп-у-hal">АЦП у HAL</h3>
+<p>Пін переводимо в аналоговий режим (цифровий вхід вимикається, пін іде прямо на АЦП):</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="n">__HAL_RCC_GPIOA_CLK_ENABLE</span><span class="p">();</span>
+<span class="n">__HAL_RCC_ADC1_CLK_ENABLE</span><span class="p">();</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_PIN_0</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">GPIO_PIN_1</span><span class="p">;</span>
+<span class="n">gpio</span><span class="p">.</span><span class="n">Mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_MODE_ANALOG</span><span class="p">;</span>
+<span class="n">HAL_GPIO_Init</span><span class="p">(</span><span class="n">GPIOA</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">gpio</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Сам АЦП (повний код — <code>adc_init()</code> у прикладі):</p>
+<table>
+<thead>
+<tr>
+<th>Поле <code>hadc1.Init</code></th>
+<th>Значення</th>
+<th>Чому</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClockPrescaler</code></td>
+<td><code>ADC_CLOCK_SYNC_PCLK_DIV4</code></td>
+<td>APB2 84 МГц / 4 = 21 МГц (максимум для АЦП — 36 МГц)</td>
+</tr>
+<tr>
+<td><code>Resolution</code></td>
+<td><code>ADC_RESOLUTION_12B</code></td>
+<td>повні 12 біт</td>
+</tr>
+<tr>
+<td><code>ScanConvMode</code> / <code>ContinuousConvMode</code></td>
+<td><code>DISABLE</code></td>
+<td>один канал, одне перетворення на запуск</td>
+</tr>
+<tr>
+<td><code>ExternalTrigConv</code></td>
+<td><code>ADC_SOFTWARE_START</code></td>
+<td>запускаємо самі з програми</td>
+</tr>
+<tr>
+<td><code>DataAlign</code></td>
+<td><code>ADC_DATAALIGN_RIGHT</code></td>
+<td>число в молодших 12 бітах</td>
+</tr>
+<tr>
+<td><code>NbrOfConversion</code></td>
+<td>1</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Одне вимірювання — чотири кроки: вибрати канал, запустити, дочекатися, прочитати.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="k">static</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="nf">adc_read</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">channel</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">ADC_ChannelConfTypeDef</span><span class="w"> </span><span class="n">ch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="w">    </span><span class="n">ch</span><span class="p">.</span><span class="n">Channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">channel</span><span class="p">;</span><span class="w">                          </span><span class="cm">/* ADC_CHANNEL_0 = A0 */</span>
+<span class="w">    </span><span class="n">ch</span><span class="p">.</span><span class="n">Rank</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ch</span><span class="p">.</span><span class="n">SamplingTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ADC_SAMPLETIME_480CYCLES</span><span class="p">;</span><span class="w">    </span><span class="cm">/* довга вибірка */</span>
+<span class="w">    </span><span class="n">HAL_ADC_ConfigChannel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hadc1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ch</span><span class="p">);</span>
+<span class="w">    </span><span class="n">HAL_ADC_Start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hadc1</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">HAL_ADC_PollForConversion</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hadc1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HAL_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="cm">/* тайм-аут 10 мс */</span>
+<span class="w">        </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)</span><span class="n">HAL_ADC_GetValue</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hadc1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">HAL_ADC_Stop</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hadc1</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">raw</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Час вибірки.</strong> Усередині АЦП є маленький конденсатор, який за час вибірки заряджається від піна.
+Через дільник 33 кОм / 10 кОм струм малий — конденсатор треба заряджати довше. 480 тактів при 21 МГц
++ 12 тактів на саме перетворення ≈ 23 мкс (вправа 6) — для батареї це миттєво, зате точно.</p>
+<p>Для багатьох каналів «на льоту» використовують режим сканування + DMA (АЦП сам кладе результати в
+масив), але для двох каналів раз на 10 мс опитування простіше і зрозуміліше.</p>
+<h3 id="потенціометр">Потенціометр</h3>
+<p>Потенціометр — резистор з рухомим середнім контактом, тобто регульований дільник напруги:</p>
+<div class="hl"><pre><span></span><code class="language-text">  3V3 ────┐
+          █
+          █ &lt;── повзунок ──── A0 (PA0)
+          █
+  GND ────┘
+</code></pre></div>
+
+<p>Крутиш ручку — на A0 від 0 до 3.3 В — <code>adc_read(ADC_CHANNEL_0)</code> від 0 до 4095.</p>
+<h3 id="батарея-3s-через-дільник">Батарея 3S через дільник</h3><div class="widget" data-widget="t3-adc-divider"><noscript>Інтерактивний приклад потребує JavaScript.</noscript></div>
+<p>3S LiPo: 3 банки по 3.0–4.2 В, разом до <strong>12.6 В</strong>. Напряму на пін — миттєва смерть входу.
+Дільник з <a href="01_elektronika.html">уроку 1</a>: R1 = 33 кОм, R2 = 10 кОм.</p>
+<div class="hl"><pre><span></span><code class="language-text">  BAT+ (до 12.6 В) ──[ R1 33 кОм ]──┬──[ R2 10 кОм ]── GND (= BAT−)
+                                    │
+                                    └──── A1 (PA1)   максимум 12.6 * 10/43 = 2.93 В
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-text"> Uбат = Uпіна * (R1 + R2) / R2 = Uпіна * 4.3
+</code></pre></div>
+
+<p>Перевір перед підключенням: (1) мультиметром виміряй R1 і R2; (2) подай на дільник напругу
+з лабораторного джерела або батареї й виміряй вихід — він має бути &lt; 3.3 В; (3) лише тоді
+підключай до A1. GND батареї і GND Nucleo мають бути з'єднані. Робота з LiPo — на груповому стенді
+з викладачем; самостійно можна «імітувати батарею» потенціометром.</p>
+<h3 id="рахуємо-в-мілівольтах">Рахуємо в мілівольтах</h3>
+<p>На Cortex-M4F <code>float</code> апаратний, але в прошивках напругу часто зберігають цілими мілівольтами:
+точно, швидко, і <code>printf</code> не потребує підтримки дробових чисел.</p>
+<div class="hl"><pre><span></span><code class="language-c"><span class="kt">uint32_t</span><span class="w"> </span><span class="n">mv</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">raw</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">3300U</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4095U</span><span class="p">;</span><span class="w">        </span><span class="cm">/* 2048 -&gt; 1650 мВ */</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">bat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mv</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">33000U</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10000U</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10000U</span><span class="p">;</span><span class="w">       </span><span class="cm">/* x4.3 */</span>
+<span class="n">printf</span><span class="p">(</span><span class="s">"%lu.%02lu В</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">bat</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000U</span><span class="p">,</span><span class="w"> </span><span class="n">bat</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">1000U</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10U</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 12599 мВ -&gt; "12.59 В" */</span>
+</code></pre></div>
+
+<p>Стеж за переповненням: 4095 × 3300 = 13.5 млн — у <code>uint32_t</code> (до 4.29 млрд) влазить з запасом.</p>
+<h3 id="відсоток-заряду">Відсоток заряду</h3>
+<p>Залежність заряду від напруги нелінійна, але для навчання спростимо до лінійної по одній банці:</p>
+<table>
+<thead>
+<tr>
+<th>Напруга банки</th>
+<th>Стан</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.20 В</td>
+<td>100%, повністю заряджена</td>
+</tr>
+<tr>
+<td>3.85 В</td>
+<td>≈ 50%</td>
+</tr>
+<tr>
+<td>3.50 В</td>
+<td>≈ 0% — час садитися</td>
+</tr>
+<tr>
+<td>&lt; 3.0 В</td>
+<td>пошкодження батареї</td>
+</tr>
+</tbody>
+</table>
+<p>Під навантаженням (мотори працюють) напруга «просідає» на 0.2–0.5 В і повертається, коли газ
+скидають. Тому попередження роблять з <strong>гістерезисом</strong>: вмикають при 3.5 В, а вимикають лише
+при 3.6 В — інакше воно буде мигати.</p>
+<h3 id="шум-і-фільтрація">Шум і фільтрація</h3>
+<p>Сусідні вимірювання АЦП відрізняються на кілька одиниць — це шум. Фільтри з
+<a href="../tema-2/07_filtraciya_syhnaliv.html">теми 2, урок 7</a>:</p>
+<ul>
+<li><strong>Ковзне середнє</strong> на кільцевому буфері (у прикладі — <code>struct MovingAverage</code> на 16 відліків).
+  Сума підтримується без повного перерахунку: додали нове, відняли найстаріше.</li>
+<li><strong>Експоненційний фільтр (EMA):</strong> <code>f = f + alpha * (x - f)</code>. Без буфера, одна змінна.
+  alpha = 0.1 — плавно; alpha = 0.5 — швидко реагує.</li>
+<li>Апаратно: конденсатор 100 нФ між входом АЦП і GND гасить високочастотний шум.</li>
+</ul>
+</section><section class="lesson-section sec-run"><h2 id="запусти-приклад">Запусти приклад</h2>
+<p>Схема (при відключеному USB):</p>
+<div class="hl"><pre><span></span><code class="language-text"> потенціометр: крайні виводи -&gt; 3V3 і GND, середній -&gt; A0 (PA0)
+ батарея (стенд викладача): BAT+ -&gt; 33 кОм -&gt; A1 (PA1) -&gt; 10 кОм -&gt; GND; BAT- -&gt; GND Nucleo
+ без батареї: A1 з'єднай перемичкою з GND
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code class="language-bash"><span class="nb">cd</span><span class="w"> </span>tema-3-embedded/code/lesson06
+pio<span class="w"> </span>run<span class="w"> </span>-t<span class="w"> </span>upload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+
+<p><strong>Що маєш побачити</strong> (крутиш потенціометр; A1 на GND):</p>
+<div class="hl"><pre><span></span><code class="language-text">Урок 6: АЦП
+POT raw=   0 U=0.00 В | BAT raw=   0 U=0.00 В (0 мВ/банка) 0%
+POT raw=2047 U=1.64 В | BAT raw=   1 U=0.00 В (0 мВ/банка) 0%
+POT raw=4095 U=3.30 В | BAT raw=   0 U=0.00 В (0 мВ/банка) 0%
+</code></pre></div>
+
+<p>З батареєю 3S на 12.2 В приблизно: <code>BAT raw=3520 U=12.19 В (4064 мВ/банка) 81%</code>. Значення
+можуть «гуляти» на одиницю-дві — це залишки шуму після фільтра.</p>
+<p>Вправи на ПК:</p>
+<div class="hl"><pre><span></span><code class="language-bash">gcc<span class="w"> </span>-std<span class="o">=</span>c11<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>exercises.c<span class="w"> </span>-o<span class="w"> </span>exercises<span class="w"> </span>-lm<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./exercises
+</code></pre></div>
+
+</section><section class="lesson-section sec-mistakes"><h2 id="типові-помилки">Типові помилки</h2>
+<table>
+<thead>
+<tr>
+<th>Помилка</th>
+<th>Що буде</th>
+<th>Як виправити</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Батарея напряму на пін</td>
+<td>Пін (або весь МК) згорів</td>
+<td>Тільки через дільник; перевір вихід мультиметром</td>
+</tr>
+<tr>
+<td>Пін не в <code>GPIO_MODE_ANALOG</code></td>
+<td>Покази спотворені, зайвий струм через цифровий вхід</td>
+<td>Аналоговий режим для входів АЦП</td>
+</tr>
+<tr>
+<td>Канал не той: A1 — це <code>ADC_CHANNEL_1</code>, а не <code>ADC_CHANNEL_A1</code></td>
+<td>Міряєш інший пін</td>
+<td>Звір таблицю «пін → канал»</td>
+</tr>
+<tr>
+<td>Немає спільного GND батареї і плати</td>
+<td>Покази випадкові</td>
+<td>З'єднай GND</td>
+</tr>
+<tr>
+<td>Висячий аналоговий вхід</td>
+<td>«Шум» 300–3000 без причини</td>
+<td>Підключи щось або з'єднай з GND</td>
+</tr>
+<tr>
+<td>Ділення в неправильному порядку: <code>raw / 4095 * 3300</code> у цілих</td>
+<td>Завжди 0 або 3300</td>
+<td>Спочатку множ, потім діли</td>
+</tr>
+<tr>
+<td>Попередження без гістерезису</td>
+<td>Мигає на межі порогу</td>
+<td>Два пороги: увімкнення і вимкнення</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-exercises"><h2 id="вправи">Вправи</h2>
+<p>Файл: <code>code/lesson06/exercises.c</code>. Додатково на платі: додай поріг «низька батарея» з
+гістерезисом (вправа 5) — LD2 світиться, поки попередження активне.</p>
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Що зробити</th>
+<th>Складність</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Сире значення АЦП → вольти</td>
+<td>★</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Напруга батареї за виходом дільника</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Відсоток заряду LiPo</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Крок експоненційного фільтра EMA</td>
+<td>★★</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Попередження з гістерезисом</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Час одного перетворення АЦП</td>
+<td>★★</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lesson-section sec-quiz"><h2 id="перевір-себе">Перевір себе</h2>
+<ol>
+<li>АЦП 12 біт, Vref = 3.3 В, прочитали 1024. Яка напруга?</li>
+</ol>
+<details><summary>Відповідь</summary>1024 × 3.3 / 4095 ≈ 0.825 В (або 825 мВ у цілих).</details>
+
+<ol start="2">
+<li>Чому для дільника беруть 33 кОм / 10 кОм, а не 33 Ом / 10 Ом?</li>
+</ol>
+<details><summary>Відповідь</summary>Через дільник постійно тече струм. З кілоомами це ≈ 0.3 мА (не розряджає батарею), з омами — ≈ 0.3 А і нагрів резисторів.</details>
+
+<ol start="3">
+<li>Навіщо <code>ADC_SAMPLETIME_480CYCLES</code>, якщо є коротші варіанти?</li>
+</ol>
+<details><summary>Відповідь</summary>Через великий опір дільника конденсатор вибірки АЦП заряджається повільно. Довша вибірка дає точне значення; для батареї 23 мкс на вимірювання — не проблема.</details>
+
+<ol start="4">
+<li>Навіщо гістерезис у попередженні про розряд?</li>
+</ol>
+<details><summary>Відповідь</summary>Напруга під навантаженням стрибає біля порогу. Без гістерезису попередження вмикалося б і вимикалося кілька разів за секунду.</details>
+
+</section><section class="lesson-section sec-summary"><h2 id="коротко">Коротко</h2>
+<ul>
+<li>АЦП STM32F446: 12 біт, 0…4095 ↔ 0…3.3 В; A0 = PA0 = <code>ADC_CHANNEL_0</code>.</li>
+<li>HAL: <code>ConfigChannel</code> → <code>Start</code> → <code>PollForConversion</code> → <code>GetValue</code> → <code>Stop</code>.</li>
+<li>Батарея 3S — лише через дільник 33к/10к; Uбат = Uпіна × 4.3; спільний GND.</li>
+<li>Рахуй у цілих мілівольтах: спершу множ, потім діли; стеж за діапазоном типу.</li>
+<li>Шум: ковзне середнє або EMA; попередження про розряд — з гістерезисом.</li>
+</ul></section><div class="lesson-done-wrap"><button class="lesson-done" type="button">Позначити урок як пройдений</button></div><nav class="pager"><a class="prev" href="05_taimery_shim.html">← Урок 5. Таймери та ШІМ (PWM): яскравість, сервопривід, мотор через ESC</a><a class="next" href="07_pereryvannya.html">Урок 7. Переривання та неблокуючий код (замість HAL_Delay) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="На цій сторінці"><p class="toc-title">На цій сторінці</p><ul><li><a href="#що-вивчимо">Що вивчимо</a></li><li><a href="#навіщо-це-дрону-embedded-розробнику">Навіщо це дрону / embedded-розробнику</a></li><li><a href="#теорія">Теорія</a></li><li><a href="#запусти-приклад">Запусти приклад</a></li><li><a href="#типові-помилки">Типові помилки</a></li><li><a href="#вправи">Вправи</a></li><li><a href="#перевір-себе">Перевір себе</a></li><li><a href="#коротко">Коротко</a></li></ul></aside>
+</div>
+<script>window.LESSON = {"topic": "tema-3", "id": "06", "title": "Урок 6. АЦП (ADC): вимірювання напруги батареї, потенціометр", "lessons": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]};</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/runner.js" defer></script>
+<script src="../assets/widgets/t3-adc-divider.js" defer></script>
+</body>
+</html>

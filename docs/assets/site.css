@@ -99,7 +99,8 @@ p, ul, ol { margin: 0 0 14px; }
 li { margin: 3px 0; }
 blockquote { margin: 16px 0; padding: 10px 16px; background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; }
 blockquote p:last-child { margin-bottom: 0; }
-code { font-family: var(--mono); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.hl pre code, .w-code code { overflow-wrap: normal; }
 table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 15px; display: block; overflow-x: auto; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
@@ -219,3 +220,6 @@ th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
   .topbar, .sidebar, .toc, .pager, .lesson-done-wrap, .copy-btn { display: none !important; }
   .layout { display: block; }
 }
+
+/* Вивід програми завжди «термінальний» — сильніше за правила підсвітки з code.css */
+:root:not(#edc) .hl.output { background: var(--term-bg); border-color: var(--term-bg); }
